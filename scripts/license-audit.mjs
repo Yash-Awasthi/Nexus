@@ -542,12 +542,16 @@ function main() {
     console.log(`  attribution entries in NOTICE: ${entries.length}`);
     for (const finding of findings) console.log(`  FAIL ${finding}`);
     for (const warning of warnings) console.log(`  note ${warning}`);
-    if (stale)
+    if (stale) {
       console.log(
         WRITE
           ? "  NOTICE block rewritten"
           : "  FAIL NOTICE's generated block is stale — run with --write",
       );
+      // Print what this host measured, so a stale NOTICE on a runner can be
+      // compared with the file instead of guessed at.
+      if (!WRITE) console.log(`  expected block:\n${block}`);
+    }
   }
 
   if (WRITE && stale) writeFileSync(NOTICE, replaceBlock(notice, block));
