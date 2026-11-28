@@ -166,10 +166,17 @@ test("NOTICE lists weak copyleft once per package, whichever platform is install
       expression: "MPL-2.0",
       kind: "weak-copyleft",
     }),
+    // Linux splits the binary: the permissive package plus libvips beside it.
     subject({
       name: "@img/sharp-linux-x64",
       version: "0.35.5",
-      expression: "Apache-2.0 AND LGPL-3.0-or-later",
+      expression: "Apache-2.0",
+      kind: "permissive",
+    }),
+    subject({
+      name: "@img/sharp-libvips-linux-x64",
+      version: "1.3.4",
+      expression: "LGPL-3.0-or-later",
       kind: "weak-copyleft",
     }),
   ]);
@@ -183,6 +190,8 @@ test("NOTICE lists weak copyleft once per package, whichever platform is install
     ["@img/sharp-<platform>", "lightningcss", "lightningcss-<platform>"],
     "a permissive package is not attributed, and the platform tail is not part of the name",
   );
+  assert.equal(windows[0].licence, "Apache-2.0 AND LGPL-3.0-or-later");
+  assert.equal(windows[0].version, "0.35.5", "libvips does not rename the sharp binary");
   const notice = renderNoticeBlock(windows);
   assert.match(notice, /MPL-2\.0 \(prod\)/);
   assert.doesNotMatch(notice, /isbot/);

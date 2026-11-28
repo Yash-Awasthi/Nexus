@@ -348,38 +348,66 @@ function readExceptions() {
  * part of the attribution: the same package ships the same licence for every target.
  * Collapsing it keeps NOTICE identical on a laptop and on a Linux runner.
  */
-const PLATFORM = /-(win32|linux|darwin|android|freebsd|openbsd|sunos|alpine|musl)(-[a-z0-9]+)+$/i;
+const PLATFORM =
+  /-(win32|linuxmusl|linux|darwin|android|freebsd|openbsd|sunos|alpine|musl)(-[a-z0-9]+)+$/i;
 export const unplatform = (name) => name.replace(PLATFORM, "-<platform>");
+
+/**
+ * One component can be split differently per platform: the Windows `sharp` binary
+ * bundles libvips, while Linux installs `@img/sharp-libvips-*` beside it. It is the
+ * same component with the same licences, so it gets one row on either host.
+ */
+const canonical = (name) => unplatform(name).replace(/^@img\/sharp-libvips-/, "@img/sharp-");
+
+/** "A" + "B" and "A AND B" have to render the same, so expressions are compared by token. */
+const licenceTokens = (expression) =>
+  expression.includes(" OR ") ? [expression] : expression.split(/\s+AND\s+/);
+
+function attributedLicence(subject) {
+  const entry = subject.exception;
+  if (subject.kind !== "unclassified") return subject.expression;
+  // Say what was found, and where the reader can check it.
+  return entry?.adr
+    ? "no licence granted — not distributable (" + entry.adr + ")"
+    : `${entry?.license || "none"} (declared nowhere in the package; see .github/license-exceptions.json)`;
+}
 
 /** Attribution the NOTICE has to carry: weak copyleft and anything an ADR accepted. */
 export function attribution(subjects) {
-  const rows = subjects
-    .filter((subject) => subject.kind === "weak-copyleft" || subject.exception)
-    .map((subject) => {
-      const entry = subject.exception;
-      let licence = subject.expression;
-      if (subject.kind === "unclassified") {
-        // Say what was found, and where the reader can check it.
-        licence = entry?.adr
-          ? "no licence granted — not distributable (" + entry.adr + ")"
-          : `${entry?.license || "none"} (declared nowhere in the package; see .github/license-exceptions.json)`;
-      }
-      return {
-        name: unplatform(subject.name),
-        version: subject.version,
-        licence,
-        tree: subject.tree,
-      };
-    });
-  const unique = new Map();
-  for (const row of rows) {
-    const key = `${row.name}\u0000${row.licence}`;
-    const seen = unique.get(key);
-    if (!seen || seen.version.localeCompare(row.version) < 0) unique.set(key, row);
+  const groups = new Map();
+  for (const subject of subjects) {
+    const name = canonical(subject.name);
+    let group = groups.get(name);
+    if (!group) {
+      group = { name, own: [], versions: [], tokens: new Set(), trees: new Set(), owes: false };
+      groups.set(name, group);
+    }
+    if (typeof subject.version === "string") {
+      group.versions.push(subject.version);
+      // libvips carries its own version but is an implementation detail of the sharp
+      // binary, so the row reports the version of the binary itself.
+      if (!/^@img\/sharp-libvips-/.test(subject.name)) group.own.push(subject.version);
+    }
+    if (subject.kind === "weak-copyleft" || subject.exception) {
+      group.owes = true;
+      group.trees.add(subject.tree);
+      for (const token of licenceTokens(attributedLicence(subject))) group.tokens.add(token);
+    } else if (subject.kind === "permissive") {
+      // A split package can hold the licence the binary carries on another host.
+      for (const token of licenceTokens(subject.expression)) group.tokens.add(token);
+    }
   }
-  return [...unique.values()].sort(
-    (a, b) => a.name.localeCompare(b.name) || a.version.localeCompare(b.version),
-  );
+  const newest = (versions) =>
+    versions.reduce((best, version) => (version.localeCompare(best) > 0 ? version : best), "");
+  return [...groups.values()]
+    .filter((group) => group.owes)
+    .map((group) => ({
+      name: group.name,
+      version: newest(group.own.length > 0 ? group.own : group.versions),
+      licence: [...group.tokens].sort().join(" AND "),
+      tree: group.trees.has("prod") ? "prod" : group.trees.has("go") ? "go" : "dev",
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name) || a.version.localeCompare(b.version));
 }
 
 /**
