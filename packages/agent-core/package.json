@@ -1,6 +1,6 @@
 {
   "name": "@nexus/agent-core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": false,
   "description": "Unified agent core: agents, engine, runtime, execution kernel, workflows, STM, context pruning, and tier gates",
   "license": "Apache-2.0",
