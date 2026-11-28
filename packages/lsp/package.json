@@ -1,7 +1,7 @@
 {
   "name": "@nexus/lsp",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
+  "private": false,
   "description": "LSP client — framing, stdio transport and lifecycle for pooled language servers",
   "license": "Apache-2.0",
   "type": "module",
@@ -15,5 +15,15 @@
   },
   "devDependencies": {
     "vite-plus": "catalog:"
+  },
+  "publishConfig": {
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "import": "./dist/index.js",
+        "types": "./dist/index.d.ts"
+      }
+    }
   }
 }

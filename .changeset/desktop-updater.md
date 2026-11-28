@@ -1,6 +1,5 @@
 ---
 "@nexus/desktop": minor
-"@nexus/lsp": minor
 "@nexus/api": minor
 ---
 

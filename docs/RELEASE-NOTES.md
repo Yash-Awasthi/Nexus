@@ -25,7 +25,7 @@ The support matrix for each release — Node versions, operating systems, contai
 
 <!-- release-notes:start -->
 
-**2 changeset(s) pending**, affecting 4 package(s): `@nexus/api` (minor), `@nexus/desktop` (minor), `@nexus/gateway-log` (major), `@nexus/lsp` (minor)
+**2 changeset(s) pending**, affecting 3 package(s): `@nexus/api` (minor), `@nexus/desktop` (minor), `@nexus/lsp` (minor)
 
 ### desktop-updater — minor
 
@@ -43,18 +43,13 @@ client report per-language availability from `PATH`.
   (with `PATHEXT` on Windows) and names the variable to set when it is missing,
   instead of assuming a non-empty command means the binary exists.
 
-### fold-gateway-log — major
+### publish-lsp — minor
 
-Remove `@nexus/gateway-log`; the gateway audit log now lives in the API.
+Publish the LSP client as its own package.
 
-The package had one importer (`apps/api/src/routes/gateway.ts`), no runtime
-dependencies, and one source file, so the workspace boundary cost a
-`package.json`, a tsconfig reference and a build-graph edge for every consumer —
-and bought nothing, because nothing else ever needed the code.
-`MemoryGatewayLog`, `KVGatewayLog`, `LoggingLLMProvider`, `computeStats` and the
-types are now `apps/api/src/lib/gateway-log.ts`, with the same behaviour and the
-same tests (`apps/api/tests/lib/gateway-log.test.ts`).
-
-This is a breaking change for anyone importing the package directly: the last
-published version stays installable on npm, but no later version will ship.
+`@nexus/agent-core` is published and imports `@nexus/lsp` at runtime, so the
+client cannot stay private: a published package that depends on an unpublished
+one cannot be installed. The package now ships `dist/` under the same
+`publishConfig` contract as the other packages, and reports per-language
+availability from `PATH`.
 <!-- release-notes:end -->

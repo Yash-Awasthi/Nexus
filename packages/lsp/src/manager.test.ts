@@ -359,6 +359,135 @@ describe("LspManager documents and results", () => {
   });
 });
 
+describe("LspManager code actions and workspace symbols", () => {
+  it("returns code actions for the cursor and for an explicit range", async () => {
+    const manager = makeManager();
+    const ts = write("a.ts");
+
+    const cursor = await manager.codeActions(at(ts));
+    expect(cursor.ok).toBe(true);
+    if (cursor.ok) {
+      expect(cursor.truncated).toBe(false);
+      expect(cursor.actions[0]).toMatchObject({ title: "Fake fix 0", kind: "quickfix" });
+      expect(cursor.actions[0]?.edits[0]).toMatchObject({ path: ts, newText: "fixed" });
+    }
+
+    const ranged = await manager.codeActions({ ...at(ts), endLine: 2, endColumn: 3 });
+    expect(ranged.ok).toBe(true);
+  });
+
+  it("caps code actions at 200 and skips entries without a title", async () => {
+    const capped = makeManager({ commands: allCommands(["--many-code-actions", "210"]) });
+    const many = await capped.codeActions(at(write("many.ts")));
+    expect(many.ok).toBe(true);
+    if (many.ok) {
+      expect(many.actions).toHaveLength(200);
+      expect(many.truncated).toBe(true);
+    }
+
+    const untitled = makeManager({ commands: allCommands(["--code-action-no-title"]) });
+    const skipped = await untitled.codeActions(at(write("untitled.ts")));
+    expect(skipped.ok).toBe(true);
+    if (skipped.ok) expect(skipped.actions).toHaveLength(1);
+  });
+
+  it("answers a workspace symbol query after opening a representative file", async () => {
+    const manager = makeManager();
+    write("seed.ts");
+
+    const result = await manager.workspaceSymbols({ query: "Fake", language: "typescript" });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.symbols[0]?.name).toBe("fakeWorkspaceSymbol:Fake");
+      expect(result.truncated).toBe(false);
+    }
+  });
+
+  it("picks the first configured language when the query names none", async () => {
+    const manager = makeManager();
+    write("seed.ts");
+
+    const result = await manager.workspaceSymbols({ query: "any" });
+    expect(result.ok).toBe(true);
+  });
+
+  it("refuses a workspace symbol query without a configured server", async () => {
+    const empty = Object.fromEntries(
+      (["typescript", "python", "go", "rust"] as const).map((language) => [
+        language,
+        { command: "", args: [] },
+      ]),
+    ) as Record<LspLanguage, LspCommand>;
+    const manager = makeManager({ commands: empty });
+
+    expect(await manager.workspaceSymbols({ query: "x" })).toMatchObject({
+      ok: false,
+      code: "NO_SERVER",
+    });
+  });
+
+  it("refuses a workspace symbol query while LSP is disabled", async () => {
+    const manager = makeManager({ config: { enabled: false } });
+
+    expect(await manager.workspaceSymbols({ query: "x" })).toMatchObject({
+      ok: false,
+      code: "DISABLED",
+    });
+  });
+
+  it("refuses a workspace symbol query when the root is outside NEXUS_EXEC_ROOTS", async () => {
+    const other = join(dir, "elsewhere");
+    mkdirSync(other);
+    const manager = makeManager({ workingDir: dir, env: { NEXUS_EXEC_ROOTS: other } });
+
+    expect(await manager.workspaceSymbols({ query: "x" })).toMatchObject({
+      ok: false,
+      code: "ROOT_OUTSIDE_EXEC_ROOTS",
+    });
+  });
+
+  it("joins array hover contents and drops entries that carry no text", async () => {
+    const manager = makeManager({ commands: allCommands(["--hover-array"]) });
+    const result = await manager.hover(at(write("a.ts")));
+
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.contents).toBe("first\nsecond");
+  });
+
+  it("rejects an empty rename before spawning a server", async () => {
+    const manager = makeManager();
+    const result = await manager.rename({ ...at(write("a.ts")), newName: "" });
+
+    expect(result).toMatchObject({ ok: false, code: "BAD_INPUT" });
+    expect(manager.status().servers).toHaveLength(0);
+  });
+});
+
+describe("LspManager restart and memory probe", () => {
+  it("stops only the servers for the restarted language", async () => {
+    const starts = join(dir, "starts.log");
+    const manager = makeManager({ commands: allCommands(["--start-count", starts]) });
+    await manager.hover(at(write("a.ts")));
+    await manager.hover(at(write("b.py")));
+    expect(manager.status().servers).toHaveLength(2);
+
+    await manager.restart("typescript");
+    expect(manager.status().servers.map((server) => server.language)).toEqual(["python"]);
+  });
+
+  it("keeps a server healthy when the default RSS probe reports no pressure", async () => {
+    const scheduler = makeScheduler();
+    const manager = makeManager({
+      config: { maxMemoryMb: 1_000_000 },
+      scheduler: scheduler.api,
+    });
+    await manager.hover(at(write("a.ts")));
+
+    await scheduler.run(15_000);
+    expect(manager.status().servers[0]?.health).toBe("ready");
+  });
+});
+
 describe("LspManager shutdown", () => {
   it("stops every pooled server and calls onClose when disposed", async () => {
     const starts = join(dir, "starts.log");

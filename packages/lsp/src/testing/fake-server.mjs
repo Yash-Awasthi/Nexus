@@ -14,6 +14,9 @@
 //   --no-diagnostics        never publish diagnostics
 //   --many-locations <n>    return n locations for definition/references
 //   --big-hover <n>         return n bytes of hover text
+//   --hover-array           return hover contents as an array of mixed shapes
+//   --many-code-actions <n> return n code actions
+//   --code-action-no-title  add one code action without a title
 
 import { appendFileSync } from "node:fs";
 import process from "node:process";
@@ -94,9 +97,11 @@ const HANDLERS = {
   "textDocument/definition": (params) => locations(params.textDocument.uri),
   "textDocument/references": (params) => locations(params.textDocument.uri),
   "textDocument/hover": () =>
-    bigHover > 0
-      ? { contents: { kind: "markdown", value: "h".repeat(bigHover) } }
-      : { contents: { kind: "markdown", value: "fake hover" } },
+    argv.includes("--hover-array")
+      ? { contents: ["first", { value: "second" }, { other: true }, 42] }
+      : bigHover > 0
+        ? { contents: { kind: "markdown", value: "h".repeat(bigHover) } }
+        : { contents: { kind: "markdown", value: "fake hover" } },
   "textDocument/documentSymbol": () => [
     { name: "fakeSymbol", kind: 12, range, selectionRange: range },
   ],
@@ -112,13 +117,16 @@ const HANDLERS = {
       [params.textDocument.uri]: [{ range, newText: params.newName ?? "renamed" }],
     },
   }),
-  "textDocument/codeAction": (params) => [
-    {
-      title: "Fake fix",
+  "textDocument/codeAction": (params) => {
+    const count = Number(argValue("--many-code-actions") ?? 0) || 1;
+    const actions = Array.from({ length: count }, (_, index) => ({
+      title: `Fake fix ${index}`,
       kind: "quickfix",
       edit: { changes: { [params.textDocument.uri]: [{ range, newText: "fixed" }] } },
-    },
-  ],
+    }));
+    if (argv.includes("--code-action-no-title")) actions.push({ kind: "quickfix" });
+    return actions;
+  },
   "nexus/env": () => process.env,
 };
 
