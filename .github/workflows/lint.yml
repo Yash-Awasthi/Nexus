@@ -37,7 +37,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Go modules for the licence audit
         working-directory: services/board
-        run: go mod download
+        run: go mod download all
       - run: pnpm lint
       # A workspace package that lint, tsconfig or `tsc -b` cannot see is
       # unverified. The derived lists are only worth having if this fails when a

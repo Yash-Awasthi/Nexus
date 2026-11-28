@@ -183,7 +183,7 @@ test("NOTICE lists weak copyleft once per package, whichever platform is install
     ["@img/sharp-<platform>", "lightningcss", "lightningcss-<platform>"],
     "a permissive package is not attributed, and the platform tail is not part of the name",
   );
-  const notice = renderNoticeBlock(windows, { prod: 4, dev: 0, go: 0 });
+  const notice = renderNoticeBlock(windows);
   assert.match(notice, /MPL-2\.0 \(prod\)/);
   assert.doesNotMatch(notice, /isbot/);
 });

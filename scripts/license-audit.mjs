@@ -441,16 +441,14 @@ export function judge(subjects, exceptions) {
   return { findings, warnings, stale, used };
 }
 
-export function renderNoticeBlock(entries, measured) {
+export function renderNoticeBlock(entries) {
   const lines = [BEGIN];
-  lines.push(
-    `Measured from the installed tree: ${measured.prod} production packages, ${measured.dev} more`,
-  );
-  lines.push(
-    `reachable only through dev edges, and ${measured.go} Go modules. Everything not listed`,
-  );
-  lines.push("below is used under a licence that asks for nothing beyond the copyright text that");
-  lines.push("ships inside the package itself.");
+  // No package census in NOTICE: a host's installed count is not an attribution, and
+  // it changes with the platform (Linux-only optional binaries) and with a cold module
+  // cache, so a checked-in number would be stale by construction on the other host.
+  // The audit prints the counts; NOTICE lists only the licences it owes.
+  lines.push("Everything not listed below is used under a licence that asks for nothing beyond");
+  lines.push("the copyright text that ships inside the package itself.");
   if (entries.length === 0) {
     lines.push("");
     lines.push("No weak-copyleft or ADR-accepted dependency is installed.");
@@ -513,7 +511,7 @@ function main() {
 
   const measured = { prod: prod.size, dev: dev.size, go: go.length };
   const entries = attribution(subjects);
-  const block = renderNoticeBlock(entries, measured);
+  const block = renderNoticeBlock(entries);
   const notice = existsSync(NOTICE) ? readFileSync(NOTICE, "utf8") : "";
   const stale = !notice.includes(block);
 

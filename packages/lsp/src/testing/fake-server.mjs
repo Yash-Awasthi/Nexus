@@ -120,7 +120,7 @@ const HANDLERS = {
   "textDocument/codeAction": (params) => {
     const count = Number(argValue("--many-code-actions") ?? 0) || 1;
     const actions = Array.from({ length: count }, (_, index) => ({
-      title: `Fake fix ${index}`,
+      title: index === 0 ? "Fake fix" : `Fake fix ${index}`,
       kind: "quickfix",
       edit: { changes: { [params.textDocument.uri]: [{ range, newText: "fixed" }] } },
     }));
