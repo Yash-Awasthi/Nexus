@@ -1,6 +1,6 @@
 {
   "name": "@nexus/browser-automation",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "browser-use style actor model (numbered-element perceive→plan→act) on @nexus/stealth-browser drivers",
   "main": "src/index.ts",

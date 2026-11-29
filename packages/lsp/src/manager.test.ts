@@ -368,7 +368,7 @@ describe("LspManager code actions and workspace symbols", () => {
     expect(cursor.ok).toBe(true);
     if (cursor.ok) {
       expect(cursor.truncated).toBe(false);
-      expect(cursor.actions[0]).toMatchObject({ title: "Fake fix 0", kind: "quickfix" });
+      expect(cursor.actions[0]).toMatchObject({ title: "Fake fix", kind: "quickfix" });
       expect(cursor.actions[0]?.edits[0]).toMatchObject({ path: ts, newText: "fixed" });
     }
 

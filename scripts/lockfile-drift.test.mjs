@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { classify } from "./lockfile-drift.mjs";
+import { classify, versionOnly } from "./lockfile-drift.mjs";
 
 test("a lockfile change with no manifest change fails", () => {
   const verdict = classify(["pnpm-lock.yaml", "apps/api/src/server.ts"]);
@@ -41,4 +41,37 @@ test("a package.json that only looks like a manifest does not count", () => {
     /pnpm-lock.yaml changed without a package.json/,
   );
   assert.equal(classify(["package.json.md", "package-lock.json"]), null);
+});
+
+test("a manifest that only moved its version is not a dependency change", () => {
+  const before = JSON.stringify(
+    { name: "a", version: "0.1.0", dependencies: { x: "1.0.0" } },
+    null,
+    2,
+  );
+  const after = JSON.stringify(
+    { name: "a", version: "0.1.1", dependencies: { x: "1.0.0" } },
+    null,
+    2,
+  );
+  assert.equal(versionOnly(before, after), true);
+});
+
+test("a version move beside a dependency move is a dependency change", () => {
+  const before = JSON.stringify(
+    { name: "a", version: "0.1.0", dependencies: { x: "1.0.0" } },
+    null,
+    2,
+  );
+  const after = JSON.stringify(
+    { name: "a", version: "0.1.1", dependencies: { x: "1.1.0" } },
+    null,
+    2,
+  );
+  assert.equal(versionOnly(before, after), false);
+});
+
+test("a manifest that did not parse is a change, not a version move", () => {
+  assert.equal(versionOnly("{ not json", "{}"), false);
+  assert.equal(versionOnly(undefined, "{}"), false);
 });

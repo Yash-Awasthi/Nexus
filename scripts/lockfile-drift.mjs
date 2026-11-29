@@ -10,10 +10,16 @@
  *     `pnpm install --frozen-lockfile` then fails on a tree that installs fine for
  *     the author, because their store already had the new versions.
  *
+ * A manifest whose only change is its own `version` is not a dependency change:
+ * the workspace packages are linked by path, so the lockfile does not record their
+ * versions and `pnpm install` leaves it untouched. Without this exception every
+ * changesets release branch fails the check.
+ *
  * Run in CI against the pull request's base branch, and locally as
  * `node scripts/lockfile-drift.mjs --base origin/master`.
  */
 import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 
 const LOCKFILE = "pnpm-lock.yaml";
 
@@ -40,6 +46,25 @@ export function classify(changed) {
   return null;
 }
 
+/**
+ * True when the two manifest texts differ only in the `version` field.
+ *
+ * A missing or unparseable side is a real change, not a version bump.
+ */
+export function versionOnly(before, after) {
+  if (typeof before !== "string" || typeof after !== "string") return false;
+  try {
+    const strip = (text) => {
+      const manifest = JSON.parse(text);
+      delete manifest.version;
+      return JSON.stringify(manifest);
+    };
+    return strip(before) === strip(after);
+  } catch {
+    return false;
+  }
+}
+
 /** Paths that changed between `base` and HEAD. */
 export function changedPaths(base) {
   const res = spawnSync("git", ["diff", "--name-only", `${base}...HEAD`], { encoding: "utf8" });
@@ -47,6 +72,22 @@ export function changedPaths(base) {
     throw new Error(`git diff against ${base} failed: ${res.stderr.trim() || res.status}`);
   }
   return res.stdout.split("\n").filter((line) => line.trim() !== "");
+}
+
+/** The manifests in `paths` whose only change is their own `version` field. */
+export function versionOnlyManifests(paths, base) {
+  return paths.filter((path) => {
+    if (path !== "package.json" && !path.endsWith("/package.json")) return false;
+    const before = spawnSync("git", ["show", `${base}:${path}`], { encoding: "utf8" });
+    if (before.status !== 0) return false;
+    let after;
+    try {
+      after = readFileSync(path, "utf8");
+    } catch {
+      return false;
+    }
+    return versionOnly(before.stdout, after);
+  });
 }
 
 function main() {
@@ -74,13 +115,20 @@ function main() {
     return 1;
   }
 
-  const verdict = classify(changed);
+  const bumps = versionOnlyManifests(changed, base);
+  const verdict = classify(changed.filter((path) => !bumps.includes(path)));
   if (verdict) {
     console.error(`lockfile-drift: ${verdict}`);
     console.error(`\nChanged (${changed.length}): ${changed.slice(0, 20).join(", ")}`);
     return 1;
   }
-  console.log(`lockfile-drift: ${changed.length} paths changed since ${base}, lockfile agrees`);
+  const note =
+    bumps.length > 0
+      ? ` (${bumps.length} version-only manifest${bumps.length === 1 ? "" : "s"})`
+      : "";
+  console.log(
+    `lockfile-drift: ${changed.length} paths changed since ${base}, lockfile agrees${note}`,
+  );
   return 0;
 }
 

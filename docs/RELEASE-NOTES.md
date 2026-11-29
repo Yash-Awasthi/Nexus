@@ -25,7 +25,7 @@ The support matrix for each release — Node versions, operating systems, contai
 
 <!-- release-notes:start -->
 
-**2 changeset(s) pending**, affecting 3 package(s): `@nexus/api` (minor), `@nexus/desktop` (minor), `@nexus/lsp` (minor)
+**1 changeset(s) pending**, affecting 2 package(s): `@nexus/api` (minor), `@nexus/desktop` (minor)
 
 ### desktop-updater — minor
 
@@ -43,13 +43,4 @@ client report per-language availability from `PATH`.
   (with `PATHEXT` on Windows) and names the variable to set when it is missing,
   instead of assuming a non-empty command means the binary exists.
 
-### publish-lsp — minor
-
-Publish the LSP client as its own package.
-
-`@nexus/agent-core` is published and imports `@nexus/lsp` at runtime, so the
-client cannot stay private: a published package that depends on an unpublished
-one cannot be installed. The package now ships `dist/` under the same
-`publishConfig` contract as the other packages, and reports per-language
-availability from `PATH`.
 <!-- release-notes:end -->

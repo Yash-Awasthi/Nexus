@@ -109,8 +109,8 @@ jobs:
       # The global binary is called by absolute path: `pnpm exec tsc` would find the
       # workspace's preview compiler first, which is the one this job exists to avoid.
       - run: npm install --global typescript@6 --no-fund --no-audit
-      - run: node -p "require(process.env.npm_config_prefix + '/node_modules/typescript/package.json').version"
       - run: echo "TSC=$(npm root -g)/typescript/bin/tsc" >> "$GITHUB_ENV"
+      - run: node -p "require('$(npm root -g)/typescript/package.json').version"
       - run: node "$TSC" --version
       # `react-router typegen` writes the route tree the UI typechecks against; the build
       # job runs it through `pnpm typecheck`, so this job has to as well.

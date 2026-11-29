@@ -26,7 +26,18 @@ jobs:
         with:
           node-version: "26"
           cache: true
+      # The licence audit reads each Go module's own licence file, so the module
+      # cache has to be populated before it runs; a cold cache would measure the
+      # tree as unclassified and report a NOTICE that is stale by construction.
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: services/board/go.mod
+          cache: true
+          cache-dependency-path: services/board/go.sum
       - run: pnpm install --frozen-lockfile
+      - name: Go modules for the licence audit
+        working-directory: services/board
+        run: go mod download all
       - run: pnpm lint
       # A workspace package that lint, tsconfig or `tsc -b` cannot see is
       # unverified. The derived lists are only worth having if this fails when a
@@ -99,9 +110,17 @@ jobs:
         working-directory: services/board
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      # The Board service is Go, so none of the gates above cover it. The runner image
-      # carries Go; `GOTOOLCHAIN=auto` lets `go.mod`'s own version directive win, so the
-      # module decides the toolchain rather than the image happening to be new enough.
+      # The Board service is Go, so none of the gates above cover it. Pin the
+      # toolchain the module asks for: govulncheck is built by whatever `go` is
+      # first on PATH, and an older one cannot type-check a newer standard library.
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: services/board/go.mod
+          cache: true
+          cache-dependency-path: services/board/go.sum
+      # The runner image also carries Go; `GOTOOLCHAIN=auto` lets `go.mod`'s own
+      # version directive win, so the module decides the toolchain rather than the
+      # image happening to be new enough.
       - name: Toolchain
         env:
           GOTOOLCHAIN: auto
