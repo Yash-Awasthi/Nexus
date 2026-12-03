@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # Security updates only (version updates are capped at 0 open PRs); auto-merged by
+# Rerun after the stale tar PR was closed by hand.
 # dependabot-automerge.yml once the required checks pass.
 version: 2
 updates:
