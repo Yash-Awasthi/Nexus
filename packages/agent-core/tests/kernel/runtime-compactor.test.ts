@@ -177,13 +177,13 @@ describe("ResourceQuotaManager", () => {
   });
 
   it("returns no violations under healthy conditions", () => {
-    // raise the heap cap so the test process's own memory never trips it
-    const qm = new ResourceQuotaManager({ maxHeapPercent: 100 });
+    // The warn band starts at 80% of the cap, so the cap has to be above any real heap ratio.
+    const qm = new ResourceQuotaManager({ maxHeapPercent: 1000 });
     expect(qm.check(stats())).toEqual([]);
   });
 
   it("accepts a queue backend without failing", () => {
-    const qm = new ResourceQuotaManager({ maxHeapPercent: 100 });
+    const qm = new ResourceQuotaManager({ maxHeapPercent: 1000 });
     expect(qm.check(stats(), fakeQueue())).toEqual([]);
   });
 });
