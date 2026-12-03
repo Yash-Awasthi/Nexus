@@ -39,6 +39,7 @@ overrides:
   "colord@2": ^2.9.4
   "brace-expansion@2": ^2.1.7
   "brace-expansion@5": ^5.0.12
+  "cross-spawn@7": ^7.1.2
   "sharp@0": ^0.35.5
   "adm-zip@0": ^0.6.1
   "guarded-fetch>undici": ^7.30.0
