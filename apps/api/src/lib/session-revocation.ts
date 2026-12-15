@@ -14,10 +14,26 @@ const TTL_MS = (ACCESS_TOKEN_TTL_SEC + 60) * 1000;
 /** Other replicas may accept a revoked token for at most this long. */
 const MEMO_MS = 5_000;
 const memo = new Map<string, { value: number | null; at: number }>();
+/** Every request reads a session key and sessions rotate, so the memo must forget. */
+const MEMO_CAP = 10_000;
+
+function remember(key: string, entry: { value: number | null; at: number }): void {
+  memo.delete(key); // re-inserting moves the key to the newest end
+  memo.set(key, entry);
+  for (const oldest of memo.keys()) {
+    if (memo.size <= MEMO_CAP) break;
+    memo.delete(oldest);
+  }
+}
+
+/** Test hook: how many keys the memo holds. */
+export function _memoSizeForTests(): number {
+  return memo.size;
+}
 
 async function mark(key: string): Promise<void> {
   const now = Date.now();
-  memo.set(key, { value: now, at: now });
+  remember(key, { value: now, at: now });
   await getSecurityKV().set(`auth:revoked:${key}`, now, TTL_MS);
 }
 
@@ -31,7 +47,7 @@ async function read(key: string): Promise<number | null> {
     // ponytail: fails open when the KV is down; the 15-minute token lifetime stays the bound
     return hit?.value ?? null;
   }
-  memo.set(key, { value, at: Date.now() });
+  remember(key, { value, at: Date.now() });
   return value;
 }
 
