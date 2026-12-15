@@ -1,6 +1,6 @@
 {
   "name": "@nexus/api",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Fastify HTTP/WebSocket gateway — REST API, SSE, WebSocket",
   "license": "Apache-2.0",

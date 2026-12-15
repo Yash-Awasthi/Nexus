@@ -82,14 +82,15 @@ test("an empty tree says so instead of rendering an empty section", () => {
   assert.match(text, /CI/);
 });
 
-test("the real tree parses, and its one pending changeset reaches the notes", () => {
+test("the real tree parses, and every pending changeset reaches the notes", () => {
   const real = readChangesets();
-  assert.ok(real.length > 0, "the repository should have at least one pending changeset");
   assert.deepEqual(
     real.filter((changeset) => changeset.error),
     [],
   );
   const text = renderReleaseNotes(real);
+  // Right after a release none are pending, and the notes must say so rather than go blank.
+  if (real.length === 0) return assert.match(text, /No unreleased changesets/);
   assert.match(text, /changeset\(s\) pending/);
   for (const changeset of real) assert.ok(text.includes(changeset.name.replace(/\.md$/, "")));
 });
