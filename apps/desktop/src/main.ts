@@ -568,15 +568,20 @@ app.whenReady().then(
         failed: number;
         reachable: boolean;
       }> => {
+        // Signed out is not unreachable, and asking without a token only fills the log with 401s.
+        const token = auth.getSession()?.accessToken;
+        if (!token) return { running: 0, failed: 0, reachable: true };
         try {
           const res = await fetch(`${host.url}/api/workflows`, {
-            headers: auth.getSession()?.accessToken
-              ? { Authorization: `Bearer ${auth.getSession()!.accessToken}` }
-              : {},
+            headers: { Authorization: `Bearer ${token}` },
             signal: AbortSignal.timeout(3000),
           });
           if (!res.ok)
-            return { running: trayState.running, failed: trayState.failed, reachable: false };
+            return {
+              running: trayState.running,
+              failed: trayState.failed,
+              reachable: res.status === 401 || res.status === 403,
+            };
           const list = (await res.json()) as { status?: string; lastError?: string }[];
           const running = list.filter((wf) => wf.status === "running").length;
           const failed = list.filter((wf) => wf.status === "error" || wf.lastError).length;

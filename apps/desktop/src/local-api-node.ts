@@ -75,6 +75,8 @@ export function nodeLocalApiPorts(dataDir: string, port: number): LocalApiPorts 
       NEXUS_SECRETS_KEY: localApiKey(dataDir, "secrets-key"),
       NEXUS_JWT_SECRET: localApiKey(dataDir, "jwt-secret"),
       NEXUS_AUDIT_KEY: localApiKey(dataDir, "audit-key"),
+      // Encrypts TOTP secrets at rest; ones stored before this existed still read as plain text.
+      NEXUS_MFA_KEY: localApiKey(dataDir, "mfa-key"),
     }),
     waitForHealth: (url) => waitForHealth(url),
     spawn: (entry, env): SpawnedProcess => {
