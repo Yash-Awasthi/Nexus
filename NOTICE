@@ -50,9 +50,6 @@ the copyright text that ships inside the package itself.
   @splinetool/runtime 0.9.526
     no licence granted — not distributable (docs/adr/0019-transitive-dependency-without-a-licence.md) (prod)
 
-  github.com/hashicorp/golang-lru/v2 v2.0.7
-    MPL-2.0 (go)
-
   lightningcss 1.33.0
     MPL-2.0 (dev)
 

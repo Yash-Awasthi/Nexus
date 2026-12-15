@@ -357,7 +357,8 @@ git ls-remote --tags https://github.com/actions/checkout 'refs/tags/v7^{}'
 `scripts/license-audit.mjs` walks the **installed** tree — pnpm puts a package's
 resolved dependencies beside it, so the walk sees the versions on disk, not the
 ranges in a manifest — and classifies every licence it finds: 1018 packages in the
-production closure, 908 more reachable only through dev edges, and 25 Go modules.
+production closure, 906 more reachable only through dev edges, and the modules of any Go
+service under `services/` (none since the board became the external `ob` tool).
 Licence text is read from the package itself: the `license` field, then `licenses`,
 then a `LICENSE`/`LICENCE`/`COPYING` file, which is how a package that declares
 nothing (`khroma`) still resolves without a human.

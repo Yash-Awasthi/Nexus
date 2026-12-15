@@ -84,6 +84,7 @@ test("the root typecheck project covers the packages and the server apps", () =>
 
 test("Go services are found, and only Go services are", () => {
   const modules = goModules();
-  assert.deepEqual(modules, ["services/board"]);
+  // The board is the external `ob` tool now; no Go module is vendored here.
+  assert.deepEqual(modules, []);
   for (const module of modules) assert.ok(existsSync(join(root, module, "go.mod")));
 });

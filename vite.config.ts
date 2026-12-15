@@ -361,7 +361,6 @@ export default defineConfig({
       "REF/",
       ".claude/worktrees/",
       "inspiration/",
-      "services/board/sources/",
       "apps/api/data/stores/",
       "**/src/generated/",
     ],

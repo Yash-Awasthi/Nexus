@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Client for the local Go agent board (`services/board`).
+ * Client for the local agent board, the external Open-Board `ob` tool.
  *
  * Zero dependencies: native fetch against BOARD_URL, defaulting to the board
  * started by `pnpm board:serve`. Every call is bounded and fail-open — an

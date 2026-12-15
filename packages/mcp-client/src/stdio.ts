@@ -3,7 +3,7 @@
  * Stdio transport for MCP servers.
  *
  * Spawns a child process and speaks newline-delimited JSON-RPC 2.0 over its
- * stdin/stdout, the shape `mcp-bridge.exe` and other desktop MCP servers use.
+ * stdin/stdout, the shape `ob mcp` and other desktop MCP servers use.
  * Each request carries an id and resolves when the matching response line
  * arrives; notifications (no id) are written and never awaited.
  */

@@ -67,9 +67,6 @@ cd apps/api && ../../node_modules/.bin/vp test run tests/routes/webhooks.test.ts
 # one UI test
 cd apps/ui && ../../node_modules/.bin/vp test run tests/command-palette.test.ts
 
-# one Go package
-cd services/board && go test ./pkg/mcp/ -run TestApproval -v
-
 # one Node script test
 node --test scripts/actions-pinned.test.mjs
 ```

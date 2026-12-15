@@ -34,18 +34,18 @@ CI installs with `pnpm install --frozen-lockfile` in every workflow under
 
 ## Running locally
 
-| Command                                         | What it runs                                                           | Source         |
-| ----------------------------------------------- | ---------------------------------------------------------------------- | -------------- |
-| `pnpm dev`                                      | every app in watch mode (`turbo run dev --parallel`)                   | `package.json` |
-| `pnpm build`                                    | `tsc -b` then `turbo run build`                                        | `package.json` |
-| `pnpm test`                                     | every workspace's unit suite (`turbo run test`)                        | `package.json` |
-| `pnpm test:e2e`                                 | Playwright                                                             | `package.json` |
-| `pnpm lint`                                     | `scripts/lint.mjs` — every workspace, both Go modules, plus CLI parity | `package.json` |
-| `pnpm typecheck`                                | `tsc -b --noEmit` after `react-router typegen`                         | `package.json` |
-| `pnpm format`                                   | rewrite formatting (`vp fmt`)                                          | `package.json` |
-| `pnpm format:check`                             | fail on formatting drift                                               | `package.json` |
-| `pnpm openapi:generate` / `pnpm types:generate` | regenerate the spec and contract types                                 | `package.json` |
-| `pnpm db:migrate`                               | apply `packages/db/migrations`                                         | `package.json` |
+| Command                                         | What it runs                                                                           | Source         |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------- | -------------- |
+| `pnpm dev`                                      | every app in watch mode (`turbo run dev --parallel`)                                   | `package.json` |
+| `pnpm build`                                    | `tsc -b` then `turbo run build`                                                        | `package.json` |
+| `pnpm test`                                     | every workspace's unit suite (`turbo run test`)                                        | `package.json` |
+| `pnpm test:e2e`                                 | Playwright                                                                             | `package.json` |
+| `pnpm lint`                                     | `scripts/lint.mjs` — every workspace, any Go module under `services/`, plus CLI parity | `package.json` |
+| `pnpm typecheck`                                | `tsc -b --noEmit` after `react-router typegen`                                         | `package.json` |
+| `pnpm format`                                   | rewrite formatting (`vp fmt`)                                                          | `package.json` |
+| `pnpm format:check`                             | fail on formatting drift                                                               | `package.json` |
+| `pnpm openapi:generate` / `pnpm types:generate` | regenerate the spec and contract types                                                 | `package.json` |
+| `pnpm db:migrate`                               | apply `packages/db/migrations`                                                         | `package.json` |
 
 ## Rules before you push
 
@@ -143,7 +143,6 @@ so from an app directory the path is two levels up:
 cd apps/api && ../../node_modules/.bin/vp test run tests/routes/webhooks.test.ts
 cd apps/ui  && ../../node_modules/.bin/vp test run tests/command-palette.test.ts
 cd apps/cli && ../../node_modules/.bin/vp test run tests/lib/watch-run.test.ts
-cd services/board && go test ./pkg/mcp/ -run TestApproval -v
 node --test scripts/actions-pinned.test.mjs      # repo-level Node scripts
 ```
 

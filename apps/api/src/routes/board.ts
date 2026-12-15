@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Board bridge — exposes the local Go orchestrator (`services/board`) through
+ * Board bridge — exposes the local Open-Board broker (`ob`, `pnpm board:serve`) through
  * the Nexus API: health, task listing, and task creation.
  */
 

@@ -403,11 +403,7 @@ export default function McpServersPage() {
               </Label>
               <Input
                 id="mcp-endpoint"
-                placeholder={
-                  transportType === "stdio"
-                    ? "C:/tools/mcp-bridge.exe"
-                    : "https://mcp.example.com/mcp"
-                }
+                placeholder={transportType === "stdio" ? "ob" : "https://mcp.example.com/mcp"}
                 value={endpoint}
                 onChange={(e) => setEndpoint(e.target.value)}
                 autoComplete="off"
@@ -425,7 +421,7 @@ export default function McpServersPage() {
                   <Label htmlFor="mcp-args">Arguments (one per line, optional)</Label>
                   <Textarea
                     id="mcp-args"
-                    placeholder={"--channel&#10;nexus"}
+                    placeholder={"mcp\n--channel=nexus"}
                     value={argsText}
                     onChange={(e) => setArgsText(e.target.value)}
                     rows={2}
@@ -435,7 +431,7 @@ export default function McpServersPage() {
                   <Label htmlFor="mcp-env">Environment (KEY=value per line, optional)</Label>
                   <Textarea
                     id="mcp-env"
-                    placeholder="VB_URL=http://127.0.0.1:4100"
+                    placeholder="OB_URL=http://127.0.0.1:4100"
                     value={envText}
                     onChange={(e) => setEnvText(e.target.value)}
                     rows={2}
