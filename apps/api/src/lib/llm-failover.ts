@@ -222,6 +222,7 @@ const modelFor = (
 const SHORT_REST_MS = 45_000;
 // A busy free key can be limited again right after a wait; a few rests still beat failing.
 const MAX_RESTS = 3;
+const REST_MARGIN_MS = 25;
 
 /** A call no provider in the chain was allowed to take. */
 export class CallRefused extends Error {}
@@ -295,7 +296,9 @@ export class FailoverDriver implements LlmDriver {
       )
       .filter((ms) => ms > 0);
     const ms = Math.min(...rests);
-    return rests.length > 0 && ms <= SHORT_REST_MS ? ms : null;
+    // Timers may fire a little early against Date.now(); without the margin the provider can
+    // still read as benched on waking, and every rest is spent without trying it.
+    return rests.length > 0 && ms <= SHORT_REST_MS ? ms + REST_MARGIN_MS : null;
   }
 
   private async completeOnce(

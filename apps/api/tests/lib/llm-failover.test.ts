@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { beforeEach, describe, expect, it } from "vite-plus/test";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import {
   LlmError,
   type LlmDriver,
@@ -334,6 +334,27 @@ describe("a short rate limit on every provider", () => {
     const only = new BriefLimitDriver("groq", 1);
     const d = new FailoverDriver(entries(only, new FailingDriver("ollama", "fetch failed")));
     expect((await d.complete(req("q-brief-1"))).content).toBe("groq-answer");
+  });
+
+  it("rests a little past the named wait, so the provider is free again on waking", async () => {
+    const delays: number[] = [];
+    const real = globalThis.setTimeout;
+    const spy = vi.spyOn(globalThis, "setTimeout").mockImplementation(((
+      fn: () => void,
+      ms?: number,
+    ) => {
+      delays.push(ms ?? 0);
+      return real(fn, ms);
+    }) as typeof setTimeout);
+    try {
+      const only = new BriefLimitDriver("groq", 1);
+      const d = new FailoverDriver(entries(only, new FailingDriver("ollama", "fetch failed")));
+      expect((await d.complete(req("q-brief-margin"))).content).toBe("groq-answer");
+    } finally {
+      spy.mockRestore();
+    }
+    // The provider asked for 50ms; a rest of exactly the remainder can wake a tick early.
+    expect(Math.max(...delays)).toBeGreaterThan(50);
   });
 
   it("still fails at once when the wait is long", async () => {
