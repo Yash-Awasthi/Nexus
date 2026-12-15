@@ -57,6 +57,17 @@ export const api = {
     API_KEY ? { Authorization: `Bearer ${API_KEY}` } : {},
 };
 
+/** Parse a JSON flag value, naming the flag when it is not JSON (shell quoting eats quotes). */
+export function parseJsonOption(flag: string, value: string): unknown {
+  try {
+    return JSON.parse(value) as unknown;
+  } catch {
+    throw new Error(
+      `${flag} is not valid JSON: ${value.slice(0, 80)}. Quote it whole, e.g. ${flag} '{"a":1}'.`,
+    );
+  }
+}
+
 /** Report a failed command. Not `process.exit`: on Windows it crashes while a socket is closing. */
 export function fail(err: unknown): void {
   console.error(styleText("red", "✗"), err instanceof Error ? err.message : String(err));

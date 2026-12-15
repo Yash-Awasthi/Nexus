@@ -29,7 +29,7 @@ import { styleText } from "node:util";
 
 import { Command } from "commander";
 
-import { api, fail } from "./lib/client.ts";
+import { api, fail, parseJsonOption } from "./lib/client.ts";
 import { buildBundle, writeBundle } from "./lib/diagnostic-bundle.ts";
 import { collectDoctor, doctorExitCode, formatDoctor, optionalMisses } from "./lib/doctor.ts";
 import { runLocalAgent } from "./lib/local-agent.ts";
@@ -333,7 +333,7 @@ tasks
   .requiredOption("--payload <json>", "JSON payload string")
   .option("--priority <priority>", "low | medium | high", "medium")
   .action(async (opts) => {
-    const payload = JSON.parse(opts.payload) as unknown;
+    const payload = parseJsonOption("--payload", opts.payload);
     const data = await api.post("/runtime/tasks", {
       type: opts.type,
       payload,
@@ -482,7 +482,7 @@ ingest
     const data = await api.post("/ingest/events", {
       source: opts.source,
       event_type: opts.type,
-      payload: JSON.parse(opts.payload) as unknown,
+      payload: parseJsonOption("--payload", opts.payload),
       priority: opts.priority,
       idempotency_key: opts.key,
     });

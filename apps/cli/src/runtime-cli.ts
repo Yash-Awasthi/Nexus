@@ -280,7 +280,7 @@ async function cmdE2e(viaHttp: boolean): Promise<void> {
     });
     const body = await res.json();
     console.log(JSON.stringify(body, null, 2));
-    if (!res.ok) process.exit(1);
+    if (!res.ok) return void (process.exitCode = 1);
     return;
   }
 
@@ -289,7 +289,7 @@ async function cmdE2e(viaHttp: boolean): Promise<void> {
   try {
     const result = await runFederationE2e(ctx, { strict: true, cleanup: true });
     console.log(JSON.stringify(result, null, 2));
-    if (!result.success) process.exit(1);
+    if (!result.success) return void (process.exitCode = 1);
   } finally {
     await stopRuntime(ctx);
   }
@@ -415,7 +415,7 @@ async function cmdApprove(approvalId: string | undefined): Promise<void> {
   if (!approvalId) {
     console.error("Usage: gs approve <approval-id>");
     console.error("  Use 'gs workflows:executions' to list pending executions with IDs");
-    process.exit(1);
+    return void (process.exitCode = 1);
   }
   const ctx = await createRuntimeContext(repoRoot);
   await startRuntime(ctx);
@@ -429,7 +429,7 @@ async function cmdApprove(approvalId: string | undefined): Promise<void> {
     console.log("");
   } catch (err) {
     console.error(`Approval failed: ${(err as Error).message}`);
-    process.exit(1);
+    return void (process.exitCode = 1);
   } finally {
     await stopRuntime(ctx);
   }
@@ -438,7 +438,7 @@ async function cmdApprove(approvalId: string | undefined): Promise<void> {
 async function cmdCancel(executionId: string | undefined): Promise<void> {
   if (!executionId) {
     console.error("Usage: gs cancel <execution-id>");
-    process.exit(1);
+    return void (process.exitCode = 1);
   }
   const ctx = await createRuntimeContext(repoRoot);
   await startRuntime(ctx);
@@ -451,7 +451,7 @@ async function cmdCancel(executionId: string | undefined): Promise<void> {
       if (result.error) console.log(`  Reason:    ${result.error}`);
     } else {
       console.log(`No active execution found: ${executionId}`);
-      process.exit(1);
+      return void (process.exitCode = 1);
     }
     console.log("");
   } finally {
@@ -658,7 +658,7 @@ async function cmdWorkflowsVerifyState(): Promise<void> {
   const executionId = process.argv[3];
   if (!executionId) {
     console.error("Usage: gs workflows:verify <execution-id>");
-    process.exit(1);
+    return void (process.exitCode = 1);
   }
   const ctx = await createRuntimeContext(repoRoot);
   await startRuntime(ctx);
@@ -764,7 +764,7 @@ async function cmdPlan(objective: string | undefined): Promise<void> {
   if (!objective || objective.trim() === "") {
     console.error("Usage: gs plan <objective>");
     console.error(`  Example: gs plan "deploy ingestion pipeline bucketName=my-data"`);
-    process.exit(1);
+    return void (process.exitCode = 1);
   }
 
   const engine = new PlanningEngine();
@@ -877,12 +877,12 @@ async function cmdDlq(subcommand: string | undefined, jobId?: string): Promise<v
     if (subcommand === "retry") {
       if (!jobId) {
         console.error("Usage: gs dlq retry <job-id>");
-        process.exit(1);
+        return void (process.exitCode = 1);
       }
       const job = dlq.find((j: QueueJob) => j.id === jobId);
       if (!job) {
         console.error(`No DLQ job found with id: ${jobId}`);
-        process.exit(1);
+        return void (process.exitCode = 1);
       }
       job.retries = 0;
       await ctx.queue.push(job);
@@ -903,7 +903,7 @@ async function cmdDlq(subcommand: string | undefined, jobId?: string): Promise<v
 
     console.error(`Unknown dlq subcommand: ${subcommand}`);
     console.error("  Usage: gs dlq [list|retry <job-id>|clear]");
-    process.exit(1);
+    return void (process.exitCode = 1);
   } finally {
     await stopRuntime(ctx);
   }
@@ -913,13 +913,13 @@ async function cmdRun(specPath: string | undefined): Promise<void> {
   if (!specPath) {
     console.error("Usage: gs run <spec-path>");
     console.error("  Example: gs run ./specs/demo-etl/workflow-spec.json");
-    process.exit(1);
+    return void (process.exitCode = 1);
   }
 
   const absPath = path.resolve(specPath);
   if (!fs.existsSync(absPath)) {
     console.error(`Spec file not found: ${absPath}`);
-    process.exit(1);
+    return void (process.exitCode = 1);
   }
 
   const ctx = await createRuntimeContext(repoRoot);
@@ -943,7 +943,7 @@ async function cmdRun(specPath: string | undefined): Promise<void> {
     if (result.error) console.error(`  Error:   ${result.error}`);
     console.log("\n  Done.\n");
 
-    if (result.status !== "succeeded") process.exit(1);
+    if (result.status !== "succeeded") return void (process.exitCode = 1);
   } finally {
     await stopRuntime(ctx);
   }
@@ -953,7 +953,7 @@ async function cmdSubmit(objective: string | undefined): Promise<void> {
   if (!objective || objective.trim() === "") {
     console.error("Usage: gs submit <objective>");
     console.error(`  Example: gs submit "ingest data from s3 bucket my-bucket"`);
-    process.exit(1);
+    return void (process.exitCode = 1);
   }
 
   const ctx = await createRuntimeContext(repoRoot);
@@ -970,7 +970,7 @@ async function cmdSubmit(objective: string | undefined): Promise<void> {
     }
     console.log("\n");
 
-    if (!result.allowed) process.exit(1);
+    if (!result.allowed) return void (process.exitCode = 1);
   } finally {
     await stopRuntime(ctx);
   }
@@ -1099,13 +1099,13 @@ async function main(): Promise<void> {
     default:
       console.error(`Unknown command: ${command}`);
       usage();
-      process.exit(1);
+      return void (process.exitCode = 1);
   }
 }
 
 if (process.argv[1] === fileURLToPath(new URL(import.meta.url))) {
   main().catch((err) => {
     console.error("[gs] fatal:", err);
-    process.exit(1);
+    return void (process.exitCode = 1);
   });
 }

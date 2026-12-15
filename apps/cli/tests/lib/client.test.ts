@@ -155,3 +155,11 @@ describe("api client", () => {
     });
   });
 });
+
+describe("parseJsonOption", () => {
+  it("returns the parsed value and names the flag when the value is not JSON", async () => {
+    const { parseJsonOption } = await import("../../src/lib/client.ts");
+    expect(parseJsonOption("--payload", '{"a":1}')).toEqual({ a: 1 });
+    expect(() => parseJsonOption("--payload", "{a:1}")).toThrow(/--payload is not valid JSON/);
+  });
+});
