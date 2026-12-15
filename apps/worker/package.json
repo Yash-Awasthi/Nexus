@@ -1,6 +1,6 @@
 {
   "name": "@nexus/worker",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "private": true,
   "description": "BullMQ queue consumers â€” signal pipeline, task execution",
   "license": "Apache-2.0",
