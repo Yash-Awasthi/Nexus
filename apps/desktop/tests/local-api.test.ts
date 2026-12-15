@@ -14,6 +14,7 @@ import {
   type LocalApiPaths,
   type SpawnedProcess,
 } from "../src/local-api";
+import { osBaseEnv } from "../src/local-api-node";
 
 const PATHS: LocalApiPaths = {
   entry: "/app/api/src/index.ts",
@@ -126,5 +127,19 @@ describe("startLocalApi", () => {
     api.stop();
 
     expect(child.killed).toBe(true);
+  });
+});
+
+describe("osBaseEnv", () => {
+  it("forwards what a Windows child needs to start, and never a credential", () => {
+    const env = osBaseEnv({
+      PATH: "C:\\bin",
+      SystemRoot: "C:\\Windows",
+      PATHEXT: ".COM;.EXE",
+      DATABASE_URL: "postgresql://u:p@cloud/db",
+      GROQ_API_KEY: "gsk_secret",
+      NEXUS_API_KEY: "k",
+    });
+    expect(env).toEqual({ PATH: "C:\\bin", SystemRoot: "C:\\Windows", PATHEXT: ".COM;.EXE" });
   });
 });

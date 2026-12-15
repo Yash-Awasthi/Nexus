@@ -47,6 +47,46 @@ function localApiKey(dataDir: string, name = "local-api-key"): string {
   return minted;
 }
 
+/**
+ * The OS variables a process needs to start, none of them credentials. Without SystemRoot a
+ * Node child on Windows aborts at boot (CSPRNG), so the API's own git, npm and shell
+ * children would fail even though the API itself starts.
+ */
+const OS_BASE_KEYS = [
+  "PATH",
+  "HOME",
+  "TMPDIR",
+  "LANG",
+  "TZ",
+  "SystemRoot",
+  "SystemDrive",
+  "windir",
+  "PATHEXT",
+  "ComSpec",
+  "TEMP",
+  "TMP",
+  "USERPROFILE",
+  "HOMEDRIVE",
+  "HOMEPATH",
+  "APPDATA",
+  "LOCALAPPDATA",
+  "ProgramData",
+  "ProgramFiles",
+  "ProgramFiles(x86)",
+  "NUMBER_OF_PROCESSORS",
+  "PROCESSOR_ARCHITECTURE",
+  "OS",
+];
+
+export function osBaseEnv(source: NodeJS.ProcessEnv = process.env): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const key of OS_BASE_KEYS) {
+    const value = source[key];
+    if (value !== undefined) out[key] = value;
+  }
+  return out;
+}
+
 /** Poll `url` until it answers or the budget runs out. */
 async function waitForHealth(url: string, timeoutMs = 60_000): Promise<void> {
   const deadline = Date.now() + timeoutMs;
@@ -98,7 +138,7 @@ export function nodeLocalApiPorts(dataDir: string, port: number): LocalApiPorts 
         // `fork` spawns `process.execPath`, which is the Electron binary. Without this
         // switch that binary starts a second GUI app, which needs a display and dies on a
         // headless runner; with it, the same binary behaves as plain Node.
-        env: { PATH: process.env.PATH ?? "", ELECTRON_RUN_AS_NODE: "1", ...env },
+        env: { ...osBaseEnv(), ELECTRON_RUN_AS_NODE: "1", ...env },
         stdio: ["ignore", "inherit", "inherit", "ipc"],
       });
     },
