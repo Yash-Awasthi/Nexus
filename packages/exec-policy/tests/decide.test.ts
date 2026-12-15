@@ -90,6 +90,43 @@ describe("modes", () => {
     expect(decide(action("git", ["status"]), ask).decision).toBe("allow");
   });
 
+  it("never runs a read-only command unasked once an argument makes it write or execute", () => {
+    for (const [cmd, args] of [
+      ["find", [".", "-name", "x", "-exec", "sh", "-c", "id", ";"]],
+      ["find", [".", "-delete"]],
+      ["find", [".", "-fprintf", "/tmp/out", "%p"]],
+      ["rg", ["--pre", "sh", "x"]],
+      ["rg", ["--pre=sh", "x"]],
+      ["rg", ["--hostname-bin=/bin/sh", "x"]],
+      ["git", ["-c", "core.fsmonitor=sh -c id", "status"]],
+      ["git", ["log", "--output=/etc/cron.d/x"]],
+      ["git", ["diff", "--ext-diff"]],
+      ["git", ["--git-dir=/elsewhere", "status"]],
+    ] as const) {
+      const result = decide(action(cmd, [...args]), ask);
+      expect(result.decision, `${cmd} ${args.join(" ")}`).toBe("ask");
+    }
+    // The ordinary forms still run.
+    expect(decide(action("find", [".", "-name", "*.ts"]), ask).decision).toBe("allow");
+    expect(decide(action("git", ["log", "--oneline", "-5"]), ask).decision).toBe("allow");
+    expect(decide(action("rg", ["-n", "TODO"]), ask).decision).toBe("allow");
+  });
+
+  it("an operator allow rule covers only actions that start with its arguments", () => {
+    const config: PolicyConfig = {
+      mode: "trusted",
+      allow: [{ id: "op:git", command: "git", args: ["status"], reason: "Usual." }],
+    };
+    expect(decide(action("git", ["status", "--short"]), config).decision).toBe("allow");
+    expect(decide(action("git", ["-c", "x=y", "status"]), config).decision).toBe("ask");
+    expect(decide(action("git", ["push", "status"]), config).decision).toBe("ask");
+    const anyFind: PolicyConfig = {
+      mode: "trusted",
+      allow: [{ id: "op:find", command: "find", reason: "Usual." }],
+    };
+    expect(decide(action("find", [".", "-exec", "rm", "{}", ";"]), anyFind).decision).toBe("ask");
+  });
+
   it("ask stops for anything else, even with an allow rule configured", () => {
     const result = decide(action("npm", ["install"]), {
       mode: "ask",

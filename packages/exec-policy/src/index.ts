@@ -96,8 +96,9 @@ export interface PolicyRule {
   /** Command name this rule is about. `*` matches any command. */
   command: string;
   /**
-   * Every entry must appear among the action's arguments, as a whole token.
-   * Absent means the rule matches on the command alone.
+   * Whole-token arguments. A deny rule matches when every entry appears anywhere among the
+   * action's arguments; an allow rule only when the action's arguments start with them, so
+   * `git:status` never allows `git -c core.fsmonitor=… status`. Absent means the command alone.
    */
   args?: readonly string[];
   reason: string;
@@ -143,6 +144,33 @@ const READ_ONLY_COMMANDS: readonly PolicyRule[] = [
   { id: "builtin:git-log", command: "git", args: ["log"], reason: "Reads repository history." },
   { id: "builtin:git-diff", command: "git", args: ["diff"], reason: "Reads uncommitted changes." },
 ];
+
+/**
+ * Arguments that make a read-only command write or run something: `find -exec`, `rg --pre`,
+ * `git log --output`. An action carrying one is never allowed unasked, by a built-in or an
+ * operator rule. A repository's own config (core.fsmonitor) can still run a program on
+ * `git status`; only a sandbox, not this table, contains that.
+ */
+const UNSAFE_ARGS: Readonly<Record<string, readonly string[]>> = {
+  find: [
+    "-exec",
+    "-execdir",
+    "-ok",
+    "-okdir",
+    "-delete",
+    "-fprint",
+    "-fprint0",
+    "-fprintf",
+    "-fls",
+  ],
+  rg: ["--pre", "--pre-glob", "--hostname-bin"],
+  git: ["-c", "--config-env", "--output", "--ext-diff", "--textconv", "--exec", "--upload-pack"],
+};
+
+function hasUnsafeArg(action: ExecAction): boolean {
+  const flags = UNSAFE_ARGS[programName(action.command)] ?? [];
+  return (action.args ?? []).some((a) => flags.some((f) => a === f || a.startsWith(`${f}=`)));
+}
 
 /**
  * Actions that are refused in every mode.
@@ -199,7 +227,11 @@ function programName(command: string): string {
 }
 
 /** A rule matches when its surface, its command and every listed argument do. */
-export function ruleMatches(rule: PolicyRule, action: ExecAction): boolean {
+export function ruleMatches(
+  rule: PolicyRule,
+  action: ExecAction,
+  argsMatch: "anywhere" | "leading" = "anywhere",
+): boolean {
   if (rule.surface && rule.surface !== action.surface) return false;
   if (rule.command !== "*" && programName(rule.command) !== programName(action.command))
     return false;
@@ -207,6 +239,7 @@ export function ruleMatches(rule: PolicyRule, action: ExecAction): boolean {
   // Whole tokens, never substrings: `--force-with-lease` must not satisfy a
   // rule written for `--force`.
   const args = action.args ?? [];
+  if (argsMatch === "leading") return rule.args.every((needle, i) => args[i] === needle);
   return rule.args.every((needle) => args.includes(needle));
 }
 
@@ -215,6 +248,15 @@ function firstMatch(
   action: ExecAction,
 ): PolicyRule | undefined {
   return rules?.find((rule) => ruleMatches(rule, action));
+}
+
+/** An allow rule that covers `action`: leading arguments only, and never with an unsafe one. */
+function firstAllow(
+  rules: readonly PolicyRule[] | undefined,
+  action: ExecAction,
+): PolicyRule | undefined {
+  if (hasUnsafeArg(action)) return undefined;
+  return rules?.find((rule) => ruleMatches(rule, action, "leading"));
 }
 
 /** True when `child` is `root` or sits inside it, comparing whole segments. */
@@ -252,13 +294,13 @@ export function decide(action: ExecAction, config: PolicyConfig): PolicyDecision
     };
   }
 
-  const readOnly = firstMatch(READ_ONLY_COMMANDS, action);
+  const readOnly = firstAllow(READ_ONLY_COMMANDS, action);
   if (readOnly) {
     return { decision: "allow", rule: readOnly.id, reason: readOnly.reason };
   }
 
   if (config.mode === "trusted") {
-    const allowed = firstMatch(config.allow, action);
+    const allowed = firstAllow(config.allow, action);
     if (allowed) return { decision: "allow", rule: allowed.id, reason: allowed.reason };
   }
 

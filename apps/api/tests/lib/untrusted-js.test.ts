@@ -30,6 +30,29 @@ describe("runUntrustedJs", () => {
     }
   });
 
+  it("cannot signal another process or open a listening port", async () => {
+    // The permission model leaves signals alone: this killed an outside process before the prelude lock.
+    const { spawn } = await import("node:child_process");
+    const victim = spawn(process.execPath, ["-e", "setTimeout(() => {}, 30000)"], {
+      stdio: "ignore",
+    });
+    try {
+      for (const code of [
+        `process.kill(${victim.pid}, "SIGKILL")`,
+        `process._kill(${victim.pid}, 9)`,
+        `process.kill = () => 0; process.kill(${victim.pid})`,
+        `require("node:os").setPriority(${victim.pid}, 19)`,
+      ]) {
+        expect((await runUntrustedJs(code)).stderr).toMatch(/signalling other processes/);
+      }
+      expect(victim.exitCode === null && victim.signalCode === null).toBe(true);
+      const listen = await runUntrustedJs('require("node:net").createServer().listen(0)');
+      expect(listen.stderr).toMatch(/network access is disabled/);
+    } finally {
+      victim.kill();
+    }
+  });
+
   it("sees none of the server's environment", async () => {
     const r = await runUntrustedJs("JSON.stringify(Object.keys(process.env))");
     expect(r.stdout).toBe("[]");

@@ -125,6 +125,30 @@ describe("POST /api/v1/agent/run", () => {
     expect(launched).toHaveLength(0);
   });
 
+  it("still refuses the member when the operator's policy allows the shell outright", async () => {
+    process.env.NEXUS_EXEC_MODE = "trusted";
+    process.env.NEXUS_EXEC_ALLOW = "bash";
+    try {
+      const member = await app.inject({
+        method: "POST",
+        url: "/api/v1/agent/run",
+        headers: { authorization: `Bearer ${tokenFor(`carol-${crypto.randomUUID()}`, "agent")}` },
+        payload: { instruction: "x", sessionId: "member-run-0002" },
+      });
+      expect(member.statusCode, member.body).toBe(403);
+      expect(member.json<{ error: string }>().error).toBe("host_shell_admin_only");
+      expect(launched).toHaveLength(0);
+
+      // The allow rule still spares an admin the approval step.
+      const admin = await post("/api/v1/agent/run", { instruction: "x", sessionId: "admin-0003" });
+      expect(admin.statusCode, admin.body).toBe(202);
+      expect(launched).toHaveLength(1);
+    } finally {
+      delete process.env.NEXUS_EXEC_MODE;
+      delete process.env.NEXUS_EXEC_ALLOW;
+    }
+  });
+
   it("never launches when the policy denies the shell", async () => {
     process.env.NEXUS_EXEC_DENY = "bash";
     const r = await post("/api/v1/agent/run", { instruction: "x" });

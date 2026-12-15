@@ -38,6 +38,7 @@ import {
   redeemApproval,
   requestApproval,
 } from "./exec-approvals.ts";
+import { HOST_SHELL_ADMIN_ONLY, ownerMayRunHostProcess } from "./exec-guard.ts";
 import { createNotification } from "./notifications-store.ts";
 import { addPromptContributor } from "./org-protocol.ts";
 import {
@@ -82,14 +83,16 @@ const fingerprint = (a: ExecAction) =>
  * Whether this agent may start this command now. Returns null to proceed, or
  * the reason it may not (a deny rule, or an approval still waiting).
  */
-export function gateCommand(
+export async function gateCommand(
   ctx: Pick<AdapterContext, "run" | "agent" | "log">,
   action: ExecAction,
   label: string,
-): string | null {
+): Promise<string | null> {
   const verdict = classifyAction(action);
   if (verdict.decision === "deny")
     return `Blocked by exec policy (${verdict.rule}): ${verdict.reason}`;
+  // Before "allow": on a shared server, a member's agent never starts a host process.
+  if (!(await ownerMayRunHostProcess(ctx.run.ownerId))) return HOST_SHELL_ADMIN_ONLY.message;
   if (verdict.decision === "allow") return null;
 
   const { run, agent } = ctx;
@@ -531,7 +534,7 @@ function cliAdapter(spec: CliSpec): Adapter {
     const action: ExecAction = { surface: "pty", command: bin, args, cwd };
     const label = `${spec.label} (${bin})`;
 
-    const why = gateCommand(ctx, action, label);
+    const why = await gateCommand(ctx, action, label);
     if (why) return { ok: false, refused: true, output: "", error: why };
     const budget = ctx.guardCall(
       priceKey(ctx.agent.model ?? bin, spec.vendor),
@@ -587,7 +590,7 @@ const shellAdapter: Adapter = async (ctx) => {
     : [];
   const cwd = workspaceFor(ctx);
   const action: ExecAction = { surface: "pty", command, args, cwd };
-  const why = gateCommand(ctx, action, `\`${[command, ...args].join(" ")}\``);
+  const why = await gateCommand(ctx, action, `\`${[command, ...args].join(" ")}\``);
   if (why) return { ok: false, refused: true, output: "", error: why };
   ctx.log("system", `$ ${[command, ...args].join(" ")}  (in ${cwd})`);
   const res = await runProcess(command, args, {
@@ -704,7 +707,7 @@ addPromptContributor(async ({ agent, run, log }) => {
   if (skills.length === 0) return null;
   const lines: string[] = [];
   for (const s of skills) {
-    const why = gateCommand({ run, agent, log }, skillExecAction(s), `the skill "${s.name}"`);
+    const why = await gateCommand({ run, agent, log }, skillExecAction(s), `the skill "${s.name}"`);
     if (why) return { refuse: why };
   }
   for (const r of await executeSkillsOnce(skills, skillRunner ? { runner: skillRunner } : {})) {

@@ -9,10 +9,14 @@
  * surface cannot get any of them subtly wrong.
  */
 
+import { db } from "@nexus/db";
+import { users } from "@nexus/db/schema";
 import type { ExecAction } from "@nexus/exec-policy";
+import { and, eq, isNull } from "drizzle-orm";
 import type { FastifyReply, FastifyRequest } from "fastify";
 
 import { classifyAction, redeemApproval, requestApproval } from "./exec-approvals.ts";
+import { toNexusRole } from "./issue-access-token.ts";
 import { ownerIdFor } from "./owner.ts";
 
 /** `proceed` means the caller may run the action; `handled` means a reply was sent. */
@@ -37,6 +41,24 @@ export function hostShellNeedsAdmin(
   );
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * hostShellNeedsAdmin for work with no request behind it (an org agent's wake): whether the
+ * account that owns it may start a host process. Always true in the desktop app.
+ */
+export async function ownerMayRunHostProcess(ownerId: string): Promise<boolean> {
+  if (process.env.NEXUS_DESKTOP === "1") return true;
+  if (!UUID.test(ownerId)) return false;
+  const [row] = await db
+    .select({ role: users.role })
+    .from(users)
+    .where(and(eq(users.id, ownerId), isNull(users.deletedAt)))
+    .limit(1)
+    .catch(() => []);
+  return !!row && toNexusRole(row.role) === "admin";
+}
+
 export const HOST_SHELL_ADMIN_ONLY = {
   error: "host_shell_admin_only",
   message: "On a shared server only an admin can run a shell on the host.",
@@ -58,8 +80,6 @@ export async function guardExec(
   bound?: BoundId,
 ): Promise<GuardOutcome> {
   const verdict = classifyAction(action);
-  if (verdict.decision === "allow") return "proceed";
-
   const owner = ownerIdFor(request);
 
   if (verdict.decision === "deny") {
@@ -69,10 +89,12 @@ export async function guardExec(
     return "handled";
   }
 
+  // Before "allow": an operator's allow rule skips the approval, not the admin requirement.
   if (hostShellNeedsAdmin(request, action.surface)) {
     await reply.code(403).send(HOST_SHELL_ADMIN_ONLY);
     return "handled";
   }
+  if (verdict.decision === "allow") return "proceed";
 
   if (bound && !bound.named) {
     await reply.code(400).send({

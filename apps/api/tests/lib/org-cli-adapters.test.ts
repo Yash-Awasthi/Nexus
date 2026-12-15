@@ -13,7 +13,9 @@ import { describe, it, expect, vi } from "vite-plus/test";
 
 import { bootOrg, useOrgDataDir } from "./org-test-env.ts";
 
+// The desktop app, where the org's owner is the machine's user; the shared-server case is below.
 useOrgDataDir({
+  NEXUS_DESKTOP: "1",
   NEXUS_EXEC_MODE: "ask",
   NEXUS_EXEC_ALLOW: undefined,
   NEXUS_EXEC_DENY: undefined,
@@ -208,6 +210,29 @@ describe("shell adapter through the exec gate", () => {
     await rt.idle();
     expect(rt.getRun("alice", third.id).status).toBe("skipped");
     expect(cli.revokeGrants("alice", a.id)).toBeGreaterThan(0);
+  });
+
+  it("on a shared server, never starts a member's command, not even one the policy allows", async () => {
+    const { rt, work, org, exec } = await boot();
+    delete process.env.NEXUS_DESKTOP;
+    try {
+      const c = org.createCompany("member", { name: "Member Co" });
+      // `find -name` is a built-in read-only command: allowed unasked in the desktop app.
+      const a = org.createAgent("member", c.id, {
+        name: "Lister",
+        adapterType: "shell",
+        adapterConfig: { command: "find", args: [".", "-name", "*.env"] },
+        heartbeat: { wakeOnAssign: false },
+      });
+      work.createTask("member", c.id, { title: "List", assigneeAgentId: a.id });
+      const run = rt.enqueueWake("member", a.id, { source: "manual" });
+      await rt.idle();
+      expect(rt.getRun("member", run.id)).toMatchObject({ status: "skipped" });
+      expect(rt.getRun("member", run.id).error).toMatch(/only an admin/);
+      expect(exec.listApprovals("member")).toEqual([]);
+    } finally {
+      process.env.NEXUS_DESKTOP = "1";
+    }
   });
 
   it("refuses a denied command and kills a cancelled one", async () => {
