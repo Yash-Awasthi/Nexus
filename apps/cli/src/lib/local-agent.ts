@@ -38,8 +38,8 @@ const DEFAULT_MAX_OUTPUT = 64 * 1024;
 const DEFAULT_CMD_TIMEOUT = 30_000;
 
 /**
- * Env keys safe to forward into a spawned command (no credentials). The Windows ones are what
- * node, npm and git need to start under cmd.exe at all.
+ * Env keys safe to forward into a spawned command (no credentials). The Windows ones keep npm
+ * and git on the user's usual cache and config folders (libuv only restores a few itself).
  */
 const SAFE_ENV_KEYS = [
   "PATH",

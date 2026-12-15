@@ -118,8 +118,8 @@ const SAFE_ENV_KEYS: ReadonlySet<string> = new Set([
   "LC_CTYPE",
   "TMPDIR",
   "TZ",
-  // Windows: no credentials, but without SystemRoot/PATHEXT/ComSpec node, npm and git fail
-  // to start under cmd.exe, and without TEMP/USERPROFILE/APPDATA they cannot write anywhere.
+  // Windows, no credentials. libuv restores SystemRoot/TEMP/USERPROFILE itself; the rest keep
+  // tools (npm, git) on the user's usual cache and config folders instead of defaults.
   "SystemRoot",
   "SystemDrive",
   "windir",

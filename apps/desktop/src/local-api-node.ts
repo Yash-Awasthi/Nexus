@@ -48,9 +48,9 @@ function localApiKey(dataDir: string, name = "local-api-key"): string {
 }
 
 /**
- * The OS variables a process needs to start, none of them credentials. Without SystemRoot a
- * Node child on Windows aborts at boot (CSPRNG), so the API's own git, npm and shell
- * children would fail even though the API itself starts.
+ * The OS variables the API and its git, npm and shell children expect, none of them credentials.
+ * libuv restores only a few on Windows (SystemRoot, TEMP, USERPROFILE); HOME, LANG and the app
+ * data folders would otherwise be missing.
  */
 const OS_BASE_KEYS = [
   "PATH",
