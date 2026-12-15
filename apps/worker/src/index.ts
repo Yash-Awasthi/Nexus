@@ -17,6 +17,8 @@ import { resolve } from "node:path";
 import { stopTracing } from "@nexus/telemetry";
 import { Queue, type ConnectionOptions } from "bullmq";
 
+import { workerSkipReason } from "./run-mode.ts";
+
 // ── .env loader (zero-dependency — mirrors apps/api/src/index.ts) ──────────
 // Parses KEY=VALUE from the monorepo-root .env so `pnpm --filter @nexus/worker
 // dev` works without manually exporting variables. Already-set env vars win.
@@ -113,7 +115,19 @@ async function bootstrapRepeatableJobs(connection: ConnectionOptions): Promise<v
 }
 
 async function main(): Promise<void> {
-  console.log(JSON.stringify({ level: "info", event: "worker.starting", redis: REDIS_URL }));
+  const skip = workerSkipReason(process.env);
+  if (skip) {
+    console.log(JSON.stringify({ level: "info", event: "worker.skipped", reason: skip }));
+    return;
+  }
+  const queues = Boolean(process.env.REDIS_URL);
+  console.log(
+    JSON.stringify({
+      level: "info",
+      event: "worker.starting",
+      redis: queues ? REDIS_URL : "none (queue consumers off)",
+    }),
+  );
 
   // Heavy modules are imported dynamically (after the .env loader above) so
   // @nexus/db sees DATABASE_URL at module-eval time — mirrors apps/api entry.
@@ -128,8 +142,9 @@ async function main(): Promise<void> {
   // Bootstrap repeatable feed-poll jobs (idempotent — safe to call on every boot)
   await bootstrapRepeatableJobs(connection);
 
-  // Start BullMQ queue workers
-  const workers = createTaskWorkers(connection);
+  // Start BullMQ queue workers. Without REDIS_URL the API never enqueues, so a consumer would
+  // only retry a connection to a Redis that is not there.
+  const workers = queues ? createTaskWorkers(connection) : [];
   console.log(
     JSON.stringify({ level: "info", event: "worker.queues-started", count: workers.length }),
   );
@@ -139,15 +154,17 @@ async function main(): Promise<void> {
   signalWorker.start();
 
   // Start Postgres LISTEN/NOTIFY listener (hot path — Phase 2)
-  const notifyListener = new SignalNotifyListener(connection);
-  if (process.env.DATABASE_URL) {
+  // It only enqueues, and its constructor opens a queue, so it needs Redis as well as Postgres.
+  const notifyListener =
+    queues && process.env.DATABASE_URL ? new SignalNotifyListener(connection) : null;
+  if (notifyListener) {
     await notifyListener.start();
   } else {
     console.warn(
       JSON.stringify({
         level: "warn",
         event: "signal-notify-listener.skipped",
-        reason: "DATABASE_URL not set",
+        reason: queues ? "DATABASE_URL not set" : "REDIS_URL not set",
       }),
     );
   }
@@ -156,7 +173,7 @@ async function main(): Promise<void> {
   async function shutdown(signal: string): Promise<void> {
     console.log(JSON.stringify({ level: "info", event: "worker.shutdown", signal }));
     signalWorker.stop();
-    await notifyListener.stop();
+    await notifyListener?.stop();
     await Promise.all(workers.map((w) => w.close()));
     await stopTracing().catch(() => {});
     console.log(JSON.stringify({ level: "info", event: "worker.stopped" }));
