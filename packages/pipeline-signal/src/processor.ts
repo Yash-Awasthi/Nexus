@@ -35,6 +35,8 @@ export interface RawEvent {
   eventType: string;
   payload: Record<string, unknown>;
   metadata?: Record<string, unknown>;
+  /** The account that ingested the event; its signal belongs to them too. */
+  ownerId?: string | null;
   createdAt: Date;
 }
 
@@ -52,12 +54,13 @@ export interface CreatedSignal {
   summary: string;
   priority: "low" | "medium" | "high" | "critical";
   metadata?: Record<string, unknown>;
+  ownerId?: string | null;
   createdAt: Date;
 }
 
 export interface ISignalSink {
-  /** Persist a new Signal and return it with its assigned id */
-  create(signal: Omit<CreatedSignal, "id" | "createdAt">): Promise<CreatedSignal>;
+  /** Persist a new Signal; null when another consumer already promoted its source events. */
+  create(signal: Omit<CreatedSignal, "id" | "createdAt">): Promise<CreatedSignal | null>;
 }
 
 export interface ISignalEventBus {
@@ -166,7 +169,9 @@ export class SignalProcessor {
             originalSource: event.source,
             originalEventType: event.eventType,
           },
+          ...(event.ownerId != null ? { ownerId: event.ownerId } : {}),
         });
+        if (!signal) continue;
 
         // Mark processed AFTER successful signal creation
         await this.eventSource.markProcessed(event.id);

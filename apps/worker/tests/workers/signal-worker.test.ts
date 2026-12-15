@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
 
 // ── Hoist mocks ───────────────────────────────────────────────────────────────
 
-const { mockSelect, mockUpdate, mockInsert } = vi.hoisted(() => {
+const { mockSelect, mockUpdate, mockInsert, mockPromote } = vi.hoisted(() => {
   // select chain: .from().where().orderBy().limit() → resolves to []
   const mockLimit = vi.fn().mockResolvedValue([]);
   const mockOrderBy = vi.fn(() => ({ limit: mockLimit }));
@@ -20,8 +20,10 @@ const { mockSelect, mockUpdate, mockInsert } = vi.hoisted(() => {
   const mockInsertValues = vi.fn().mockResolvedValue(undefined);
   const mockInsert = vi.fn(() => ({ values: mockInsertValues }));
 
-  return { mockSelect, mockUpdate, mockInsert };
+  return { mockSelect, mockUpdate, mockInsert, mockPromote: vi.fn() };
 });
+
+vi.mock("../../src/lib/promote-event.ts", () => ({ promoteEvent: mockPromote }));
 
 vi.mock("@nexus/db", () => ({
   db: { select: mockSelect, update: mockUpdate, insert: mockInsert },
@@ -91,7 +93,8 @@ describe("DrizzleEventSource", () => {
 describe("DrizzleSignalSink", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it("create — inserts a signal and returns it with generated id + createdAt", async () => {
+  it("create — promotes the source event and returns the signal with id + createdAt", async () => {
+    mockPromote.mockResolvedValueOnce("sig-1");
     const sink = new DrizzleSignalSink();
     const created = await sink.create({
       signalType: "code.review-required",
@@ -99,13 +102,25 @@ describe("DrizzleSignalSink", () => {
       summary: "PR opened",
       priority: "medium",
       metadata: { tags: ["github"] },
+      ownerId: "u1",
     });
 
-    expect(mockInsert).toHaveBeenCalledOnce();
-    expect(created.id).toBeTruthy();
-    expect(created.signalType).toBe("code.review-required");
-    expect(created.priority).toBe("medium");
-    expect(created.createdAt).toBeInstanceOf(Date);
+    expect(mockPromote).toHaveBeenCalledWith("ev-1", expect.objectContaining({ ownerId: "u1" }));
+    expect(mockInsert).not.toHaveBeenCalled();
+    expect(created?.id).toBe("sig-1");
+    expect(created?.createdAt).toBeInstanceOf(Date);
+  });
+
+  it("create — returns null when the event was already promoted", async () => {
+    mockPromote.mockResolvedValueOnce(null);
+    const sink = new DrizzleSignalSink();
+    const created = await sink.create({
+      signalType: "t",
+      sourceEventIds: ["ev-1"],
+      summary: "s",
+      priority: "low",
+    });
+    expect(created).toBeNull();
   });
 
   it("create — passes null metadata when not provided", async () => {

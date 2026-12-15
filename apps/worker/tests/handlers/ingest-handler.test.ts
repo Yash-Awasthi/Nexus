@@ -4,22 +4,9 @@ import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
 // vi.mock() is hoisted to the top of the file by Vitest's transform, so any
 // variables it references must also be hoisted via vi.hoisted() — otherwise
 // they sit in the temporal dead zone when the factory executes.
-const { mockInsert, _mockInsertValues, mockInsertReturning, mockUpdate, _mockUpdateSet } =
-  vi.hoisted(() => {
-    const mockInsertReturning = vi.fn();
-    const mockInsertValues = vi.fn(() => ({ returning: mockInsertReturning }));
-    const mockInsert = vi.fn(() => ({ values: mockInsertValues }));
-    const mockUpdateSet = vi.fn(() => ({ where: vi.fn().mockResolvedValue(undefined) }));
-    const mockUpdate = vi.fn(() => ({ set: mockUpdateSet }));
-    return { mockInsert, mockInsertValues, mockInsertReturning, mockUpdate, mockUpdateSet };
-  });
+const { mockPromote } = vi.hoisted(() => ({ mockPromote: vi.fn() }));
 
-vi.mock("@nexus/db", () => ({
-  db: { insert: mockInsert, update: mockUpdate },
-  ingestedEvents: {},
-  signals: {},
-}));
-vi.mock("drizzle-orm", () => ({ eq: vi.fn(), sql: vi.fn() }));
+vi.mock("../../src/lib/promote-event.ts", () => ({ promoteEvent: mockPromote }));
 
 import { handleIngestJob, type IngestJobPayload } from "../../src/handlers/ingest-handler.ts";
 
@@ -27,7 +14,7 @@ describe("handleIngestJob — classifyEvent routing", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     // Default: insert returns a signal row
-    mockInsertReturning.mockResolvedValue([{ id: "sig-001" }]);
+    mockPromote.mockResolvedValue("sig-001");
   });
 
   function makePayload(source: string, eventType: string): IngestJobPayload {
@@ -98,20 +85,19 @@ describe("handleIngestJob — classifyEvent routing", () => {
     expect(result.signalType).toBe("custom.some_unknown_event");
   });
 
-  it("returns signalId from DB insert", async () => {
-    const result = (await handleIngestJob(makePayload("gh", "push"))) as {
+  it("returns the promoted signal's id and passes the owner through", async () => {
+    const result = (await handleIngestJob({ ...makePayload("gh", "push"), ownerId: "u1" })) as {
       signalId: string;
     };
     expect(result.signalId).toBe("sig-001");
+    expect(mockPromote).toHaveBeenCalledWith("evt-1", expect.objectContaining({ ownerId: "u1" }));
   });
 
-  it("still completes when DB insert returns empty (no signalId)", async () => {
-    mockInsertReturning.mockResolvedValue([]);
-    const result = (await handleIngestJob(makePayload("gh", "push"))) as {
-      signalId: undefined;
-    };
-    expect(result.signalId).toBeUndefined();
-    // processedAt update should NOT have been called without a signal
-    expect(mockUpdate).not.toHaveBeenCalled();
+  it("reports a skip when the event was already promoted", async () => {
+    mockPromote.mockResolvedValue(null);
+    expect(await handleIngestJob(makePayload("gh", "push"))).toEqual({
+      skipped: "already-processed",
+      eventId: "evt-1",
+    });
   });
 });

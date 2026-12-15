@@ -14,7 +14,9 @@ import { randomUUID } from "node:crypto";
 import { db } from "@nexus/db";
 import { ingestedEvents, signals } from "@nexus/db/schema";
 import type { IEventSource, ISignalSink, RawEvent, CreatedSignal } from "@nexus/pipeline-signal";
-import { eq, isNull, asc } from "drizzle-orm";
+import { asc, eq, isNull } from "drizzle-orm";
+
+import { promoteEvent } from "../lib/promote-event.ts";
 
 // ── DrizzleEventSource ────────────────────────────────────────────────────────
 
@@ -33,6 +35,7 @@ export class DrizzleEventSource implements IEventSource {
       eventType: row.eventType,
       payload: row.payload as Record<string, unknown>,
       ...(row.metadata != null ? { metadata: row.metadata as Record<string, unknown> } : {}),
+      ownerId: row.ownerId ?? null,
       createdAt: row.createdAt,
     }));
   }
@@ -48,19 +51,25 @@ export class DrizzleEventSource implements IEventSource {
 // ── DrizzleSignalSink ─────────────────────────────────────────────────────────
 
 export class DrizzleSignalSink implements ISignalSink {
-  async create(signal: Omit<CreatedSignal, "id" | "createdAt">): Promise<CreatedSignal> {
-    const id = randomUUID();
+  async create(signal: Omit<CreatedSignal, "id" | "createdAt">): Promise<CreatedSignal | null> {
     const createdAt = new Date();
+    const [eventId, ...rest] = signal.sourceEventIds;
+    if (eventId !== undefined) {
+      if (rest.length > 0) throw new Error("a polled signal comes from exactly one event");
+      const id = await promoteEvent(eventId, signal);
+      return id ? { ...signal, id, createdAt } : null;
+    }
 
+    const id = randomUUID();
     await db.insert(signals).values({
       id,
       signalType: signal.signalType,
-      sourceEventIds: signal.sourceEventIds,
+      sourceEventIds: [],
       summary: signal.summary,
-      priority: signal.priority as "low" | "medium" | "high" | "critical",
+      priority: signal.priority,
       metadata: signal.metadata ?? null,
+      ownerId: signal.ownerId ?? null,
     });
-
     return { ...signal, id, createdAt };
   }
 }

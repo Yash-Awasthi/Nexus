@@ -179,4 +179,22 @@ describe("SignalProcessor", () => {
     expect(result.processed).toBe(1);
     expect(errors).toContain("DB error");
   });
+
+  it("carries the event's owner onto its signal", async () => {
+    source.seed(makeEvent({ ownerId: "user-1" }));
+    await processor.processOnce();
+    expect(sink.signals[0]?.ownerId).toBe("user-1");
+  });
+
+  it("skips an event another consumer promoted first, without publishing", async () => {
+    const bus = { publish: vi.fn().mockResolvedValue(undefined) };
+    const taken = { create: vi.fn().mockResolvedValue(null) };
+    const proc = new SignalProcessor({ eventSource: source, signalSink: taken, eventBus: bus });
+    source.seed(makeEvent());
+
+    const result = await proc.processOnce();
+
+    expect(result).toMatchObject({ processed: 0, errors: 0, signals: [] });
+    expect(bus.publish).not.toHaveBeenCalled();
+  });
 });

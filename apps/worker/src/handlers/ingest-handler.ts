@@ -6,9 +6,7 @@
  * The resulting signal can then trigger a council deliberation.
  */
 
-import { db } from "@nexus/db";
-import { ingestedEvents, signals } from "@nexus/db/schema";
-import { eq } from "drizzle-orm";
+import { promoteEvent } from "../lib/promote-event.ts";
 
 export interface IngestJobPayload {
   eventId: string;
@@ -57,26 +55,15 @@ export async function handleIngestJob(payload: IngestJobPayload): Promise<unknow
 
   const { signalType, priority } = classifyEvent(source, eventType);
 
-  // Create a signal from this event
-  const [signal] = await db
-    .insert(signals)
-    .values({
-      signalType,
-      sourceEventIds: [eventId],
-      summary,
-      priority,
-      metadata: { source, eventType, rawPayload: eventPayload },
-      ownerId,
-    })
-    .returning({ id: signals.id });
+  // A retried job, or the fallback poller, may have promoted this event already.
+  const signalId = await promoteEvent(eventId, {
+    signalType,
+    summary,
+    priority,
+    metadata: { source, eventType, rawPayload: eventPayload },
+    ownerId,
+  });
 
-  // Mark the source event as processed
-  if (signal) {
-    await db
-      .update(ingestedEvents)
-      .set({ processedAt: new Date() })
-      .where(eq(ingestedEvents.id, eventId));
-  }
-
-  return { signalId: signal?.id, signalType, priority };
+  if (!signalId) return { skipped: "already-processed", eventId };
+  return { signalId, signalType, priority };
 }
