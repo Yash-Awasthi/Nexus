@@ -933,3 +933,23 @@ These were carried from the previous plan and are not agent work:
 - 2026-11-26 m4.4 [~] the fifth single-consumer package folded: `@nexus/trigger-engine` is now `apps/api/src/lib/trigger-engine/{cron,index}.ts` | proof: `cron.ts` + `index.ts` and `tests/cron.test.ts` + `tests/due.test.ts` moved to `apps/api/src/lib/trigger-engine/` and `apps/api/tests/lib/trigger-engine/`, 10/10 moved tests pass, `pnpm typecheck` clean, workspace 46 → 45 packages, `arch-diagrams` table 28 → 27, `docs/STATUS.md` count updated, `coverage-floors` entry dropped, major changeset written, `lib-inventory` unchanged (118 modules; it scans top-level `lib/*.ts`, so the new subdirectory needs no domain rule) | the remaining 27 folds are one PR each | next: fold the next package in the generated list
 - 2026-11-25 m2.2.1 [x] the coverage floors are green on a whole-suite run, and every measured package has one | proof: 288 files, 4 900 passed | 12 skipped; `coverage-floors --strict` reports 19 measured, 19 with a floor, every one at or above it. Closing the gap meant testing code nothing touched: both eval document generators (0 % each), `OpenAIDriver`, the registry's budget/usage/health/compression half, `andWhen`/`andAgent`/`andLoop`/`andParallel`/`onEvent`, the mcp proxy's `serverNames()` and the stdio `notify()`, and `secret-crypto` (4 % → 39/39 tests) | the floors are recorded from the whole-suite run because that is what CI gates on, so a scoped `--coverage` run inside one package measures a different file set and can read lower — the script says so | two real defects came out of it: `andLoop`'s `reduce` was accepted and ignored, `andFinally` never ran on the error path (both fixed), and `decryptSecretAnyKey` leaked a GCM error instead of naming the keys it tried | next: keep `--record` in the same commit as the tests that raise a floor
 - 2026-11-25 m5.4 [x] the interface-craft audit actually runs, and the page it audited first was broken | proof: the whole Playwright suite is 56 passed, 14 skipped, 0 failed in 8.6 min (skips are the screenshot baselines and the ten org-model journeys that need a provider). `waitForPaint` now waits for load + the app shell + no request in flight for 250 ms + fonts + two frames, and treats a timeout as a diagnosis naming the requests that never settled; `e2e-waits` gained "no spec waits for networkidle" (5/5) and found two more places to fix | `networkidle` could never fire: the signed-in shell holds `/api/notifications/stream` open for the life of the tab, so the audit spent its whole 15-minute budget on eight awaits and failed without naming a page — the same wait was in the baseline capture and the desktop e2e | the defect it then found: `/dashboard` put itself on the error boundary when the API answered `{}` (`undefined.length`), which is the empty-backend walk's whole point; every loader there now normalises what it got | next: the 14 skipped journeys, which need a reachable model
+
+## 14. Open after the 2026-12-15 review
+
+Six-area review (isolation, sign-in, execution, secrets, background work, UI) landed as e42be1b..d5ead6f. What it left:
+
+- [ ] [C] **Multi-replica API.** ~65 `PersistentStore`s load once per process and only write through, so a second API
+      replica serves stale rows, overwrites writes and fires org routines and scheduled workflows twice. Runbook §5.1
+      now says one replica. Fix: read-through stores (or a pg-backed cache with LISTEN/NOTIFY) plus a leader lock for
+      `org-scheduler.ts` and the workflow `runDue` tick.
+- [ ] [C] **Sandbox host execution on servers.** Org process adapters and `/api/v1/agent/run` (worker `run_command`,
+      no `dockerConfig`) run on the host, admin-only. Run them in `@nexus/sandbox` Docker on servers. Closes the residual
+      that a repo's own `.git/config` (core.fsmonitor) makes an auto-allowed `git status` run a program.
+- [ ] [E] **Invite-only instances.** No switch closes `/auth/register` or consumer OAuth sign-up; SAML/OIDC already
+      honour `NEXUS_SSO_AUTO_PROVISION`. Add one policy for all paths.
+- [ ] [P] **Render exposure check.** If the `render.yaml` service was ever live, the pre-67634df exec hole was
+      reachable by any signed-up account: redeploy, rotate its secrets, review accounts.
+- [ ] [E] **Signed Windows installer** — needs a code-signing certificate (owner).
+- [ ] [F] **Commit e42be1b message** lacks the subject/body blank line; only a history rewrite fixes it. Leave.
+- [ ] [P] **Local gate parity.** `node --test scripts/*.test.mjs` and the Lint workflow's script checks are not in
+      `pnpm test`; run them before every push. `docs-verified --check` only agrees with CI on a shallow clone.
