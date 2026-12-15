@@ -33,7 +33,7 @@ catalog:
 overrides:
   "fast-uri@3": ^3.1.9
   "fast-uri@4": ^4.2.3
-  "dompurify@3": ^3.4.16
+  "dompurify@3": ^3.5.0
   "js-yaml@4": ^4.3.2
   "protobufjs@7": ^7.6.5
   "colord@2": ^2.9.4

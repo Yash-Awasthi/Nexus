@@ -1,5 +1,23 @@
 [
   {
+    "id": "GHSA-9239-v992-p74f",
+    "package": "tar",
+    "reason": "Build- and install-time only (electron-builder, node-gyp); no untrusted archive is unpacked at runtime. tar 8 is a breaking major, so the fix rides the toolchain upgrade.",
+    "expires": "2027-03-31"
+  },
+  {
+    "id": "GHSA-5qxq-cgm8-6j7r",
+    "package": "tar",
+    "reason": "Build- and install-time only (electron-builder, node-gyp); no untrusted archive is unpacked at runtime. tar 8 is a breaking major, so the fix rides the toolchain upgrade.",
+    "expires": "2027-03-31"
+  },
+  {
+    "id": "GHSA-343g-5v7x-x325",
+    "package": "tar",
+    "reason": "Build- and install-time only (electron-builder, node-gyp); no untrusted archive is unpacked at runtime. tar 8 is a breaking major, so the fix rides the toolchain upgrade.",
+    "expires": "2027-03-31"
+  },
+  {
     "id": "GHSA-25mm-r35j-6hgm",
     "package": "tar",
     "reason": "Build- and install-time only (node-gyp and prebuild tooling); no untrusted archive is unpacked at runtime. tar 8 is a breaking major, so the fix rides the toolchain upgrade.",
