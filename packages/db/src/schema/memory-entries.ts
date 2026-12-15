@@ -12,6 +12,7 @@
  * Search: cosine similarity via pgvector `<=>` operator.
  */
 
+import { sql } from "drizzle-orm";
 import { customType, index, pgTable, text, integer, jsonb } from "drizzle-orm/pg-core";
 
 // ── pgvector custom column type ───────────────────────────────────────────────
@@ -61,7 +62,9 @@ export const memoryEntries = pgTable(
   },
   (t) => [
     index("memory_entries_created_at_idx").on(t.createdAt),
-    index("memory_entries_user_id_idx").on(t.userId),
+    index("memory_entries_user_id_idx")
+      .on(t.userId)
+      .where(sql`${t.userId} IS NOT NULL`),
   ],
 );
 

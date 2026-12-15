@@ -131,7 +131,10 @@ export const workspaces = pgTable(
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
   },
   (t) => [
-    uniqueIndex("workspaces_slug_udx").on(t.slug),
+    // Partial, as migration 0003 created it: a deleted workspace's slug can be used again.
+    uniqueIndex("workspaces_slug_udx")
+      .on(t.slug)
+      .where(sql`${t.deletedAt} IS NULL`),
     index("workspaces_owner_id_idx").on(t.ownerId),
   ],
 );

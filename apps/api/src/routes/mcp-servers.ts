@@ -22,6 +22,7 @@ import { McpClient, McpStdioTransport } from "@nexus/mcp-client";
 import { and, eq, isNull } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 
+import { isUniqueViolation } from "../lib/db-errors.ts";
 import {
   encryptSecret,
   decryptSecret,
@@ -223,8 +224,7 @@ export async function mcpServersRoutes(app: FastifyInstance): Promise<void> {
       return reply.code(201).send(row);
     } catch (e) {
       // Unique (user, name) violation → 409 rather than a 500.
-      if (e instanceof Error && /duplicate key|unique/i.test(e.message))
-        return reply.code(409).send({ error: "name_taken" });
+      if (isUniqueViolation(e)) return reply.code(409).send({ error: "name_taken" });
       throw e;
     }
   });
@@ -280,21 +280,27 @@ export async function mcpServersRoutes(app: FastifyInstance): Promise<void> {
       keyPrefix = apiKey.slice(0, 8);
     }
 
-    const [row] = await db
-      .update(mcpServers)
-      .set({
-        name: name?.trim() ?? existing.name,
-        description: description ?? existing.description,
-        transportType: transportType ?? existing.transportType,
-        endpoint: endpoint?.trim() ?? existing.endpoint,
-        encryptedApiKey,
-        keyPrefix,
-        config: config ?? existing.config,
-        enabled: enabled ?? existing.enabled,
-      })
-      .where(eq(mcpServers.id, request.params.id))
-      .returning(SAFE_COLUMNS);
-    return reply.send(row);
+    try {
+      const [row] = await db
+        .update(mcpServers)
+        .set({
+          name: name?.trim() ?? existing.name,
+          description: description ?? existing.description,
+          transportType: transportType ?? existing.transportType,
+          endpoint: endpoint?.trim() ?? existing.endpoint,
+          encryptedApiKey,
+          keyPrefix,
+          config: config ?? existing.config,
+          enabled: enabled ?? existing.enabled,
+        })
+        .where(eq(mcpServers.id, request.params.id))
+        .returning(SAFE_COLUMNS);
+      return reply.send(row);
+    } catch (e) {
+      // Renamed onto another of the caller's servers.
+      if (isUniqueViolation(e)) return reply.code(409).send({ error: "name_taken" });
+      throw e;
+    }
   });
 
   // ── Delete (soft) ───────────────────────────────────────────────────────────

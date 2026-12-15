@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { sql } from "drizzle-orm";
 import { pgTable, uuid, text, jsonb, timestamp, index, uniqueIndex } from "drizzle-orm/pg-core";
 
 /**
@@ -32,7 +33,9 @@ export const ingestedEvents = pgTable(
     index("ingested_events_source_idx").on(t.source),
     index("ingested_events_event_type_idx").on(t.eventType),
     index("ingested_events_created_at_idx").on(t.createdAt),
-    uniqueIndex("ingested_events_idempotency_key_udx").on(t.idempotencyKey),
+    uniqueIndex("ingested_events_idempotency_key_udx")
+      .on(t.idempotencyKey)
+      .where(sql`${t.idempotencyKey} IS NOT NULL`),
   ],
 );
 

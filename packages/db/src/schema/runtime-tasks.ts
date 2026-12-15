@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { sql } from "drizzle-orm";
 import { pgTable, uuid, text, jsonb, timestamp, index, uniqueIndex } from "drizzle-orm/pg-core";
 
 import { verdicts } from "./verdicts.ts";
@@ -47,7 +48,9 @@ export const runtimeTasks = pgTable(
     index("runtime_tasks_type_idx").on(t.type),
     index("runtime_tasks_verdict_id_idx").on(t.verdictId),
     index("runtime_tasks_created_at_idx").on(t.createdAt),
-    uniqueIndex("runtime_tasks_idempotency_key_udx").on(t.idempotencyKey),
+    uniqueIndex("runtime_tasks_idempotency_key_udx")
+      .on(t.idempotencyKey)
+      .where(sql`${t.idempotencyKey} IS NOT NULL`),
   ],
 );
 

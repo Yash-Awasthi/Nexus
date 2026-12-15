@@ -121,7 +121,11 @@ const FIXTURES: Record<string, Fixture> = {
     },
   },
   "/api/v1/mcp/servers": {
-    body: { name: "alice-mcp", transportType: "http", endpoint: "https://example.com/mcp" },
+    body: () => ({
+      name: `alice-mcp-${crypto.randomUUID().slice(0, 8)}`,
+      transportType: "http",
+      endpoint: "https://example.com/mcp",
+    }),
   },
   "/api/v1/registry/plugins": {
     body: {
@@ -226,6 +230,60 @@ it("every collection with item routes has a fixture or a reason to skip it", () 
   const stale = [...Object.keys(FIXTURES), ...Object.keys(SKIP)].filter((b) => !collections.has(b));
   expect(unlisted).toEqual([]);
   expect(stale).toEqual([]);
+});
+
+/** Nested routes under an item that answer another account with neither 403 nor 404, and why that is safe. */
+const NESTED_SAFE: Record<string, string> = {
+  "POST /api/notifications/:id/read": "answers ok:false; the store only touches the caller's rows",
+  "POST /api/notifications/:id/dismiss":
+    "answers ok:false; the store only touches the caller's rows",
+  "POST /api/v1/governance/approvals/:approvalId/approve":
+    "409 for any id the caller cannot decide",
+  "POST /api/v1/governance/approvals/:approvalId/reject": "409 for any id the caller cannot decide",
+};
+/** Bodies that get a nested route past schema validation, so its answer is the ownership check. */
+const NESTED_BODY: Record<string, Body> = {
+  "POST /api/org/companies/:id/ask": { question: "q?" },
+  "POST /api/org/companies/:id/verdicts": { verdict: "v", question: "q", decision: "approve" },
+  "POST /api/v1/projects/:id/files": { name: "b.txt", content: "bob" },
+  "POST /api/v1/workspaces/:id/invitations": { email: "dave@example.com", role: "member" },
+  "PATCH /api/v1/workspaces/:id/members/:userId": { role: "admin" },
+};
+
+// A shared catalogue has no per-account list to keep apart.
+const OWNED = Object.keys(FIXTURES).filter((base) => !FIXTURES[base]!.shared);
+
+describe.each(OWNED)("%s, beyond the item route", (base) => {
+  it("keeps the item out of another account's list and refuses it every nested route", async () => {
+    const { url, id } = await create(base);
+    if (routes.has(`GET ${base}`)) {
+      const list = await app.inject({ method: "GET", url, headers: auth(BOB) });
+      expect(list.body, `GET ${url} as Bob lists Alice's ${id}`).not.toContain(id);
+    }
+    const nested = [...routes].filter((r) => {
+      const path = r.split(" ")[1]!;
+      return path.startsWith(base) && /^\/:[A-Za-z]+\/./.test(path.slice(base.length));
+    });
+    for (const route of nested) {
+      if (route in NESTED_SAFE) continue;
+      const [method, path] = route.split(" ") as [string, string];
+      // Deeper params get Alice's own id or a well-formed unknown one, so format checks pass.
+      const rest = path
+        .slice(base.length)
+        .replace(/^\/:[A-Za-z]+/, "")
+        .replace(/:userId/g, ALICE)
+        .replace(/:[A-Za-z]+/g, () => crypto.randomUUID());
+      const res = await app.inject({
+        method: method as Method | "POST",
+        url: `${url}/${encodeURIComponent(id)}${rest}`,
+        headers: auth(BOB),
+        ...(method === "GET" || method === "DELETE" ? {} : { payload: NESTED_BODY[route] ?? {} }),
+      });
+      expect([403, 404], `${route} as Bob: ${res.statusCode} ${res.body}`).toContain(
+        res.statusCode,
+      );
+    }
+  });
 });
 
 describe.each(Object.keys(FIXTURES))("%s", (base) => {

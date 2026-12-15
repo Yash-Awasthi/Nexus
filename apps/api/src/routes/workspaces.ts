@@ -31,6 +31,7 @@ import type { FastifyInstance } from "fastify";
 
 import { emitAuditEvent } from "../lib/audit-emitter.ts";
 import { sha256hex } from "../lib/crypto-utils.ts";
+import { isUniqueViolation } from "../lib/db-errors.ts";
 import { appLink, sendMail } from "../lib/mailer.ts";
 import { requireAuthWithTier } from "../middleware/auth.ts";
 
@@ -43,6 +44,12 @@ function slugify(name: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 48);
+}
+
+const SLUG_TAKEN = Symbol("slug_taken");
+function slugTakenOr(err: unknown): typeof SLUG_TAKEN {
+  if (isUniqueViolation(err)) return SLUG_TAKEN;
+  throw err;
 }
 
 const ROLE_ORDER = { owner: 4, admin: 3, member: 2, viewer: 1 } as const;
@@ -115,10 +122,17 @@ export async function workspacesRoutes(app: FastifyInstance): Promise<void> {
           .send({ error: "slug_taken", message: `Slug "${slug}" is already in use` });
       }
 
-      const [ws] = await db
+      // Two creates with one slug can both pass the check above; the index decides.
+      const ws = await db
         .insert(workspaces)
         .values({ name: request.body.name.trim(), slug, ownerId: userId, tier: "free" })
-        .returning();
+        .returning()
+        .then(([row]) => row, slugTakenOr);
+      if (ws === SLUG_TAKEN) {
+        return reply
+          .code(409)
+          .send({ error: "slug_taken", message: `Slug "${slug}" is already in use` });
+      }
 
       if (!ws) return reply.code(500).send({ error: "insert_failed" });
 
@@ -230,11 +244,14 @@ export async function workspacesRoutes(app: FastifyInstance): Promise<void> {
         return reply.code(400).send({ error: "no_changes" });
       }
 
-      const [updated] = await db
+      // The check above can lose a race with another rename; the index decides.
+      const updated = await db
         .update(workspaces)
         .set(updates)
         .where(eq(workspaces.id, id))
-        .returning();
+        .returning()
+        .then(([row]) => row, slugTakenOr);
+      if (updated === SLUG_TAKEN) return reply.code(409).send({ error: "slug_taken" });
 
       return reply.send(updated);
     },
