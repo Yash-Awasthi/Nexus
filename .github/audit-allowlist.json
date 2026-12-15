@@ -114,12 +114,6 @@
     "expires": "2027-03-31"
   },
   {
-    "id": "GHSA-ph3c-p786-j4rp",
-    "package": "tar",
-    "reason": "Build- and install-time only (node-gyp and prebuild tooling); no untrusted archive is unpacked at runtime. tar 8 is a breaking major, so the fix rides the toolchain upgrade.",
-    "expires": "2027-03-31"
-  },
-  {
     "id": "GHSA-xm6h-2993-3ch9",
     "package": "tar",
     "reason": "Build- and install-time only (node-gyp and prebuild tooling); no untrusted archive is unpacked at runtime. tar 8 is a breaking major, so the fix rides the toolchain upgrade.",
