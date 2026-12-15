@@ -219,6 +219,12 @@ stated as the constraint it is, rather than as a figure nobody took.
 Order matters: step 2 before step 3 or 4, because adding replicas at step 1 runs into the connection ceiling first
 — the failure looks like pool exhaustion (`P3` in §6), not like a slow query.
 
+**Keep one API replica.** A pooler is necessary for a second replica but not sufficient. The API's
+`PersistentStore`s (`apps/api/src/lib/persistent-store.ts`, about 65 of them: org, workflows, knowledge bases,
+projects, webhooks, exec approvals) load into memory once at boot and only write through, so a second replica
+serves rows the first has changed, overwrites the other's writes, and fires every org routine and scheduled
+workflow once per replica. Scale the API vertically, or split the worker (step 4), until those stores read through.
+
 ---
 
 ## 6. Incident response playbooks

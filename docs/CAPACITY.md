@@ -71,6 +71,10 @@ requests than a small deployment will send it; the thing that stops scale-out at
 `10 connections × 11 > 100`. That is why the first scaling step in `docs/runbook.md` §5 is a pooler and not more
 replicas.
 
+That ceiling is for a future that reads through: today the API's in-memory `PersistentStore` caches make a second
+API replica serve stale rows and fire schedules twice, so the supported shape is **one API replica**
+(`docs/runbook.md` §5.1).
+
 ## 4. What this model does not cover
 
 - **Real Postgres and real Redis latency.** The probe's database has no network hop. On a managed instance each
