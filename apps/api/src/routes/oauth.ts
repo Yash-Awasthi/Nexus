@@ -1,20 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * OAuth 2.0 routes — Google and GitHub SSO.
+ * OAuth 2.0 routes â€” Google and GitHub SSO.
  *
- * GET  /oauth/google           — redirect to Google OAuth consent screen
- * GET  /oauth/google/callback  — exchange code → user info → Nexus JWT
- * GET  /oauth/github           — redirect to GitHub OAuth consent screen
- * GET  /oauth/github/callback  — exchange code → user info → Nexus JWT
+ * GET  /oauth/google           â€” redirect to Google OAuth consent screen
+ * GET  /oauth/google/callback  â€” exchange code â†’ user info â†’ Nexus JWT
+ * GET  /oauth/github           â€” redirect to GitHub OAuth consent screen
+ * GET  /oauth/github/callback  â€” exchange code â†’ user info â†’ Nexus JWT
  *
  * Environment variables:
  *   GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET
  *   GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET
- *   NEXUS_JWT_SECRET       — HS256 signing secret (default alg)
- *   NEXUS_JWT_ALG          — "HS256" (default) or "RS256" (§14.1); RS256 signs
+ *   NEXUS_JWT_SECRET       â€” HS256 signing secret (default alg)
+ *   NEXUS_JWT_ALG          â€” "HS256" (default) or "RS256" (Â§14.1); RS256 signs
  *                            with NEXUS_JWT_PRIVATE_KEY and verifies with the
  *                            matching public key
- *   OAUTH_REDIRECT_BASE    — base URL for OAuth callbacks
+ *   OAUTH_REDIRECT_BASE    â€” base URL for OAuth callbacks
  *                            (default: http://localhost:3000)
  *
  * Issued JWT payload (15-minute TTL):
@@ -27,7 +27,7 @@
  *  - State parameter is generated per-request and stored in KV (5-min TTL)
  *    to prevent CSRF on the callback.
  *  - Tokens are signed per NEXUS_JWT_ALG (HS256 or RS256) via
- *    lib/issue-access-token.ts — always verifiable by requireAuthWithTier.
+ *    lib/issue-access-token.ts â€” always verifiable by requireAuthWithTier.
  *  - No state is stored server-side after the JWT is issued (stateless).
  */
 
@@ -49,11 +49,12 @@ import {
   stateFromThisBrowser,
 } from "../lib/sign-in-finish.ts";
 import { claimForSso } from "../lib/sso-link.ts";
+import { refuseDeactivated, SsoPolicyError } from "../lib/sso-provisioning.ts";
 
 // IP-keyed limiter for unauthenticated OAuth callback routes (no user yet).
 const oauthRL = makeRateLimitPreHandler({ limit: 20, windowMs: 60_000, keyPrefix: "oauth" });
 
-// ── OAuth provider constants ───────────────────────────────────────────────────
+// â”€â”€ OAuth provider constants â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 const GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
 const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
@@ -67,7 +68,7 @@ const GITHUB_EMAILS = "https://api.github.com/user/emails";
 
 const _redirectBase = (): string => process.env.OAUTH_REDIRECT_BASE ?? "http://localhost:3000";
 
-// ── CSRF state helpers ────────────────────────────────────────────────────────
+// â”€â”€ CSRF state helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 const STATE_TTL_MS = 5 * 60_000; // 5 minutes
 
@@ -87,9 +88,9 @@ async function _consumeState(request: FastifyRequest, state: string): Promise<bo
   return !!valid;
 }
 
-// ── Route plugin ──────────────────────────────────────────────────────────────
+// â”€â”€ Route plugin â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-// ── OAuth user upsert + token issuance ────────────────────────────────────────
+// â”€â”€ OAuth user upsert + token issuance â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 const _OAUTH_REFRESH_TTL_MS = 30 * 24 * 3600 * 1000;
 
@@ -120,6 +121,7 @@ async function upsertOAuthUser(
       role = existing.role;
       tier = existing.tier;
     } else {
+      await refuseDeactivated(normalEmail);
       const [created] = await db
         .insert(users)
         .values({
@@ -138,7 +140,7 @@ async function upsertOAuthUser(
     userId = `${provider}:${_sha256hex(email).slice(0, 16)}`;
   }
 
-  // Issue access token honoring NEXUS_JWT_ALG (§14.1) — role mapped via
+  // Issue access token honoring NEXUS_JWT_ALG (Â§14.1) â€” role mapped via
   // toNexusRole inside the shared helper (platform roles are not NexusRoles).
   const rawRefresh = randomBytes(32).toString("hex");
   let sid: string | undefined;
@@ -168,7 +170,7 @@ async function adoptLegacySlackAccount(legacy: string, email: string): Promise<v
 }
 
 export async function oauthRoutes(app: FastifyInstance): Promise<void> {
-  // ── Google ──────────────────────────────────────────────────────────────────
+  // â”€â”€ Google â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   /** Which sign-in providers this server can complete, so the page offers no dead ends. */
   app.get("/oauth/providers", async (_request, reply) =>
@@ -270,13 +272,16 @@ export async function oauthRoutes(app: FastifyInstance): Promise<void> {
           provider: "google",
         });
       } catch (err) {
+        if (err instanceof SsoPolicyError) {
+          return failSignIn(request, reply, err.statusCode, { error: err.code });
+        }
         app.log.error(err, "Google OAuth callback error");
         return failSignIn(request, reply, 500, { error: "oauth_failed" });
       }
     },
   );
 
-  // ── GitHub ──────────────────────────────────────────────────────────────────
+  // â”€â”€ GitHub â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   /**
    * GET /oauth/github
@@ -385,13 +390,16 @@ export async function oauthRoutes(app: FastifyInstance): Promise<void> {
           provider: "github",
         });
       } catch (err) {
+        if (err instanceof SsoPolicyError) {
+          return failSignIn(request, reply, err.statusCode, { error: err.code });
+        }
         app.log.error(err, "GitHub OAuth callback error");
         return failSignIn(request, reply, 500, { error: "oauth_failed" });
       }
     },
   );
 
-  // ── Slack ──────────────────────────────────────────────────────────────────
+  // â”€â”€ Slack â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   /**
    * GET /oauth/slack
@@ -473,6 +481,9 @@ export async function oauthRoutes(app: FastifyInstance): Promise<void> {
           provider: "slack",
         });
       } catch (err) {
+        if (err instanceof SsoPolicyError) {
+          return failSignIn(request, reply, err.statusCode, { error: err.code });
+        }
         app.log.error(err, "Slack OAuth callback error");
         return failSignIn(request, reply, 500, { error: "oauth_failed" });
       }

@@ -27,6 +27,7 @@ const OAUTH_ERRORS: Record<string, string> = {
   access_denied: "Sign-in was cancelled.",
   email_not_verified: "Your identity provider has not verified your email address.",
   no_account: "No Nexus account uses this email yet. Ask an admin to invite you.",
+  account_disabled: "This account has been deactivated. Ask an admin to restore it.",
 };
 
 export default function LoginPage() {

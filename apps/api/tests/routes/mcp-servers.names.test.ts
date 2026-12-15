@@ -1,4 +1,4 @@
-﻿// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: Apache-2.0
 /** A server name is unique per account: a clash is a 409 the UI can show, never a 500. */
 import crypto from "node:crypto";
 

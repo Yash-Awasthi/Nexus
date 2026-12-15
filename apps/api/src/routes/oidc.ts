@@ -40,7 +40,7 @@ import {
   stateFromThisBrowser,
 } from "../lib/sign-in-finish.ts";
 import { claimForSso } from "../lib/sso-link.ts";
-import { assertMayProvision, SsoPolicyError } from "../lib/sso-provisioning.ts";
+import { assertMayProvision, refuseDeactivated, SsoPolicyError } from "../lib/sso-provisioning.ts";
 
 // 20 OIDC callback attempts per 15 minutes per IP — prevents code replay attacks
 const oidcRateLimit = makeRateLimitPreHandler({
@@ -329,6 +329,7 @@ async function upsertOidcUser(
       role = existing.role;
       tier = existing.tier;
     } else {
+      await refuseDeactivated(normalEmail);
       assertMayProvision(normalEmail);
       const [created] = await db
         .insert(users)

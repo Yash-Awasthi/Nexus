@@ -15,10 +15,14 @@
  * actually authoritative for — both, never either, since auto-provisioning with
  * no domain list is the same unconditional trust with an extra step.
  *
- * Not used by `routes/oauth.ts` (consumer Google/GitHub sign-in is the public
+ * `mayProvision` is not used by `routes/oauth.ts` (consumer Google/GitHub sign-in is the public
  * sign-up path, where creating an account is the point) or by `routes/scim.ts`
  * (an administrator provisioning deliberately).
  */
+
+import { db } from "@nexus/db";
+import { users } from "@nexus/db/schema";
+import { and, eq, isNotNull } from "drizzle-orm";
 
 /** Refusal carrying the status the route should answer with. */
 export class SsoPolicyError extends Error {
@@ -30,6 +34,25 @@ export class SsoPolicyError extends Error {
     this.statusCode = statusCode;
     this.code = code;
     this.name = "SsoPolicyError";
+  }
+}
+
+/**
+ * Refuse a sign-in whose address belongs to a deactivated account. It stays closed, and a new
+ * account cannot take the address either: without this the insert hit the unique email and 500'd.
+ */
+export async function refuseDeactivated(email: string): Promise<void> {
+  const [gone] = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(and(eq(users.email, email), isNotNull(users.deletedAt)))
+    .limit(1);
+  if (gone) {
+    throw new SsoPolicyError(
+      403,
+      "account_disabled",
+      "This account has been deactivated. Ask an administrator to restore it.",
+    );
   }
 }
 

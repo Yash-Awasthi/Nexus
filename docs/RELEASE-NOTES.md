@@ -25,7 +25,7 @@ The support matrix for each release — Node versions, operating systems, contai
 
 <!-- release-notes:start -->
 
-**2 changeset(s) pending**, affecting 4 package(s): `@nexus/api` (patch), `@nexus/db` (patch), `@nexus/pipeline-signal` (minor), `@nexus/worker` (patch)
+**3 changeset(s) pending**, affecting 5 package(s): `@nexus/api` (patch), `@nexus/db` (patch), `@nexus/pipeline-signal` (minor), `@nexus/ui` (patch), `@nexus/worker` (patch)
 
 ### signal-once — minor/patch
 
@@ -34,6 +34,12 @@ An ingested event now becomes exactly one signal, and that signal keeps the even
 - The queue job and the fallback poller both claim the event and insert its signal in a single statement, so a retry, a race between them, or several workers no longer produce duplicates. It stays atomic on Neon's HTTP driver, which has no transactions.
 - Signals created by the poller used to have no owner, which hid them from the account that sent the event. They now carry `ownerId`.
 - `ISignalSink.create` may return `null` when another consumer already promoted the event; `SignalProcessor` skips it without publishing.
+
+### sso-deactivated — patch
+
+Signing in through Google, GitHub, Slack, OIDC or SAML as a deactivated account now answers 403 `account_disabled`, and the login page says the account was deactivated. It used to fail with a 500 from the unique email.
+
+- Two sign-ups racing for one address get 409 `email_taken` instead of a 500.
 
 ### unique-name-409 — patch
 

@@ -36,7 +36,7 @@ import { makeRateLimitPreHandler } from "../lib/rate-limiter.ts";
 import { getSharedKV } from "../lib/shared-kv.ts";
 import { failSignIn, finishSignIn } from "../lib/sign-in-finish.ts";
 import { claimForSso } from "../lib/sso-link.ts";
-import { assertMayProvision, SsoPolicyError } from "../lib/sso-provisioning.ts";
+import { assertMayProvision, refuseDeactivated, SsoPolicyError } from "../lib/sso-provisioning.ts";
 
 // 30 SAML initiations per 15 min per IP — prevents SSO redirect spam
 const samlLoginRateLimit = makeRateLimitPreHandler({
@@ -210,6 +210,7 @@ async function upsertSamlUser(
     if (!existing.name && identity.name)
       await db.update(users).set({ name: identity.name }).where(eq(users.id, userId));
   } else {
+    await refuseDeactivated(identity.email);
     assertMayProvision(identity.email);
     const [newUser] = await db
       .insert(users)

@@ -44,6 +44,7 @@ import {
   recordLoginSuccess,
 } from "../lib/auth-hardening.ts";
 import { sha256hex } from "../lib/crypto-utils.ts";
+import { isUniqueViolation } from "../lib/db-errors.ts";
 import { ACCESS_TOKEN_TTL_SEC, issueAccessToken } from "../lib/issue-access-token.ts";
 import { appLink, sendMail } from "../lib/mailer.ts";
 import { makeRateLimitPreHandler } from "../lib/rate-limiter.ts";
@@ -354,7 +355,8 @@ export async function authUsersRoutes(app: FastifyInstance): Promise<void> {
         process.env.NEXUS_DESKTOP === "1" &&
         (await db.select({ id: users.id }).from(users).limit(1)).length === 0;
 
-      const [user] = await db
+      // Two sign-ups for one address can both pass the check above; the unique index decides.
+      const inserted = await db
         .insert(users)
         .values({
           email: normalEmail,
@@ -363,7 +365,15 @@ export async function authUsersRoutes(app: FastifyInstance): Promise<void> {
           role: firstDesktopUser ? "owner" : "member",
           tier: "free",
         })
-        .returning();
+        .returning()
+        .catch((err: unknown) => {
+          if (isUniqueViolation(err)) return null;
+          throw err;
+        });
+      if (inserted === null) {
+        return fail(reply, 409, "email_taken", { message: "Email already registered" });
+      }
+      const [user] = inserted;
 
       if (!user) return fail(reply, 500, "insert_failed");
 
