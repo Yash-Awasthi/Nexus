@@ -23,7 +23,7 @@ import {
   type RunnerResult,
 } from "@nexus/sandbox";
 
-import { shellInvocation } from "../lib/shell.ts";
+import { shellInvocation, signalTree } from "../lib/shell.ts";
 
 interface CodingToolsOptions {
   /** Workspace root; all file ops are confined here. */
@@ -127,7 +127,7 @@ function runCommand(
   // ── Docker path ──────────────────────────────────────────────────
   if (dockerConfig) {
     const runner = createDockerRunner(dockerConfig);
-    const si = shellInvocation(command);
+    const si = shellInvocation(command, "linux");
     return new Promise((resolve) => {
       runner(si.file, si.args, {
         timeoutMs,
@@ -156,6 +156,7 @@ function runCommand(
     const child = spawn(si.file, si.args, {
       cwd,
       env: safeEnv,
+      windowsVerbatimArguments: si.verbatim,
       stdio: ["ignore", "pipe", "pipe"],
       // Its own process group on POSIX, so a timeout can kill everything the shell started.
       detached: process.platform !== "win32",
@@ -167,7 +168,7 @@ function runCommand(
     };
     const timer = setTimeout(() => {
       killed = true;
-      killTree(child);
+      signalTree(child, "SIGKILL");
     }, timeoutMs);
     timer.unref();
     child.stdout.on("data", append);
@@ -195,23 +196,6 @@ export function shellNote(docker?: DockerSandboxConfig, platform = process.platf
         "Delete folders with rmdir /s /q, and put anything that needs quoting in a script file " +
         "run with node instead of node -e."
     : " The shell is /bin/sh.";
-}
-
-/** Kill a shell and every process it started; killing only the shell leaves them running. */
-function killTree(child: ReturnType<typeof spawn>): void {
-  if (child.pid === undefined) return;
-  if (process.platform === "win32") {
-    spawn("taskkill", ["/pid", String(child.pid), "/T", "/F"], { stdio: "ignore" }).on(
-      "error",
-      () => child.kill("SIGKILL"),
-    );
-    return;
-  }
-  try {
-    process.kill(-child.pid, "SIGKILL");
-  } catch {
-    child.kill("SIGKILL");
-  }
 }
 
 /** Build the coding tool set (read/write/edit/list[/run]) for a workspace. */

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
+import * as fs from "node:fs/promises";
 import * as os from "node:os";
+import * as path from "node:path";
 
 import { describe, expect, it } from "vite-plus/test";
 
@@ -72,6 +74,37 @@ describe("WorkspaceRunner", () => {
     expect(exited(h1.child)).toBe(false);
     await runner.stop(h1.key); // refs 1→0, stops
     expect(exited(h1.child)).toBe(true);
+  });
+
+  it("stop reaches the server the shell started, not just the shell", async () => {
+    const pidFile = path.join(os.tmpdir(), `nexus-run-pid-${process.pid}-${Date.now()}`);
+    const server =
+      `"${process.execPath}" -e "require('fs').writeFileSync(process.env.PID_FILE,String(process.pid));` +
+      `setInterval(()=>{},1<<30)"`;
+    const runner = new WorkspaceRunner();
+    const target = ws("tree", 45000);
+    target.env.PID_FILE = pidFile;
+    const h = runner.start(target, settings(server))!;
+    let pid = 0;
+    for (let i = 0; i < 100 && !pid; i++) {
+      pid = Number(await fs.readFile(pidFile, "utf8").catch(() => "0"));
+      if (!pid) await new Promise((r) => setTimeout(r, 50));
+    }
+    expect(pid).toBeGreaterThan(0);
+    expect(pid).not.toBe(h.child.pid);
+
+    await runner.stop(h.key);
+    let alive = true;
+    for (let i = 0; i < 60 && alive; i++) {
+      try {
+        process.kill(pid, 0);
+        await new Promise((r) => setTimeout(r, 50));
+      } catch {
+        alive = false;
+      }
+    }
+    await fs.rm(pidFile, { force: true });
+    expect(alive).toBe(false);
   });
 
   it("stopAll stops every run process", async () => {

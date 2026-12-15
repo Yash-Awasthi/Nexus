@@ -218,12 +218,15 @@ function realDeps(): DoctorDeps {
       const quote = (value: string) =>
         /^[A-Za-z0-9_.:@-]+$/.test(value) ? value : `"${value.replace(/"/g, '""')}"`;
       const via = process.platform === "win32" ? (process.env.ComSpec ?? "cmd.exe") : command;
-      const argv =
-        process.platform === "win32"
-          ? ["/d", "/s", "/c", [command, ...args].map(quote).join(" ")]
-          : args;
+      // Verbatim and wrapped once for /s, or node re-escapes the quotes and cmd sees \".
+      const win = process.platform === "win32";
+      const argv = win ? ["/d", "/s", "/c", `"${[command, ...args].map(quote).join(" ")}"`] : args;
       try {
-        const { stdout } = await exec(via, argv, { timeout: 4000, windowsHide: true });
+        const { stdout } = await exec(via, argv, {
+          timeout: 4000,
+          windowsHide: true,
+          windowsVerbatimArguments: win,
+        });
         return stdout;
       } catch {
         return undefined;

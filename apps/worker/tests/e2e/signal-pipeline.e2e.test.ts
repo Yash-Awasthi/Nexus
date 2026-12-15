@@ -12,8 +12,19 @@
 import { describe, it, expect, beforeAll, afterAll } from "vite-plus/test";
 import { randomUUID } from "node:crypto";
 
-// Skip entire suite in environments without a live DB
-const HAS_DB = Boolean(process.env.DATABASE_URL);
+// This suite writes rows, so it only runs against a database on this machine (CI's service
+// container); a remote one needs NEXUS_E2E_REMOTE_DB=1, so a shell's production URL is never hit.
+const dbHost = (() => {
+  try {
+    return new URL(process.env.DATABASE_URL ?? "").hostname;
+  } catch {
+    return "";
+  }
+})();
+const HAS_DB =
+  /^postgres(ql)?:/.test(process.env.DATABASE_URL ?? "") &&
+  (["localhost", "127.0.0.1", "::1", "[::1]"].includes(dbHost) ||
+    process.env.NEXUS_E2E_REMOTE_DB === "1");
 
 describe.skipIf(!HAS_DB)("E2E: Signal pipeline (live Postgres)", () => {
   // Dynamic imports so the DB client is only initialised when DATABASE_URL exists

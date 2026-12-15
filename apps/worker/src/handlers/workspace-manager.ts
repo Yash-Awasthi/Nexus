@@ -21,7 +21,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { promisify } from "node:util";
 
-import { spawnShell } from "../lib/shell.ts";
+import { signalTree, spawnShell } from "../lib/shell.ts";
 
 const execFileAsync = promisify(execFile);
 
@@ -215,10 +215,10 @@ function stopProcess(child: ChildProcess, graceMs = STOP_GRACE_MS): Promise<void
     };
     child.once("exit", finish);
     const timer = setTimeout(() => {
-      if (!done) child.kill("SIGKILL");
+      if (!done) signalTree(child, "SIGKILL");
     }, graceMs);
     timer.unref();
-    child.kill("SIGHUP");
+    signalTree(child, "SIGHUP");
   });
 }
 
