@@ -37,8 +37,35 @@ import {
 const DEFAULT_MAX_OUTPUT = 64 * 1024;
 const DEFAULT_CMD_TIMEOUT = 30_000;
 
-/** Env keys safe to forward into a spawned command (no credentials). */
-const SAFE_ENV_KEYS = ["PATH", "HOME", "LANG", "LC_ALL", "LC_CTYPE", "TMPDIR", "TZ"] as const;
+/**
+ * Env keys safe to forward into a spawned command (no credentials). The Windows ones are what
+ * node, npm and git need to start under cmd.exe at all.
+ */
+const SAFE_ENV_KEYS = [
+  "PATH",
+  "HOME",
+  "LANG",
+  "LC_ALL",
+  "LC_CTYPE",
+  "TMPDIR",
+  "TZ",
+  "SystemRoot",
+  "SystemDrive",
+  "windir",
+  "PATHEXT",
+  "ComSpec",
+  "TEMP",
+  "TMP",
+  "USERPROFILE",
+  "APPDATA",
+  "LOCALAPPDATA",
+  "ProgramData",
+  "ProgramFiles",
+  "ProgramFiles(x86)",
+  "NUMBER_OF_PROCESSORS",
+  "PROCESSOR_ARCHITECTURE",
+  "OS",
+] as const;
 
 /** A scrubbed environment for run_command — forwards only non-credential vars. */
 function buildSafeEnv(): NodeJS.ProcessEnv {
@@ -84,18 +111,45 @@ function runCommand(
   timeoutMs: number,
 ): Promise<string> {
   return new Promise((resolve) => {
-    const child = spawn("/bin/sh", ["-c", command], {
-      cwd: root,
-      env: buildSafeEnv(),
-      stdio: ["ignore", "pipe", "pipe"],
-    });
+    // cmd.exe on Windows, given the command verbatim (node would re-escape its quotes); on POSIX
+    // the shell leads its own group so the timeout reaches everything it started.
+    const win = process.platform === "win32";
+    const child = win
+      ? spawn(process.env.ComSpec ?? "cmd.exe", ["/d", "/s", "/c", `"${command}"`], {
+          cwd: root,
+          env: buildSafeEnv(),
+          stdio: ["ignore", "pipe", "pipe"],
+          windowsVerbatimArguments: true,
+          windowsHide: true,
+        })
+      : spawn("/bin/sh", ["-c", command], {
+          cwd: root,
+          env: buildSafeEnv(),
+          stdio: ["ignore", "pipe", "pipe"],
+          detached: true,
+        });
     let out = "";
     const onData = (b: Buffer): void => {
       if (out.length < maxOut) out += b.toString("utf8");
     };
     child.stdout.on("data", onData);
     child.stderr.on("data", onData);
-    const timer = setTimeout(() => child.kill("SIGKILL"), timeoutMs);
+    const killTree = (): void => {
+      if (child.pid === undefined) return;
+      if (win) {
+        spawn("taskkill", ["/pid", String(child.pid), "/T", "/F"], { stdio: "ignore" }).on(
+          "error",
+          () => child.kill("SIGKILL"),
+        );
+        return;
+      }
+      try {
+        process.kill(-child.pid, "SIGKILL");
+      } catch {
+        child.kill("SIGKILL");
+      }
+    };
+    const timer = setTimeout(killTree, timeoutMs);
     child.on("close", (code) => {
       clearTimeout(timer);
       resolve(`${clip(out, maxOut)}\n[exit ${code ?? "null"}]`);

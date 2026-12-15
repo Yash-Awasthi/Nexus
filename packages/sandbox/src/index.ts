@@ -118,6 +118,24 @@ const SAFE_ENV_KEYS: ReadonlySet<string> = new Set([
   "LC_CTYPE",
   "TMPDIR",
   "TZ",
+  // Windows: no credentials, but without SystemRoot/PATHEXT/ComSpec node, npm and git fail
+  // to start under cmd.exe, and without TEMP/USERPROFILE/APPDATA they cannot write anywhere.
+  "SystemRoot",
+  "SystemDrive",
+  "windir",
+  "PATHEXT",
+  "ComSpec",
+  "TEMP",
+  "TMP",
+  "USERPROFILE",
+  "APPDATA",
+  "LOCALAPPDATA",
+  "ProgramData",
+  "ProgramFiles",
+  "ProgramFiles(x86)",
+  "NUMBER_OF_PROCESSORS",
+  "PROCESSOR_ARCHITECTURE",
+  "OS",
 ]);
 
 // ── Safe environment builder ──────────────────────────────────────────────────

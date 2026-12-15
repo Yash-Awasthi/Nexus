@@ -41,6 +41,8 @@ const SECRET_SHAPES: { name: string; pattern: RegExp; replace: string }[] = [
     replace: "jwt-REDACTED",
   },
   { name: "aws access key", pattern: /\bAKIA[0-9A-Z]{16}\b/g, replace: "AKIA-REDACTED" },
+  { name: "google api key", pattern: /\bAIza[0-9A-Za-z_-]{35}\b/g, replace: "AIza-REDACTED" },
+  { name: "hugging face token", pattern: /\bhf_[A-Za-z0-9]{30,}\b/g, replace: "hf-REDACTED" },
   {
     name: "webhook signature",
     pattern: /\bt=\d+,v1=[a-f0-9]{32,}/g,

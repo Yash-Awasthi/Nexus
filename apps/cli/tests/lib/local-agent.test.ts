@@ -43,6 +43,16 @@ describe("buildLocalCodingTools", () => {
     expect(await readFile(join(dir, "b.txt"), "utf8")).toBe("x = 1\nx = 1\n");
   });
 
+  it("runs a quoted node command on this platform's shell", async () => {
+    const tools = buildLocalCodingTools(dir);
+    const r = await tools.invoke("run_command", {
+      command: `"${process.execPath}" -e "console.log([1,2].map((x)=>x*3).join('|'))"`,
+    });
+    expect(r.error).toBeUndefined();
+    expect(r.output).toContain("3|6");
+    expect(r.output).toContain("[exit 0]");
+  });
+
   it("omits run_command when shell is disabled", () => {
     expect(buildLocalCodingTools(dir, false).names()).not.toContain("run_command");
   });

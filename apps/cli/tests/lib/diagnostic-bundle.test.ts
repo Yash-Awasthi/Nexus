@@ -31,6 +31,14 @@ describe("redact", () => {
     expect(out.text).not.toContain("abcdef1234567890");
   });
 
+  it("removes Google API keys and Hugging Face tokens", () => {
+    const google = `AIza${"B".repeat(35)}`;
+    const hf = `hf_${"c".repeat(34)}`;
+    const out = redact(`gemini rejected ${google}; hub rejected ${hf}`);
+    expect(out.text).toBe("gemini rejected AIza-REDACTED; hub rejected hf-REDACTED");
+    expect(out.removed).toEqual(["google api key", "hugging face token"]);
+  });
+
   it("removes a password from a database URL but keeps the shape", () => {
     const out = redact("cannot connect to postgresql://nexus:hunter2@db.internal:5432/nexus");
     expect(out.text).toBe("cannot connect to postgresql://nexus:REDACTED@db.internal:5432/nexus");
