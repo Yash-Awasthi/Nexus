@@ -17,7 +17,17 @@
  *    hermetic by default; a file that needs real pg behavior can re-mock or
  *    `vi.unmock("pg")` (hoisting means per-file mocks still win).
  */
-import { vi } from "vite-plus/test";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+import { afterAll, vi } from "vite-plus/test";
+
+// Without this, file-backed stores (jobs, the model cache) land in apps/api/data and a second
+// run replays the first one's records. Files that need their own directory still set it.
+const testDataDir = fs.mkdtempSync(path.join(os.tmpdir(), "nexus-api-test-"));
+process.env.NEXUS_DATA_DIR = testDataDir;
+afterAll(() => fs.rmSync(testDataDir, { recursive: true, force: true }));
 
 // Prevent @nexus/db from throwing "DATABASE_URL is required" at import time.
 // Tests that hit DB-backed routes will receive 500/502; tests targeting
@@ -41,6 +51,12 @@ process.env.NEXUS_EMBED_PROVIDER ??= "fixed";
 for (const key of ["NEXUS_API_KEY", "NEXUS_JWT_SECRET", "NEXUS_JWT_PUBLIC_KEY"]) {
   delete process.env[key];
 }
+// A provider key in the developer's shell would let a real model answer a test that scripts its
+// own driver, so the fallback chain starts empty; a test that wants a key sets it.
+for (const key of Object.keys(process.env)) {
+  if (/(_API_KEY|_API_TOKEN|_BOT_TOKEN|_REST_TOKEN)$/.test(key)) delete process.env[key];
+}
+for (const key of ["NEXUS_EXTRACT_MODEL", "ASSIST_MODEL"]) delete process.env[key];
 
 vi.mock("pg", () => {
   // Plain functions, NOT vi.fn(): suites call vi.restoreAllMocks() in
