@@ -58,18 +58,23 @@ function safeEqual(a: string, b: string): boolean {
   return ab.length === bb.length && timingSafeEqual(ab, bb);
 }
 
+class PayloadTooLarge extends Error {}
+
+/** The body as text; rejects as soon as it passes the limit, since a destroyed request never ends. */
 function readBody(req: IncomingMessage): Promise<string> {
   return new Promise((resolve, reject) => {
-    let data = "";
-    let tooBig = false;
+    const chunks: Buffer[] = [];
+    let size = 0;
     req.on("data", (c: Buffer) => {
-      data += c.toString("utf8");
-      if (data.length > BODY_LIMIT) {
-        tooBig = true;
+      size += c.length;
+      if (size > BODY_LIMIT) {
+        reject(new PayloadTooLarge("payload too large"));
         req.destroy();
+        return;
       }
+      chunks.push(c);
     });
-    req.on("end", () => (tooBig ? reject(new Error("payload too large")) : resolve(data)));
+    req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
     req.on("error", reject);
   });
 }
@@ -102,10 +107,10 @@ function bearerToken(req: IncomingMessage): string | null {
   return h.slice(sp + 1).trim() || null;
 }
 
-/** True when the request carries a valid bridge token. */
-function authed(req: IncomingMessage): boolean {
+/** True when the request carries this server's token (not necessarily the env one). */
+function authed(req: IncomingMessage, token: string): boolean {
   const t = bearerToken(req);
-  return !!t && safeEqual(t, TOKEN);
+  return !!t && safeEqual(t, token);
 }
 
 /** Render the agent-facing connector instruction (protocol + examples). */
@@ -180,7 +185,7 @@ ${base}/capabilities — inspect it before calling an unfamiliar tool.
 `;
 }
 
-async function startBridgeServer(opts: {
+export async function startBridgeServer(opts: {
   token?: string;
   port?: number;
   root?: string;
@@ -243,7 +248,7 @@ async function startBridgeServer(opts: {
         toolCount: toolList.length,
       });
     }
-    if (!authed(req)) {
+    if (!authed(req, token)) {
       return json(res, 401, { error: "unauthorized", message: "Bearer token required" });
     }
 
@@ -262,11 +267,15 @@ async function startBridgeServer(opts: {
         return text(res, 200, connectorInstruction(req.headers.host ?? "localhost:8787", token));
       }
       if (route === "POST /rpc") {
-        const raw = await readBody(req);
-        const body = (raw ? JSON.parse(raw) : {}) as {
-          tool?: string;
-          args?: Record<string, unknown>;
-        };
+        let body: { tool?: string; args?: Record<string, unknown> };
+        try {
+          const raw = await readBody(req);
+          body = raw ? (JSON.parse(raw) as typeof body) : {};
+        } catch (err) {
+          if (err instanceof PayloadTooLarge)
+            return json(res, 413, { error: "payload_too_large", limitBytes: BODY_LIMIT });
+          return json(res, 400, { error: "invalid_json", message: "Body must be JSON." });
+        }
         const toolName = body.tool ?? "";
         if (!toolSet.has(toolName)) {
           return json(res, 404, {
@@ -293,7 +302,9 @@ async function startBridgeServer(opts: {
   });
   server.removeAllListeners("error");
 
-  const url = `http://127.0.0.1:${port}`;
+  // The bound port, so port 0 (any free port) reports where it actually listens.
+  const address = server.address();
+  const url = `http://127.0.0.1:${typeof address === "object" && address ? address.port : port}`;
   console.log(
     JSON.stringify({
       level: "info",

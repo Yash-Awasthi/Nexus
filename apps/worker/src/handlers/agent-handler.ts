@@ -735,7 +735,10 @@ export async function handleAgentRunJob(
             const memManager = new MemoryManager({ store: memStore, embedder });
             for (const learning of learnings) {
               try {
+                // Owned by the run's account: an unowned entry is shared, so one user's
+                // learnings would surface in another's unscoped recall.
                 await memManager.remember(learning.content, {
+                  ...(payload.userId ? { userId: payload.userId } : {}),
                   metadata: {
                     learningType: learning.type,
                     agentId: payload.sessionId ?? payload.taskId ?? "unknown",

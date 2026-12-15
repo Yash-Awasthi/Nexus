@@ -87,6 +87,7 @@ export class SignalNotifyListener {
   private queue: Queue;
   private running = false;
   private reconnectMs = 1_000;
+  private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 
   private readonly connection: ConnectionOptions;
 
@@ -111,6 +112,8 @@ export class SignalNotifyListener {
 
   async stop(): Promise<void> {
     this.running = false;
+    if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
+    this.reconnectTimer = null;
     await this.queue.close();
     if (this.client) {
       try {
@@ -151,26 +154,26 @@ export class SignalNotifyListener {
         keepAlive: true,
       });
 
-      client.on("error", (err: Error) => {
-        console.error(
-          JSON.stringify({
-            level: "error",
-            event: "signal-notify-listener.pg-error",
-            error: err.message,
-          }),
-        );
-        this.client = null;
-        this.scheduleReconnect();
-      });
-
-      client.on("end", () => {
+      // pg emits both "error" and "end" for one drop; only the first may reconnect, or two
+      // listeners would each enqueue every signal.
+      let lost = false;
+      const onLost = (event: string, error?: string): void => {
+        if (lost) return;
+        lost = true;
+        if (this.client === client) this.client = null;
+        void client.end().catch(() => {});
         if (!this.running) return;
         console.warn(
-          JSON.stringify({ level: "warn", event: "signal-notify-listener.pg-disconnected" }),
+          JSON.stringify({
+            level: error ? "error" : "warn",
+            event: `signal-notify-listener.${event}`,
+            ...(error ? { error } : {}),
+          }),
         );
-        this.client = null;
         this.scheduleReconnect();
-      });
+      };
+      client.on("error", (err: Error) => onLost("pg-error", err.message));
+      client.on("end", () => onLost("pg-disconnected"));
 
       client.on("notification", (msg) => {
         if (msg.channel === NOTIFY_CHANNEL && msg.payload) {
@@ -212,7 +215,7 @@ export class SignalNotifyListener {
   }
 
   private scheduleReconnect(): void {
-    if (!this.running) return;
+    if (!this.running || this.reconnectTimer) return;
     const delay = this.reconnectMs;
     this.reconnectMs = Math.min(this.reconnectMs * 2, 30_000); // cap at 30s
     console.log(
@@ -222,7 +225,10 @@ export class SignalNotifyListener {
         delayMs: delay,
       }),
     );
-    setTimeout(() => this.connect().catch(console.error), delay);
+    this.reconnectTimer = setTimeout(() => {
+      this.reconnectTimer = null;
+      this.connect().catch(console.error);
+    }, delay);
   }
 
   // ── Notification handler ───────────────────────────────────────────────────
@@ -265,6 +271,8 @@ export class SignalNotifyListener {
         signalId: signal.id,
       },
       {
+        // Every worker replica LISTENs; one id per signal makes BullMQ keep a single job.
+        jobId: `council-${signal.id}`,
         attempts: 2,
         backoff: { type: "fixed", delay: 5_000 },
         removeOnComplete: { count: 100 },
