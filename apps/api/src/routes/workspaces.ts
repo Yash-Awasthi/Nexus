@@ -33,6 +33,7 @@ import { emitAuditEvent } from "../lib/audit-emitter.ts";
 import { sha256hex } from "../lib/crypto-utils.ts";
 import { isUniqueViolation } from "../lib/db-errors.ts";
 import { appLink, sendMail } from "../lib/mailer.ts";
+import { fail } from "../lib/reply-errors.ts";
 import { requireAuthWithTier } from "../middleware/auth.ts";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -129,9 +130,7 @@ export async function workspacesRoutes(app: FastifyInstance): Promise<void> {
         .returning()
         .then(([row]) => row, slugTakenOr);
       if (ws === SLUG_TAKEN) {
-        return reply
-          .code(409)
-          .send({ error: "slug_taken", message: `Slug "${slug}" is already in use` });
+        return fail(reply, 409, "slug_taken", { message: `Slug "${slug}" is already in use` });
       }
 
       if (!ws) return reply.code(500).send({ error: "insert_failed" });
@@ -251,7 +250,7 @@ export async function workspacesRoutes(app: FastifyInstance): Promise<void> {
         .where(eq(workspaces.id, id))
         .returning()
         .then(([row]) => row, slugTakenOr);
-      if (updated === SLUG_TAKEN) return reply.code(409).send({ error: "slug_taken" });
+      if (updated === SLUG_TAKEN) return fail(reply, 409, "slug_taken");
 
       return reply.send(updated);
     },

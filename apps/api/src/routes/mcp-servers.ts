@@ -23,6 +23,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 
 import { isUniqueViolation } from "../lib/db-errors.ts";
+import { fail } from "../lib/reply-errors.ts";
 import {
   encryptSecret,
   decryptSecret,
@@ -224,7 +225,7 @@ export async function mcpServersRoutes(app: FastifyInstance): Promise<void> {
       return reply.code(201).send(row);
     } catch (e) {
       // Unique (user, name) violation → 409 rather than a 500.
-      if (isUniqueViolation(e)) return reply.code(409).send({ error: "name_taken" });
+      if (isUniqueViolation(e)) return fail(reply, 409, "name_taken");
       throw e;
     }
   });
@@ -298,7 +299,7 @@ export async function mcpServersRoutes(app: FastifyInstance): Promise<void> {
       return reply.send(row);
     } catch (e) {
       // Renamed onto another of the caller's servers.
-      if (isUniqueViolation(e)) return reply.code(409).send({ error: "name_taken" });
+      if (isUniqueViolation(e)) return fail(reply, 409, "name_taken");
       throw e;
     }
   });

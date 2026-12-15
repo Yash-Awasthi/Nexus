@@ -32,7 +32,6 @@ test("the real tree is fully mapped and has no unlisted module", () => {
         ![
           "audit-emitter",
           "board-client",
-          "exec-guard",
           "oauth-drivers",
           "plugin-host",
           "sentry-reporter",
