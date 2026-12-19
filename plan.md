@@ -941,8 +941,8 @@ Six-area review (isolation, sign-in, execution, secrets, background work, UI) la
 - [~] [C] **Multi-replica API.** ~65 `PersistentStore`s load once per process and only write through, so a second API
   replica serves stale rows, overwrites writes and fires org routines and scheduled workflows twice. Runbook §5.1
   now says one replica. Done: `PersistentStore.reload()` + Postgres advisory-lock helper `withSchedulerLock`
-  (`apps/api/src/lib/scheduler-lock.ts`, 4/4 tests) wired into `org-scheduler.ts`. Remaining: `LISTEN/NOTIFY`
-  invalidation (or read-through) across replicas + workflow `runDue` lock + 2-replica Postgres integration test.
+  (`apps/api/src/lib/scheduler-lock.ts`, 4/4 tests) wired into `org-scheduler.ts` and `routes/workflows.ts`
+  (`runDue` tick, untested). Remaining: `LISTEN/NOTIFY` invalidation across replicas + 2-replica Postgres test.
 - [ ] [C] **Sandbox host execution on servers.** Org process adapters and `/api/v1/agent/run` (worker `run_command`,
       no `dockerConfig`) run on the host, admin-only. Run them in `@nexus/sandbox` Docker on servers. Closes the residual
       that a repo's own `.git/config` (core.fsmonitor) makes an auto-allowed `git status` run a program.
