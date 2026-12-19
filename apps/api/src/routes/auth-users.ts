@@ -59,6 +59,7 @@ import {
 } from "../lib/session-revocation.ts";
 import { getSecurityKV } from "../lib/shared-kv.ts";
 import { refreshCookie, setRefreshCookie } from "../lib/sign-in-finish.ts";
+import { isPublicSignupOpen } from "../lib/sso-provisioning.ts";
 import { jwtClaims, requireAuthWithTier } from "../middleware/auth.ts";
 
 import { acceptLoginCode, acceptRecoveryCode } from "./mfa.ts";
@@ -354,6 +355,13 @@ export async function authUsersRoutes(app: FastifyInstance): Promise<void> {
       const firstDesktopUser =
         process.env.NEXUS_DESKTOP === "1" &&
         (await db.select({ id: users.id }).from(users).limit(1)).length === 0;
+
+      if (!isPublicSignupOpen() && !firstDesktopUser) {
+        return fail(reply, 403, "signup_disabled", {
+          message:
+            "Registration is disabled on this instance. Ask an administrator for an account.",
+        });
+      }
 
       // Two sign-ups for one address can both pass the check above; the unique index decides.
       const inserted = await db

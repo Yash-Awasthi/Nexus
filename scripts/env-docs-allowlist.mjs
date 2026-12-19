@@ -79,6 +79,7 @@ export const ALLOWLIST = {
   NEXUS_PUBLIC_URL: "env object in apps/api/src/lib/mailer.ts",
   NEXUS_SSO_AUTO_PROVISION: "env object in apps/api/src/lib/sso-provisioning.ts",
   NEXUS_SSO_ALLOWED_DOMAINS: "env object in apps/api/src/lib/sso-provisioning.ts",
+  NEXUS_SIGNUP_MODE: "env object in apps/api/src/lib/sso-provisioning.ts",
   NEXUS_OAUTH_VAULT_KEY: "AesGcmVault.fromEnv() in apps/api/src/lib/oauth-token-store.ts",
   NEXUS_SECRETS_KEY:
     "SECRET_KEY_ENV constant in packages/db/src/secret-crypto.ts; env object in security-posture.ts",

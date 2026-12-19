@@ -49,7 +49,11 @@ import {
   stateFromThisBrowser,
 } from "../lib/sign-in-finish.ts";
 import { claimForSso } from "../lib/sso-link.ts";
-import { refuseDeactivated, SsoPolicyError } from "../lib/sso-provisioning.ts";
+import {
+  assertPublicSignupOpen,
+  refuseDeactivated,
+  SsoPolicyError,
+} from "../lib/sso-provisioning.ts";
 
 // IP-keyed limiter for unauthenticated OAuth callback routes (no user yet).
 const oauthRL = makeRateLimitPreHandler({ limit: 20, windowMs: 60_000, keyPrefix: "oauth" });
@@ -122,6 +126,7 @@ async function upsertOAuthUser(
       tier = existing.tier;
     } else {
       await refuseDeactivated(normalEmail);
+      assertPublicSignupOpen();
       const [created] = await db
         .insert(users)
         .values({

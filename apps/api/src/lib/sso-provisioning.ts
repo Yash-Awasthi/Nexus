@@ -56,6 +56,21 @@ export async function refuseDeactivated(email: string): Promise<void> {
   }
 }
 
+/** Whether public self-service account creation (`/auth/register`, consumer OAuth) is open. */
+export function isPublicSignupOpen(env: NodeJS.ProcessEnv = process.env): boolean {
+  return (env.NEXUS_SIGNUP_MODE ?? "open").trim().toLowerCase() !== "invite";
+}
+
+/** Throw 403 when the instance is configured as invite-only (`NEXUS_SIGNUP_MODE=invite`). */
+export function assertPublicSignupOpen(env: NodeJS.ProcessEnv = process.env): void {
+  if (isPublicSignupOpen(env)) return;
+  throw new SsoPolicyError(
+    403,
+    "signup_disabled",
+    "Registration is disabled on this instance. Ask an administrator for an account.",
+  );
+}
+
 /** Whether `email` may have an account created for it. */
 export function mayProvision(email: string, env: NodeJS.ProcessEnv = process.env): boolean {
   if (env.NEXUS_SSO_AUTO_PROVISION !== "1" && env.NEXUS_OIDC_AUTO_PROVISION !== "1") return false;

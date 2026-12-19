@@ -13,6 +13,8 @@ import { describe, it, expect } from "vite-plus/test";
 import {
   SsoPolicyError,
   assertMayProvision,
+  assertPublicSignupOpen,
+  isPublicSignupOpen,
   mayProvision,
 } from "../../src/lib/sso-provisioning.ts";
 
@@ -88,6 +90,27 @@ describe("assertMayProvision", () => {
       expect((err as SsoPolicyError).statusCode).toBe(403);
       expect((err as SsoPolicyError).code).toBe("no_account");
       expect((err as SsoPolicyError).message).toContain("NEXUS_SSO_ALLOWED_DOMAINS");
+    }
+  });
+});
+
+describe("public signup policy", () => {
+  it("is open by default", () => {
+    expect(isPublicSignupOpen({} as NodeJS.ProcessEnv)).toBe(true);
+    expect(isPublicSignupOpen({ NEXUS_SIGNUP_MODE: "open" } as NodeJS.ProcessEnv)).toBe(true);
+    expect(() => assertPublicSignupOpen({} as NodeJS.ProcessEnv)).not.toThrow();
+  });
+
+  it("closes when NEXUS_SIGNUP_MODE=invite (case-insensitive, trimmed)", () => {
+    expect(isPublicSignupOpen({ NEXUS_SIGNUP_MODE: "invite" } as NodeJS.ProcessEnv)).toBe(false);
+    expect(isPublicSignupOpen({ NEXUS_SIGNUP_MODE: " Invite " } as NodeJS.ProcessEnv)).toBe(false);
+    try {
+      assertPublicSignupOpen({ NEXUS_SIGNUP_MODE: "invite" } as NodeJS.ProcessEnv);
+      expect.unreachable("should have thrown");
+    } catch (err) {
+      expect(err).toBeInstanceOf(SsoPolicyError);
+      expect((err as SsoPolicyError).statusCode).toBe(403);
+      expect((err as SsoPolicyError).code).toBe("signup_disabled");
     }
   });
 });
