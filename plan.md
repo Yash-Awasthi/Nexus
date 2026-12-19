@@ -938,18 +938,20 @@ These were carried from the previous plan and are not agent work:
 
 Six-area review (isolation, sign-in, execution, secrets, background work, UI) landed as e42be1b..d5ead6f. What it left:
 
-- [ ] [C] **Multi-replica API.** ~65 `PersistentStore`s load once per process and only write through, so a second API
-      replica serves stale rows, overwrites writes and fires org routines and scheduled workflows twice. Runbook §5.1
-      now says one replica. Fix: read-through stores (or a pg-backed cache with LISTEN/NOTIFY) plus a leader lock for
-      `org-scheduler.ts` and the workflow `runDue` tick.
+- [~] [C] **Multi-replica API.** ~65 `PersistentStore`s load once per process and only write through, so a second API
+  replica serves stale rows, overwrites writes and fires org routines and scheduled workflows twice. Runbook §5.1
+  now says one replica. Done: `PersistentStore.reload()` + Postgres advisory-lock helper `withSchedulerLock`
+  (`apps/api/src/lib/scheduler-lock.ts`, 4/4 tests) wired into `org-scheduler.ts`. Remaining: `LISTEN/NOTIFY`
+  invalidation (or read-through) across replicas + workflow `runDue` lock + 2-replica Postgres integration test.
 - [ ] [C] **Sandbox host execution on servers.** Org process adapters and `/api/v1/agent/run` (worker `run_command`,
       no `dockerConfig`) run on the host, admin-only. Run them in `@nexus/sandbox` Docker on servers. Closes the residual
       that a repo's own `.git/config` (core.fsmonitor) makes an auto-allowed `git status` run a program.
-- [ ] [E] **Invite-only instances.** No switch closes `/auth/register` or consumer OAuth sign-up; SAML/OIDC already
-      honour `NEXUS_SSO_AUTO_PROVISION`. Add one policy for all paths.
+- [x] [E] **Invite-only instances.** Added `NEXUS_SIGNUP_MODE=open|invite` (`isPublicSignupOpen` / `assertPublicSignupOpen`
+      in `apps/api/src/lib/sso-provisioning.ts`, enforced in `routes/auth-users.ts` and `routes/oauth.ts`, documented in
+      `.env.example` + allowlist; `sso-provisioning.test.ts` 12/12). Committed in `b2137d4`.
 - [ ] [P] **Render exposure check.** If the `render.yaml` service was ever live, the pre-67634df exec hole was
       reachable by any signed-up account: redeploy, rotate its secrets, review accounts.
 - [ ] [E] **Signed Windows installer** — needs a code-signing certificate (owner).
 - [ ] [F] **Commit e42be1b message** lacks the subject/body blank line; only a history rewrite fixes it. Leave.
-- [ ] [P] **Local gate parity.** `node --test scripts/*.test.mjs` and the Lint workflow's script checks are not in
-      `pnpm test`; run them before every push. `docs-verified --check` only agrees with CI on a shallow clone.
+- [x] [P] **Local gate parity.** Added `"test:scripts": "node --test scripts/*.test.mjs"` to root `package.json`
+      (235/235 pass locally). Committed in `b2137d4`. `docs-verified --check` only agrees with CI on a shallow clone.

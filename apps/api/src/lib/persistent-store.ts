@@ -121,6 +121,29 @@ export class PersistentStore<T> {
   }
 
   /**
+   * Re-read the full collection from Postgres and drop keys deleted by other replicas.
+   * No-op when backed by local JSON files (single process).
+   */
+  async reload(): Promise<void> {
+    const pool = _getPool();
+    if (!pool) return;
+    try {
+      const { rows } = await pool.query<{ id: string; data: T }>(
+        "SELECT id, data FROM nexus_kv WHERE collection = $1",
+        [this._name],
+      );
+      const next = new Map<string, T>();
+      for (const r of rows) {
+        if (typeof r.id !== "string" || r.data === undefined || r.data === null) continue;
+        next.set(r.id, r.data);
+      }
+      this._mem = next;
+    } catch {
+      /* leave existing snapshot intact on transient DB errors */
+    }
+  }
+
+  /**
    * Re-read one entry from the backing store.
    *
    * The in-memory map is this process's copy, which goes stale the moment
