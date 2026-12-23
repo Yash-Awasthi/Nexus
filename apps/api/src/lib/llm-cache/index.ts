@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * @nexus/llm-cache — LLM prompt response caching.
+ * lib/llm-cache — LLM prompt response caching.
  *
  * PromptCache    — core interface: get/set/delete/clear with TTL and stats.
  *

@@ -3,7 +3,7 @@
  * LLM prompt-response caching at the driver choke point.
  *
  * Wraps any LlmDriver (the getDefaultDriver() result in api-bridge) with the
- * @nexus/llm-cache tiered store: an in-process LRU (L1) fronting the shared KV
+ * lib/llm-cache tiered store: an in-process LRU (L1) fronting the shared KV
  * (L2 — survives restarts, shared across pods), TTL-evicted.
  *
  * Safety rules (the "only cache deterministic completions" contract):
@@ -46,14 +46,14 @@
 import { createHash } from "node:crypto";
 
 import type { LlmDriver, LlmRequestOptions, LlmResponse } from "@nexus/llm/drivers";
+
 import {
   KVPromptCache,
   MemoryPromptCache,
   TieredPromptCache,
   type LLMResponse as CachedResponse,
   type PromptCache,
-} from "@nexus/llm-cache";
-
+} from "./llm-cache/index.ts";
 import { getSharedKV } from "./shared-kv.ts";
 import { getCacheUserId, recordLlmStep } from "./user-context.ts";
 

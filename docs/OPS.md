@@ -118,7 +118,7 @@ _rebuilt_ or _retried_ repair themselves on the next write or next request.
 
 | Keys                                          | Owner                                      | If it is lost                                                                                                          |
 | --------------------------------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| `cache:*`                                     | `packages/llm-cache`                       | **Safe.** Rebuilt on the next identical prompt; the only cost is tokens spent twice                                    |
+| `cache:*`                                     | `apps/api/src/lib/llm-cache`               | **Safe.** Rebuilt on the next identical prompt; the only cost is tokens spent twice                                    |
 | `ratelimit:*`                                 | `lib/rate-limiter.ts`                      | **Safe.** Counters restart at zero, so limits are briefly more permissive, then refill                                 |
 | `oauth:state:*`, `oidc:state:*`, `saml:req:*` | `routes/{oauth,oidc,saml}.ts`              | **Safe.** A sign-in in flight fails closed; the user retries and gets a fresh state (5–10 min)                         |
 | `kb:*`, `graph:idx:*` job markers             | `routes/kb.ts`                             | _Retried._ An in-flight graph job loses its marker; the job is marked interrupted, not corrupted                       |

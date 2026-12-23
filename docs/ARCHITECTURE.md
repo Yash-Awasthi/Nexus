@@ -157,8 +157,6 @@ graph LR
   pkg_api --> pkg_doc_pipeline
   pkg_llm["@nexus/llm · packages/llm"]
   pkg_api --> pkg_llm
-  pkg_llm_cache["@nexus/llm-cache · packages/llm-cache"]
-  pkg_api --> pkg_llm_cache
   pkg_llm_oauth["@nexus/llm-oauth · packages/llm-oauth"]
   pkg_api --> pkg_llm_oauth
   pkg_llm_tracer["@nexus/llm-tracer · packages/llm-tracer"]
@@ -290,7 +288,6 @@ the count grows.
 | ---------------------------- | --------------- |
 | `@nexus/billing`             | `@nexus/api`    |
 | `@nexus/doc-pipeline`        | `@nexus/api`    |
-| `@nexus/llm-cache`           | `@nexus/api`    |
 | `@nexus/llm-oauth`           | `@nexus/api`    |
 | `@nexus/llm-tracer`          | `@nexus/api`    |
 | `@nexus/mail-ingest`         | `@nexus/api`    |

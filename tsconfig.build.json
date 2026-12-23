@@ -29,9 +29,6 @@
       "path": "packages/llm"
     },
     {
-      "path": "packages/llm-cache"
-    },
-    {
       "path": "packages/llm-oauth"
     },
     {

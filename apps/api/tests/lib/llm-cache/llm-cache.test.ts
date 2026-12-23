@@ -15,7 +15,7 @@ import {
   type LLMProvider,
   type KVStoreLike,
   type EmbedFn,
-} from "../src/index.ts";
+} from "../../../src/lib/llm-cache/index.ts";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Helpers

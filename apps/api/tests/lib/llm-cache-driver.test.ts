@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { beforeEach, describe, expect, it } from "vite-plus/test";
 import type { LlmDriver, LlmRequestOptions, LlmResponse, StreamHandler } from "@nexus/llm/drivers";
-import { MemoryPromptCache } from "@nexus/llm-cache";
+import { MemoryPromptCache } from "../../src/lib/llm-cache/index.ts";
 
 import {
   CachingDriver,
