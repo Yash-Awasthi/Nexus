@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Researcher routes — web + corpus research agent via @nexus/researcher.
+ * Researcher routes — web + corpus research agent via lib/researcher.
  *
  * POST /api/v1/researcher/research           — run a research query (web + corpus)
  * GET  /api/v1/researcher/:runId/citations   — list SourceReference[]  for a completed run
@@ -22,14 +22,6 @@ import {
   type ResearchRunner,
   type ResearchRunResult,
 } from "@nexus/agent-core/agents";
-import {
-  CitationIndex,
-  ResearchSession,
-  WebResearcher,
-  type SearchResult,
-  type ResearchFinding,
-  type SourceReference,
-} from "@nexus/researcher";
 import { BM25Reranker } from "@nexus/search/reranker";
 import { searchBrave, searchExa, searchSearxNG, searchSerper } from "@nexus/search-orchestrator";
 import type { FastifyInstance } from "fastify";
@@ -38,6 +30,14 @@ import { globalFlags } from "../lib/feature-flags/index.ts";
 import { evictOldestEntry } from "../lib/lru-utils.ts";
 import { ownerIdFor } from "../lib/owner.ts";
 import { execScript, getPgPool, type PgLike } from "../lib/pg-pool.ts";
+import {
+  CitationIndex,
+  ResearchSession,
+  WebResearcher,
+  type SearchResult,
+  type ResearchFinding,
+  type SourceReference,
+} from "../lib/researcher/index.ts";
 import { publish } from "../lib/webhooks.ts";
 import { requireAuth } from "../middleware/auth.ts";
 

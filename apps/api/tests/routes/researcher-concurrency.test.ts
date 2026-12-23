@@ -2,8 +2,8 @@
 /** Two research requests in flight at once each get their own results. */
 import { describe, it, expect, vi } from "vite-plus/test";
 
-vi.mock("@nexus/researcher", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@nexus/researcher")>()),
+vi.mock("../../src/lib/researcher/index.ts", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../src/lib/researcher/index.ts")>()),
   ResearchSession: class {
     async research(query: string) {
       return {

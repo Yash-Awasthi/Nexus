@@ -50,7 +50,6 @@
     "@nexus/nlp-utils": "workspace:*",
     "@nexus/plugin-sdk": "workspace:*",
     "@nexus/pty": "workspace:*",
-    "@nexus/researcher": "workspace:*",
     "@nexus/sandbox": "workspace:*",
     "@nexus/scraping-mcp": "workspace:*",
     "@nexus/search-orchestrator": "workspace:*",

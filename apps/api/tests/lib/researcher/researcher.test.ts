@@ -7,7 +7,7 @@ import {
   ResearchSession,
   type SearchResult,
   type WebSearchFn,
-} from "../src/index.ts";
+} from "../../../src/lib/researcher/index.ts";
 
 // ── WebResearcher ─────────────────────────────────────────────────────────────
 
