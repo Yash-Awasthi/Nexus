@@ -17,11 +17,15 @@
  */
 
 import { pinnedFetch } from "@nexus/agent-core/kernel";
-import { ScrapingMcpServer, SessionStore, type ScrapingBackend } from "@nexus/scraping-mcp";
 import { createStealthBackend, isPatchrightAvailable } from "@nexus/stealth-browser";
 import type { FastifyInstance, FastifyReply } from "fastify";
 
 import { unsafeUrlReason } from "../lib/public-url.ts";
+import {
+  ScrapingMcpServer,
+  SessionStore,
+  type ScrapingBackend,
+} from "../lib/scraping-mcp/index.ts";
 import { requireAuth } from "../middleware/auth.ts";
 
 // ── Backend factory ───────────────────────────────────────────────────────────

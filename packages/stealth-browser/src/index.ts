@@ -935,7 +935,7 @@ export class StealthBrowser {
 // ── StealthBrowserScrapingBackend ─────────────────────────────────────────────
 /**
  * Bridges StealthBrowser to the ScrapingBackend interface used by
- * @nexus/scraping-mcp.  Uses structural (duck-type) compatibility — no import
+ * lib/scraping-mcp.  Uses structural (duck-type) compatibility — no import
  * of scraping-mcp is needed, which avoids a circular dependency.
  *
  * fetch()        — navigate + html content (real HTTP status code)

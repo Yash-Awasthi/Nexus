@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Test-only stdio MCP server: serves the real @nexus/scraping-mcp tools over
+ * Test-only stdio MCP server: serves the real lib/scraping-mcp tools over
  * newline-delimited JSON-RPC on stdin/stdout, so the client's stdio transport
  * is exercised against Nexus code rather than a mock protocol.
  */

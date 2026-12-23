@@ -51,7 +51,6 @@
     "@nexus/plugin-sdk": "workspace:*",
     "@nexus/pty": "workspace:*",
     "@nexus/sandbox": "workspace:*",
-    "@nexus/scraping-mcp": "workspace:*",
     "@nexus/search-orchestrator": "workspace:*",
     "@nexus/session-sync": "workspace:*",
     "@nexus/shared": "workspace:*",
