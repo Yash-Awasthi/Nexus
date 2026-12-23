@@ -43,7 +43,6 @@
     "@nexus/council": "workspace:*",
     "@nexus/db": "workspace:*",
     "@nexus/doc-pipeline": "workspace:*",
-    "@nexus/llm-accounts": "workspace:*",
     "@nexus/llm-cache": "workspace:*",
     "@nexus/llm-oauth": "workspace:*",
     "@nexus/llm-tracer": "workspace:*",

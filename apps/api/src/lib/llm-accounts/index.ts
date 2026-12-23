@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * @nexus/llm-accounts — Multi-account pool + tier ladder for LLM providers.
+ * lib/llm-accounts — Multi-account pool + tier ladder for LLM providers.
  *
  * A provider (anthropic, openai, …) may have several credentials of differing
  * value: a paid **subscription** key, a **cheap** pay-as-you-go key, a **free**

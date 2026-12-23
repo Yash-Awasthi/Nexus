@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vite-plus/test";
 
-import { AccountPool, type AccountConfig, type PoolOptions } from "../src/index.ts";
+import {
+  AccountPool,
+  type AccountConfig,
+  type PoolOptions,
+} from "../../../src/lib/llm-accounts/index.ts";
 
 // Deterministic clock + RNG so routing and backoff are fully reproducible.
 function fixedPool(accounts: AccountConfig[], overrides: Partial<PoolOptions> = {}) {

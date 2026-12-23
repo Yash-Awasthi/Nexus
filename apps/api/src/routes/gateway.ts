@@ -55,7 +55,6 @@ import {
   type VertexConfig,
 } from "@nexus/llm/drivers";
 import { ThinkTagParser } from "@nexus/llm/think-parser";
-import { AccountPool, type AccountState } from "@nexus/llm-accounts";
 import { registryFromEnv } from "@nexus/llm-oauth";
 import { FixedEmbedder, MemoryManager, createBestEmbedder } from "@nexus/memory";
 import { StreamRecoveryOrchestrator } from "@nexus/stream-recovery";
@@ -66,6 +65,7 @@ import { parseCompressHeader } from "../lib/agent-queue.ts";
 import { costLogStore, scopeCostEntriesToUser, trackCost } from "../lib/cost-log.ts";
 import { KVGatewayLog } from "../lib/gateway-log.ts";
 import { globalHooks } from "../lib/hooks/index.ts";
+import { AccountPool, type AccountState } from "../lib/llm-accounts/index.ts";
 import { getLlmCacheStats } from "../lib/llm-cache-driver.ts";
 import { getMemoryStore } from "../lib/memory-store.ts";
 import { createOAuthTokenStore } from "../lib/oauth-token-store.ts";
