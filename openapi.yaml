@@ -3602,9 +3602,27 @@ paths:
                 nodes:
                   type: array
                   maxItems: 10000
+                  items:
+                    type: object
+                    required:
+                      - id
+                    properties:
+                      id:
+                        type: string
+                        minLength: 1
+                    additionalProperties: true
                 edges:
                   type: array
                   maxItems: 10000
+                  items:
+                    type: object
+                    required:
+                      - id
+                    properties:
+                      id:
+                        type: string
+                        minLength: 1
+                    additionalProperties: true
       responses:
         "200":
           description: Default Response

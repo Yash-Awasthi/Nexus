@@ -473,6 +473,17 @@ export async function buildServer(): Promise<FastifyInstance> {
   });
 
   // ── Global error handler ──────────────────────────────────────────────────
+  // Handlers destructure the body, and JSON `null` is the one valid document that throws there.
+  app.addHook("preValidation", async (request, reply) => {
+    if (request.body === null && request.headers["content-type"]?.includes("json")) {
+      return reply.code(400).send({
+        error: "invalid_request",
+        message: "The JSON body must not be null.",
+        statusCode: 400,
+      });
+    }
+  });
+
   app.setErrorHandler((error: FastifyError, request, reply) => {
     app.log.error(error);
 
@@ -489,6 +500,16 @@ export async function buildServer(): Promise<FastifyInstance> {
       reply.code(400).send({
         error: "invalid_request",
         message: "An id in the path or query is not a valid identifier.",
+        statusCode: 400,
+      });
+      return;
+    }
+
+    // Postgres text cannot hold NUL: the same free-text input, a different SQLSTATE.
+    if (sqlState === "22021" || /invalid byte sequence for encoding/i.test(error.message)) {
+      reply.code(400).send({
+        error: "invalid_request",
+        message: "The request contains a character that cannot be stored.",
         statusCode: 400,
       });
       return;

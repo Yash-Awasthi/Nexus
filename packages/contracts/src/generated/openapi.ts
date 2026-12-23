@@ -9512,8 +9512,16 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
-                        nodes?: unknown[];
-                        edges?: unknown[];
+                        nodes?: ({
+                            id: string;
+                        } & {
+                            [key: string]: unknown;
+                        })[];
+                        edges?: ({
+                            id: string;
+                        } & {
+                            [key: string]: unknown;
+                        })[];
                     };
                 };
             };

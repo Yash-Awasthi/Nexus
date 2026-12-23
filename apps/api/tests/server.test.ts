@@ -51,4 +51,21 @@ describe("buildServer()", () => {
     expect(res.statusCode).toBe(404);
     await app.close();
   });
+
+  it("answers 400, not 500, to a null JSON body and to text Postgres cannot store", async () => {
+    const app = await buildServer();
+    app.post("/t/body", async (request) => ({ id: (request.body as { id: string }).id }));
+    app.get("/t/nul", async () => {
+      throw Object.assign(new Error("Failed query"), { cause: { code: "22021" } });
+    });
+    await app.ready();
+
+    const json = { "content-type": "application/json" };
+    const post = (payload: string) =>
+      app.inject({ method: "POST", url: "/t/body", headers: json, payload });
+    expect((await post("null")).statusCode).toBe(400);
+    expect((await post('{"id":"a"}')).json()).toEqual({ id: "a" });
+    expect((await app.inject({ method: "GET", url: "/t/nul" })).statusCode).toBe(400);
+    await app.close();
+  });
 });

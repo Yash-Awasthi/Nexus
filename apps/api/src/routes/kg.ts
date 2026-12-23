@@ -109,6 +109,13 @@ export async function kgRoutes(app: FastifyInstance): Promise<void> {
     },
   );
 
+  const identified = {
+    type: "object",
+    required: ["id"],
+    properties: { id: { type: "string", minLength: 1 } },
+    additionalProperties: true,
+  };
+
   /**
    * The peer sends what it has; we fold it in and answer with the merged
    * graph. The merge is a CRDT join, so a duplicate or out-of-order exchange
@@ -121,8 +128,8 @@ export async function kgRoutes(app: FastifyInstance): Promise<void> {
         body: {
           type: "object",
           properties: {
-            nodes: { type: "array", maxItems: 10_000 },
-            edges: { type: "array", maxItems: 10_000 },
+            nodes: { type: "array", maxItems: 10_000, items: identified },
+            edges: { type: "array", maxItems: 10_000, items: identified },
           },
         },
       },
