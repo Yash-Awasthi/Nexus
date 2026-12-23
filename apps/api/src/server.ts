@@ -19,7 +19,6 @@ import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
 import sensible from "@fastify/sensible";
 import swagger from "@fastify/swagger";
-import { isDockerAvailable } from "@nexus/code-repl";
 import { getTracer, enableTracing } from "@nexus/llm-tracer";
 import { startTracing, stopTracing } from "@nexus/telemetry";
 import {
@@ -46,6 +45,7 @@ import {
 import { maturityForPath, MATURITY_DESCRIPTION, type Maturity } from "./lib/api-maturity.ts";
 import { startAuditExport } from "./lib/audit-export.ts";
 import { attachChannels } from "./lib/channels.ts";
+import { isDockerAvailable } from "./lib/code-repl/index.ts";
 import { familyOf, withCostScope } from "./lib/cost-attribution.ts";
 import { costLogStore } from "./lib/cost-log.ts";
 import { startDriveBackups } from "./lib/drive-durability.ts";

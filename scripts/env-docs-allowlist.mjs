@@ -102,8 +102,8 @@ export const ALLOWLIST = {
   NEXUS_LLMLINGUA: "process.env?.NEXUS_LLMLINGUA in packages/llm/src/compress/index.ts",
   ALLOW_UNSANDBOXED_EXEC: "env[...] in packages/sandbox hostExecutionAllowed",
   NEXUS_SANDBOX_IMAGE: "process.env[...] in packages/sandbox and apps/sandbox-helper",
-  SANDBOX_SHELL_IMAGE: "process.env[...] in packages/code-repl",
-  SANDBOX_RUNTIME: "process.env[...] in packages/sandbox and packages/code-repl",
+  SANDBOX_SHELL_IMAGE: "process.env[...] in apps/api/src/lib/code-repl",
+  SANDBOX_RUNTIME: "process.env[...] in packages/sandbox and apps/api/src/lib/code-repl",
   DRIVE_BACKUP_S3_ENDPOINT:
     "s3ConfigFromEnv() reads `DRIVE_BACKUP_S3_${suffix}` in packages/sandbox/src/s3.ts",
   DRIVE_BACKUP_S3_REGION:

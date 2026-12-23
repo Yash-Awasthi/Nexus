@@ -9,7 +9,7 @@ import {
   DockerReplExecutor,
   buildDockerRunArgs,
   type ReplLanguage,
-} from "../src/index.ts";
+} from "../../../src/lib/code-repl/index.ts";
 
 // ── JupyterMode ───────────────────────────────────────────────────────────────
 

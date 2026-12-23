@@ -13,8 +13,8 @@ process.env.NEXUS_JWT_SECRET = SECRET;
 delete process.env.NEXUS_EXEC_MODE;
 
 const docker = vi.hoisted(() => ({ up: true }));
-vi.mock("@nexus/code-repl", async (importOriginal) => {
-  const real = await importOriginal<typeof import("@nexus/code-repl")>();
+vi.mock("../../src/lib/code-repl/index.ts", async (importOriginal) => {
+  const real = await importOriginal<typeof import("../../src/lib/code-repl/index.ts")>();
   class FakeDocker {
     async execute(_language: string, code: string) {
       return { stdout: `ran ${code}`, stderr: "", exitCode: 0, durationMs: 1 };

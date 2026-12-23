@@ -12,10 +12,10 @@
 
 import crypto from "node:crypto";
 
-import { DockerReplExecutor, KernelManager, type ReplLanguage } from "@nexus/code-repl";
 import type { LlmRole, LlmUsage } from "@nexus/llm/drivers";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 
+import { DockerReplExecutor, KernelManager, type ReplLanguage } from "../lib/code-repl/index.ts";
 import { guardExec } from "../lib/exec-guard.ts";
 import { ownerIdFor } from "../lib/owner.ts";
 import { runUntrustedJs } from "../lib/untrusted-js.ts";
@@ -54,7 +54,7 @@ export async function codeAgentRoutes(
   deps: CodeAgentRoutesDeps,
 ): Promise<void> {
   // ══════════════════════════════════════════════════════════════════════════
-  // C.3 — code-agent: sandboxed code execution via @nexus/code-repl
+  // C.3 — code-agent: sandboxed code execution via lib/code-repl
   //        Routes: POST /code-agent/execute (one-shot)
   //                POST /code-agent/sessions (create persistent kernel)
   //                GET  /code-agent/sessions (list sessions)

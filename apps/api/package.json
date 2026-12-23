@@ -39,7 +39,6 @@
     "@fastify/swagger": "^9.9.2",
     "@nexus/billing": "workspace:*",
     "@nexus/browser-automation": "workspace:*",
-    "@nexus/code-repl": "workspace:*",
     "@nexus/contracts": "workspace:*",
     "@nexus/council": "workspace:*",
     "@nexus/db": "workspace:*",

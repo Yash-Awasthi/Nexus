@@ -11,9 +11,6 @@
       "path": "packages/browser-automation"
     },
     {
-      "path": "packages/code-repl"
-    },
-    {
       "path": "packages/contracts"
     },
     {

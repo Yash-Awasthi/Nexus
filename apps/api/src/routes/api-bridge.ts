@@ -16,7 +16,6 @@
 
 import type { ServerResponse } from "node:http";
 
-import { isDockerAvailable } from "@nexus/code-repl";
 import { ULTRAPLINIAN_MODELS } from "@nexus/council/gauntlet";
 import { db } from "@nexus/db";
 import { auditLog } from "@nexus/db/schema";
@@ -42,6 +41,7 @@ import type { FastifyInstance } from "fastify";
 
 import { AdaptiveScraper, HttpxEngine } from "../lib/adaptive-scraper/index.ts";
 import { writeChannel } from "../lib/channels.ts";
+import { isDockerAvailable } from "../lib/code-repl/index.ts";
 import { costLogStore, trackCost, type CostEntry } from "../lib/cost-log.ts";
 import { sha256hex } from "../lib/crypto-utils.ts";
 import { searchDuckDuckGo, searchWikipedia } from "../lib/duckduckgo.ts";
