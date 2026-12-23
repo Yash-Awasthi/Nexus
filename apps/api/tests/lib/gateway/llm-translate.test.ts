@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, it, expect } from "vite-plus/test";
-import { normalize, denormalize, translate, type CanonicalRequest } from "./llm-translate.ts";
+import {
+  normalize,
+  denormalize,
+  translate,
+  type CanonicalRequest,
+} from "../../../src/lib/gateway/llm-translate.ts";
 
 // A request exercising the hard parts: system prompt, a tool definition, an
 // assistant tool call, and the tool result that follows it.

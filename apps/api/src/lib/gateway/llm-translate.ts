@@ -16,7 +16,7 @@
  *
  * Scope: request translation between OpenAI Chat Completions and Anthropic
  * Messages — the only direction the gateway uses (Anthropic-in → OpenAI-out).
- * Response and stream translation live in @nexus/gateway; this package stays
+ * Response and stream translation live in lib/gateway; this package stays
  * request-only on purpose. To add a format, add one spoke and one dispatcher
  * entry; the hub (canonical request) does not change.
  */

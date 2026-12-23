@@ -29,7 +29,6 @@
  * detected from the driver's shape.
  */
 
-import { CooldownTracker, parseRetryFromText } from "@nexus/gateway";
 import {
   LlmError,
   type LlmDriver,
@@ -38,6 +37,7 @@ import {
   type StreamHandler,
 } from "@nexus/llm/drivers";
 
+import { CooldownTracker, parseRetryFromText } from "./gateway/index.ts";
 import { cachedDriver } from "./llm-cache-driver.ts";
 import { getCacheUserId } from "./user-context.ts";
 

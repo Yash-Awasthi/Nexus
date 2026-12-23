@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * @nexus/gateway — learned rate-limit ceilings + 429 cooldown bench.
+ * lib/gateway — learned rate-limit ceilings + 429 cooldown bench.
  *
  * Faithful port of FreeLLMAPI's rate-limit learning (row 212) — the
  * "self-correcting" half that adapts to observed 429/limit responses instead

@@ -77,12 +77,6 @@
     "functions": 100,
     "lines": 96.1
   },
-  "packages/gateway": {
-    "statements": 94.1,
-    "branches": 84.7,
-    "functions": 88.6,
-    "lines": 96.4
-  },
   "packages/llm-tracer": {
     "statements": 98.1,
     "branches": 71.1,

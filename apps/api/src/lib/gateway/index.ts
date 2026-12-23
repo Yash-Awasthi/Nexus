@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * @nexus/gateway — Model Gateway
+ * lib/gateway — Model Gateway
  *
  * Exposes an Anthropic Messages API-compatible interface and routes requests
  * to any OpenAI-compatible backend (Groq, local Ollama, OpenAI, etc.).
@@ -15,7 +15,7 @@
  *
  * Usage (library)
  * ---------------
- *   import { routeMessage, type GatewayConfig } from "@nexus/gateway";
+ *   import { routeMessage, type GatewayConfig } from "lib/gateway";
  *
  *   const response = await routeMessage(anthropicRequest, {
  *     providers: { groq: { apiKey: process.env.GROQ_API_KEY! } },
@@ -27,8 +27,6 @@ import { randomUUID } from "crypto";
 import { translate } from "./llm-translate.ts";
 
 // ── Public types ──────────────────────────────────────────────────────────────
-
-export type ContentBlockType = "text";
 
 /** Text block interface definition. */
 export interface TextBlock {
@@ -332,128 +330,12 @@ export async function routeMessage(
 
 // ── IProvider ─────────────────────────────────────────────────────────────────
 
-/**
- * Streaming LLM provider interface.
- *
- * `complete_split` separates static system prompt (cache-stable) from dynamic
- * context (changes per turn). Providers that support prompt caching should
- * inject dynamic context as a user-side message so the static prefix stays
- * cached across turns.
- */
-export interface IProvider {
-  /** Send messages and return a streaming async iterable of text chunks. */
-  complete(
-    messages: { role: string; content: string }[],
-    tools: unknown[],
-    system: string,
-    resumeSessionId?: string,
-  ): Promise<AsyncIterable<string>>;
-
-  /**
-   * Cache-optimized variant: static system prompt stays constant (cacheable);
-   * dynamic context changes per turn and is injected as a user-side message.
-   * Falls back to `complete(messages, tools, systemStatic)` by default.
-   */
-  completeSplit?(
-    messages: { role: string; content: string }[],
-    tools: unknown[],
-    systemStatic: string,
-    systemDynamic: string,
-    resumeSessionId?: string,
-  ): Promise<AsyncIterable<string>>;
-
-  /** Stable machine-facing provider name (e.g. `"anthropic"`, `"openrouter"`). */
-  name(): string;
-
-  /** Human-facing label for the current runtime selection. Defaults to `name()`. */
-  displayName?(): string;
-
-  /** Current model identifier. */
-  model?(): string;
-
-  /** Switch to a different model. Throws if unsupported. */
-  setModel?(model: string): void;
-
-  /** Whether this provider can receive image content blocks. */
-  supportsImageInput?(): boolean;
-
-  /** List available model identifiers. */
-  availableModels?(): string[];
-}
-
 // ── OvernightManifest (from jcode-overnight-core) ────────────────────────────
 //
 // Background / long-running job manifest pattern. Tracks a multi-session
 // overnight run with coordinator + parent session IDs, all relevant file
 // paths, timing windows (wake, handoff, grace), and resource snapshots.
 // Useful for any long-running async job that needs durable state.
-
-export type OvernightRunStatus = "running" | "cancel_requested" | "completed" | "failed";
-
-/**
- * Durable manifest for a background / overnight run.
- * Written to disk on start; updated on status transitions.
- * All timestamp fields are ISO-8601 strings for portable serialisation.
- */
-export interface OvernightManifest {
-  version: number;
-  runId: string;
-  parentSessionId: string;
-  coordinatorSessionId: string;
-  coordinatorSessionName: string;
-  startedAt: string;
-  targetWakeAt: string;
-  handoffReadyAt: string;
-  postWakeGraceUntil: string;
-  morningReportPostedAt?: string;
-  completedAt?: string;
-  cancelRequestedAt?: string;
-  status: OvernightRunStatus;
-  mission?: string;
-  workingDir?: string;
-  providerName: string;
-  model: string;
-  maxAgentsGuidance: number;
-  processId: number;
-  /** Root directory for this run's persisted files. */
-  runDir: string;
-  eventsPath: string;
-  humanLogPath: string;
-  reviewPath: string;
-  reviewNotesPath: string;
-  preflightPath: string;
-  taskCardsDir: string;
-  issueDraftsDir: string;
-  validationDir: string;
-  lastActivityAt: string;
-}
-
-/** Timestamped event log entry for an overnight run. */
-export interface OvernightEvent {
-  timestamp: string;
-  runId: string;
-  sessionId?: string;
-  kind: string;
-  summary: string;
-  details?: unknown;
-  /** Whether this event is meaningful enough for the morning report. */
-  meaningful: boolean;
-}
-
-/** Point-in-time system resource snapshot for overnight health monitoring. */
-export interface ResourceSnapshot {
-  capturedAt: string;
-  memoryTotalMb?: number;
-  memoryAvailableMb?: number;
-  memoryUsedPercent?: number;
-  swapTotalMb?: number;
-  swapFreeMb?: number;
-  loadOne?: number;
-  cpuCount?: number;
-  batteryPercent?: number;
-  batteryStatus?: string;
-  diskAvailableGb?: number;
-}
 
 // ── Fallback chain ─────────────────────────────────────────────────────────────
 // Ported from litellm: async_completion_with_fallbacks() in
@@ -539,59 +421,5 @@ export async function runFallbackChain<T>(
 // litellm/proxy/hooks/proxy_track_cost_callback.py
 // Pattern: fire-and-forget callbacks after every successful LLM call; use
 // Promise.allSettled so one failing observer never breaks another.
-
-/** Token and cost details emitted after a successful LLM call. */
-export interface GatewayCostEvent {
-  model: string;
-  provider: string;
-  inputTokens: number;
-  outputTokens: number;
-  cachedReadTokens?: number;
-  cachedCreationTokens?: number;
-  reasoningTokens?: number;
-  totalTokens: number;
-  /** USD cost estimate; undefined when the model is not in the price table. */
-  estimatedCostUsd?: number;
-  latencyMs: number;
-  timeToFirstTokenMs?: number;
-  requestId?: string;
-  sessionId?: string;
-  userId?: string;
-}
-
-/** Observer function registered with {@link CostCallbackRegistry}. */
-export type CostCallbackFn = (event: GatewayCostEvent) => void | Promise<void>;
-
-/**
- * Registry of cost-tracking callbacks. Fire all observers after each
- * successful LLM call via {@link CostCallbackRegistry.fire}. Errors thrown
- * inside individual callbacks are swallowed so one bad observer can never
- * interrupt another.
- *
- * @example
- * ```ts
- * const costRegistry = new CostCallbackRegistry();
- * costRegistry.register((e) =>
- *   metrics.increment("llm.tokens", e.totalTokens, { model: e.model })
- * );
- * await costRegistry.fire(event);
- * ```
- */
-export class CostCallbackRegistry {
-  private readonly _callbacks: CostCallbackFn[] = [];
-
-  register(fn: CostCallbackFn): void {
-    this._callbacks.push(fn);
-  }
-
-  /** Fire all registered callbacks concurrently; never throws. */
-  async fire(event: GatewayCostEvent): Promise<void> {
-    await Promise.allSettled(this._callbacks.map((cb) => cb(event)));
-  }
-
-  get size(): number {
-    return this._callbacks.length;
-  }
-}
 
 export * from "./limit-learning.ts";

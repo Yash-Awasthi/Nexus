@@ -7,8 +7,7 @@
  */
 import { createHash } from "node:crypto";
 
-import { parseRetryFromText, rateLimitWaitMs } from "@nexus/gateway";
-
+import { parseRetryFromText, rateLimitWaitMs } from "./gateway/index.ts";
 import { IdleMap } from "./idle-map.ts";
 
 // Keyed per host and API key, so one account's spent quota never holds back another's.

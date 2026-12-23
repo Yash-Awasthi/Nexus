@@ -5,7 +5,7 @@
  * /workflows CRUD + /workflows/:id/run. A workflow with a `schedule` (five-field
  * cron, server local time) also runs from a minute tick. Runs are built on
  * @nexus/agent-core (createWorkflowChain, dynamically imported); agent
- * steps delegate to an LLM via @nexus/gateway's runFallbackChain with BYOK
+ * steps delegate to an LLM via lib/gateway's runFallbackChain with BYOK
  * registry semantics. Response shapes are byte-identical to the
  * pre-extraction handlers.
  *
@@ -240,7 +240,7 @@ export async function workflowsRoutes(
         // in order until one succeeds). Chain: s.models (array of
         // { provider, model }) when present, else a single entry built from
         // s.provider/s.model, else the server default driver.
-        const { runFallbackChain } = await import("@nexus/gateway");
+        const { runFallbackChain } = await import("../lib/gateway/index.ts");
         const maxTokens = typeof s.maxTokens === "number" ? s.maxTokens : 2048;
         chain = chain.andThen({
           id: stepId,
