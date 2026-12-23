@@ -52,7 +52,7 @@ import {
   type Task,
 } from "./org-work.ts";
 import { PersistentStore } from "./persistent-store.ts";
-import { withSchedulerLock } from "./scheduler-lock.ts";
+import { isLeader } from "./replica-sync.ts";
 import { decryptSecret, encryptSecret, isSecretCryptoAvailable } from "./secret-crypto.ts";
 import { isDue, minuteKey, nextCronRun, parseCron } from "./trigger-engine/index.ts";
 
@@ -584,9 +584,12 @@ let timer: NodeJS.Timeout | null = null;
 export function startScheduler(): void {
   if (timer || process.env.NEXUS_ORG_SCHEDULER === "off") return;
   timer = setInterval(() => {
-    void withSchedulerLock("org-scheduler", () => tick()).catch(() => {
+    if (!isLeader()) return;
+    try {
+      tick();
+    } catch {
       /* one bad row never stops the clock */
-    });
+    }
   }, 30_000);
   timer.unref();
 }

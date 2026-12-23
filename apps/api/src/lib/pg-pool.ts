@@ -134,7 +134,13 @@ export function getPgPool(url = process.env.DATABASE_URL): PgLike | null {
   if (!url) return null;
   let pool = pools.get(url);
   if (!pool) {
-    pool = isEmbeddedUrl(url) ? new EmbeddedPool(url) : new Pool({ connectionString: url });
+    if (isEmbeddedUrl(url)) pool = new EmbeddedPool(url);
+    else {
+      const server = new Pool({ connectionString: url });
+      // A server restart kills idle connections; unheard, that error ends the process.
+      server.on?.("error", (err) => console.warn(`[pg] idle connection lost: ${err.message}`));
+      pool = server;
+    }
     pools.set(url, pool);
   }
   return pool;

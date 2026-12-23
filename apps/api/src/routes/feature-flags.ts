@@ -37,10 +37,15 @@ const objectReply = {
 
 export async function featureFlagsRoutes(app: FastifyInstance): Promise<void> {
   await overrides.load();
-  for (const o of overrides.values()) {
-    const def = globalFlags.getDefinition(o.key);
-    if (def && typeof o.value === def.type) globalFlags.setFlag(o.key, o.value);
-  }
+  const apply = (key: string) => {
+    const o = overrides.get(key);
+    const def = globalFlags.getDefinition(key);
+    if (!def) return;
+    if (!o) globalFlags.resetFlag(key);
+    else if (typeof o.value === def.type) globalFlags.setFlag(key, o.value);
+  };
+  for (const o of overrides.values()) apply(o.key);
+  overrides.onRemote((keys) => keys.forEach(apply));
 
   app.get("/feature-flags", { ...objectReply, preHandler: requireAuth }, async (_req, reply) => {
     const flags = globalFlags.listFlags().map(view);

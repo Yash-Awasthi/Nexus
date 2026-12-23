@@ -348,7 +348,7 @@ list that may only shrink.
 | -------------- | ------- | ------------------------------------------------ |
 | `runtime`      | 18      | schedules work inside this process               |
 | `api-shape`    | 3       | defines the HTTP contract                        |
-| `storage`      | 22      | owns rows or files that outlive the process      |
+| `storage`      | 23      | owns rows or files that outlive the process      |
 | `security`     | 27      | decides whether a caller may do something        |
 | `org`          | 21      | the company-of-agents surfaces                   |
 | `integrations` | 7       | speaks a protocol that is not ours               |

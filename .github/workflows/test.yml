@@ -264,6 +264,10 @@ jobs:
         env:
           NEXUS_TEST_POSTGRES_URL: postgresql://nexus:nexus@localhost:5432/nexus_migrate
           DATABASE_URL: postgresql://nexus:nexus@localhost:5432/nexus_migrate
+      - name: Run the two-replica test
+        run: pnpm --filter @nexus/api exec vitest run tests/lib/replica-sync.test.ts
+        env:
+          NEXUS_TEST_POSTGRES_URL: postgresql://nexus:nexus@localhost:5432/nexus_migrate
 
   e2e:
     name: E2E — signal pipeline

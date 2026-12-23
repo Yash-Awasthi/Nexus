@@ -219,11 +219,20 @@ stated as the constraint it is, rather than as a figure nobody took.
 Order matters: step 2 before step 3 or 4, because adding replicas at step 1 runs into the connection ceiling first
 — the failure looks like pool exhaustion (`P3` in §6), not like a slow query.
 
-**Keep one API replica.** A pooler is necessary for a second replica but not sufficient. The API's
-`PersistentStore`s (`apps/api/src/lib/persistent-store.ts`, about 65 of them: org, workflows, knowledge bases,
-projects, webhooks, exec approvals) load into memory once at boot and only write through, so a second replica
-serves rows the first has changed, overwrites the other's writes, and fires every org routine and scheduled
-workflow once per replica. Scale the API vertically, or split the worker (step 4), until those stores read through.
+**More than one API replica** needs a Postgres session that is not transaction-pooled. Each replica holds one
+(`apps/api/src/lib/replica-sync.ts`) for two things: `NOTIFY` tells the others which `PersistentStore` row changed so
+they re-read it, and an advisory lock elects the one replica that fires routines and scheduled workflows, executes
+org runs, delivers webhooks and exports the audit log. Behind a pooler, set `DATABASE_URL_DIRECT`; a Neon
+`-pooler` host is rewritten to its direct one. Budget one extra connection per replica.
+
+- The leader logs `[replica-sync] this replica leads`. When it stops, another takes over within about five
+  seconds and fails the run it left behind; a killed host takes as long as Postgres needs to notice.
+- `[replica-sync] connection failed` on every replica means nobody leads: schedules, org runs and webhook
+  deliveries wait until the direct connection works.
+- Two replicas editing the same record within a few milliseconds resolve as last write wins.
+- Still held by one process: the missions, council streams and terminals a request started there. Keep session
+  affinity on the load balancer. Cost totals too: a replica reports the log as it was at its boot plus its own calls.
+- Set `REDIS_URL`, so rate limits are shared, and the `DRIVE_BACKUP_S3_*` bucket, so batch files are.
 
 ---
 
@@ -418,22 +427,22 @@ upgrade services without the matching migration.
 
 ## 9. Configuration reference
 
-| Variable                      | Required | Default                  | Description                                 |
-| ----------------------------- | -------- | ------------------------ | ------------------------------------------- |
-| `DATABASE_URL`                | ✅       | —                        | Postgres; unset falls back to PGlite in dev |
-| `REDIS_URL`                   | ❌       | `redis://localhost:6379` | Redis; unset uses in-process KV             |
-| `NEXUS_API_KEY`               | ✅       | —                        | Bearer token for API auth                   |
-| `NEXUS_AUDIT_KEY`             | ✅       | —                        | HMAC key for the audit chain                |
-| `NEXUS_SECRETS_KEY`           | ✅       | —                        | 64 hex chars; encrypts provider keys        |
-| `NEXUS_JWT_SECRET`            | ✅       | —                        | HS256 signing secret                        |
-| `GROQ_API_KEY`                | ❌       | —                        | One LLM provider is enough                  |
-| `NEXUS_INGEST_API_KEY`        | ❌       | —                        | Key for the ingest service                  |
-| `LOG_LEVEL`                   | ❌       | `info`                   | `debug`, `info`, `warn`, `error`            |
-| `PORT`                        | ❌       | `3000`                   | API server port                             |
-| `NEXUS_API_RATE_LIMIT`        | ❌       | `300`                    | Requests/minute per IP                      |
-| `NEXUS_SANDBOX_IMAGE`         | ❌       | —                        | Enables skill/mission/shell code            |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | ❌       | —                        | OTel collector endpoint                     |
-| `ALLOWED_SCRAPE_HOSTS`        | ❌       | allowlist                | Comma-separated scraper hostnames           |
+| Variable                      | Required | Default                  | Description                                                        |
+| ----------------------------- | -------- | ------------------------ | ------------------------------------------------------------------ |
+| `DATABASE_URL`                | ✅       | —                        | Postgres; unset falls back to PGlite in dev                        |
+| `REDIS_URL`                   | ❌       | `redis://localhost:6379` | Redis; unset uses in-process KV                                    |
+| `NEXUS_API_KEY`               | ✅       | —                        | Bearer token for API auth                                          |
+| `NEXUS_AUDIT_KEY`             | ✅       | —                        | HMAC key for the audit chain                                       |
+| `NEXUS_SECRETS_KEY`           | ✅       | —                        | 64 hex chars; encrypts provider keys                               |
+| `NEXUS_JWT_SECRET`            | ✅       | —                        | HS256 signing secret                                               |
+| `GROQ_API_KEY`                | ❌       | —                        | One LLM provider is enough                                         |
+| `NEXUS_INGEST_API_KEY`        | ❌       | —                        | Key for the ingest service                                         |
+| `LOG_LEVEL`                   | ❌       | `info`                   | `debug`, `info`, `warn`, `error`                                   |
+| `PORT`                        | ❌       | `3000`                   | API server port                                                    |
+| `NEXUS_API_RATE_LIMIT`        | ❌       | `300`                    | Requests/minute per IP                                             |
+| `NEXUS_SANDBOX_IMAGE`         | ❌       | —                        | Enables skill/mission/shell code, and agent commands in production |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | ❌       | —                        | OTel collector endpoint                                            |
+| `ALLOWED_SCRAPE_HOSTS`        | ❌       | allowlist                | Comma-separated scraper hostnames                                  |
 
 ---
 

@@ -87,6 +87,16 @@ function load(): Promise<void> {
   return loaded;
 }
 
+rows.onRemote((ids) => {
+  const known = new Map(traces.map((t, i) => [t.id, i]));
+  const gone = new Set(ids.filter((id) => known.has(id) && !rows.has(id)));
+  const added = ids.flatMap((id) => (known.has(id) ? [] : (rows.get(id) ?? [])));
+  const next = [...traces.filter((t) => !gone.has(t.id)), ...added]
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+    .slice(-MAX_TRACES);
+  traces.splice(0, traces.length, ...next);
+});
+
 type Write = { trace: RequestTrace; evicted: RequestTrace[] };
 let queue: Write[] = [];
 
@@ -123,8 +133,9 @@ function persist(trace: RequestTrace, evicted: RequestTrace[]): void {
 }
 
 /** Resolves once every trace recorded so far has reached the backing store. */
-export function flushTraces(): Promise<void> {
-  return pending;
+export async function flushTraces(): Promise<void> {
+  await pending;
+  await rows.flush();
 }
 
 function typeFor(path: string): string {

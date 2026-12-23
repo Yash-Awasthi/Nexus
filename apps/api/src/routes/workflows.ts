@@ -25,7 +25,7 @@ import { handOff } from "../lib/org-work.ts";
 import { ANON_OWNER, claimable, ownsRow } from "../lib/owner.ts";
 import { PersistentStore } from "../lib/persistent-store.ts";
 import { emitReaction, provideReactionDeps } from "../lib/reactions.ts";
-import { withSchedulerLock } from "../lib/scheduler-lock.ts";
+import { isLeader } from "../lib/replica-sync.ts";
 import { isDue, minuteKey, nextCronRun, parseCron } from "../lib/trigger-engine/index.ts";
 import { publish } from "../lib/webhooks.ts";
 
@@ -442,10 +442,9 @@ export async function workflowsRoutes(
     return due.map((wf) => wf.id);
   };
   // Every half minute, so a late timer never skips a minute; lastFiredMinute stops a repeat.
-  const tick = setInterval(
-    () => void withSchedulerLock("workflow-run-due", () => runDueWorkflows()).catch(() => {}),
-    30_000,
-  );
+  const tick = setInterval(() => {
+    if (isLeader()) void runDueWorkflows().catch(() => {});
+  }, 30_000);
   tick.unref();
   app.addHook("onClose", async () => clearInterval(tick));
 

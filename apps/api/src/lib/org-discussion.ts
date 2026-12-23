@@ -33,6 +33,7 @@ import {
   taskContext,
 } from "./org-work.ts";
 import { PersistentStore } from "./persistent-store.ts";
+import { isLeader, onTakeover } from "./replica-sync.ts";
 import type { LlmStep } from "./request-traces.ts";
 
 const MAX_TOKENS = 700;
@@ -60,8 +61,11 @@ const active = new PersistentStore<{ id: string; ownerId: string; companyId: str
 );
 registerCompanyScoped(active);
 onOrgLoad(() => active.load());
-onOrgBoot(() => {
+/** The ones this process is running; a row another live replica holds is not ours to end. */
+const here = new Set<string>();
+const endInterrupted = () => {
   for (const d of [...active.values()]) {
+    if (here.has(d.id)) continue;
     active.delete(d.id);
     try {
       addComment(d.ownerId, d.id, "Discussion interrupted by a restart.", SYSTEM);
@@ -69,7 +73,11 @@ onOrgBoot(() => {
       /* task deleted */
     }
   }
+};
+onOrgBoot(() => {
+  if (isLeader()) endInterrupted();
 });
+onTakeover(endInterrupted);
 
 /** Decisions a discussion filed, by the filed task's id, so the thread hears how each ended. */
 const filedDecisions = new PersistentStore<{
@@ -192,6 +200,7 @@ export function startDiscussion(
     1,
     Math.min(MAX_DEBATE_ROUNDS, flagCap, Math.round(Number(opts.rounds) || 3)),
   );
+  here.add(taskId);
   active.set(taskId, { id: taskId, ownerId, companyId: task.companyId });
   // Nobody awaits this from a request, so a failure must end here, not as an unhandled rejection.
   const sequential = opts.inOrder === true;
@@ -204,7 +213,10 @@ export function startDiscussion(
       }
       return { rounds: 0, agreed: false, position: null };
     })
-    .finally(() => active.delete(taskId));
+    .finally(() => {
+      here.delete(taskId);
+      active.delete(taskId);
+    });
   return {
     taskId,
     agents: agents.map((a) => a.name),

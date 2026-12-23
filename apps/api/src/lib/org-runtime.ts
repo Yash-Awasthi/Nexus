@@ -62,7 +62,8 @@ import {
   type Task,
   type TaskStatus,
 } from "./org-work.ts";
-import { PersistentStore } from "./persistent-store.ts";
+import { PersistentStore, flushStores, pullStale } from "./persistent-store.ts";
+import { broadcast, isLeader, onBroadcast, onLeadershipLost, onTakeover } from "./replica-sync.ts";
 import type { LlmStep } from "./request-traces.ts";
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -239,7 +240,38 @@ export const runAsOwner: ContextRunner = (ownerId, steps, fn) => withOwner(owner
 const runs = new PersistentStore<Run>("org_runs");
 registerCompanyScoped(runs);
 onOrgLoad(() => runs.load());
-onOrgBoot(recoverOrphans);
+// Only the leader executes runs, so a follower booting beside it must not fail the live ones.
+onOrgBoot(() => {
+  if (isLeader()) recoverOrphans();
+});
+onTakeover(() => {
+  recoverOrphans(["running"]);
+  drain();
+});
+onLeadershipLost(() => {
+  for (const a of aborters.values()) a.abort(new Error("another server took over"));
+});
+runs.onRemote(() => setImmediate(drain));
+onBroadcast("org.wake", (payload) => {
+  const { ownerId, agentId, wake } = payload as {
+    ownerId: string;
+    agentId: string;
+    wake: WakeRequest;
+  };
+  void pullStale()
+    .then(() => isLeader() && enqueueWake(ownerId, agentId, wake))
+    .catch(() => {
+      /* agent terminated or task deleted since */
+    });
+});
+onBroadcast("org.cancel", (payload) => {
+  const { ownerId, id } = payload as { ownerId: string; id: string };
+  void pullStale()
+    .then(() => isLeader() && cancelRun(ownerId, id))
+    .catch(() => {
+      /* run pruned since */
+    });
+});
 
 const RUNS_KEPT_PER_COMPANY = 500;
 const LOG_LINES = 400;
@@ -249,9 +281,9 @@ const TERMINAL: RunStatus[] = ["succeeded", "failed", "cancelled", "timed_out", 
  * A run that was queued or running when the process stopped cannot still be
  * alive. Mark it failed and free the task it held so the next wake can take it.
  */
-function recoverOrphans(): void {
+function recoverOrphans(statuses: RunStatus[] = ["queued", "running"]): void {
   for (const r of runs.values()) {
-    if (TERMINAL.includes(r.status)) continue;
+    if (!statuses.includes(r.status)) continue;
     const next: Run = {
       ...r,
       status: "failed",
@@ -350,12 +382,17 @@ export function enqueueWake(ownerId: string, agentId: string, wake: WakeRequest)
     (r) => r.agentId === agentId && (r.status === "queued" || r.status === "running"),
   );
   if (live) {
+    // The leader's executor owns this row; saving our copy could bring a finished run back.
+    if (!isLeader()) {
+      void flushStores().then(() => broadcast("org.wake", { ownerId, agentId, wake }));
+      return live;
+    }
     // Mutate in place: a running run's executor holds this object and keeps writing its log.
     live.coalescedCount++;
     if (live.status === "queued" && !live.taskId && wake.taskId) live.taskId = wake.taskId;
     return save(live);
   }
-  const run: Run = save({
+  const run: Run = {
     id: crypto.randomUUID(),
     ownerId,
     companyId: agent.companyId,
@@ -379,7 +416,9 @@ export function enqueueWake(ownerId: string, agentId: string, wake: WakeRequest)
     startedAt: null,
     finishedAt: null,
     seq: nextSeq(),
-  });
+  };
+  // Last, so a leader on another replica finds the agent and task it names.
+  runs.setLast(run.id, run);
   setImmediate(drain);
   return run;
 }
@@ -387,6 +426,10 @@ export function enqueueWake(ownerId: string, agentId: string, wake: WakeRequest)
 export function cancelRun(ownerId: string, id: string): Run {
   const r = getRun(ownerId, id);
   if (TERMINAL.includes(r.status)) return r;
+  if (!isLeader()) {
+    broadcast("org.cancel", { ownerId, id });
+    return r;
+  }
   if (r.status === "queued") {
     return save({
       ...r,
@@ -401,6 +444,7 @@ export function cancelRun(ownerId: string, id: string): Run {
 
 /** Start queued runs, oldest first, up to the parallel cap. */
 function drain(): void {
+  if (!isLeader()) return;
   const queued = [...runs.values()]
     .filter((r) => r.status === "queued")
     .sort((a, b) => a.seq - b.seq);
@@ -460,6 +504,7 @@ export function reapStalled(at = Date.now()): string[] {
 
 /** Resolves once no run is queued or running; rejects after `timeoutMs`. */
 export async function idle(timeoutMs = 60_000): Promise<void> {
+  if (!isLeader()) return;
   const until = Date.now() + timeoutMs;
   while (Date.now() < until) {
     if (![...runs.values()].some((r) => r.status === "queued" || r.status === "running")) return;

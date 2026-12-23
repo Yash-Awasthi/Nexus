@@ -17,7 +17,9 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { failInterruptedRuns } from "./lib/agent-queue.ts";
+import { flushStores } from "./lib/persistent-store.ts";
 import { closePgPools, getPgPool, isEmbeddedUrl } from "./lib/pg-pool.ts";
+import { onLeading, startReplicaSync, stopReplicaSync } from "./lib/replica-sync.ts";
 import { checkPosture } from "./lib/security-posture.ts";
 import { sharedKvBackend } from "./lib/shared-kv.ts";
 import { collectSecretProblems } from "./lib/startup-env.ts";
@@ -143,6 +145,10 @@ async function gracefulShutdown(signal: string): Promise<void> {
     }
   }
 
+  // Every write first, then the leader lock, so the next leader reads what this one left.
+  await flushStores();
+  await stopReplicaSync();
+
   // After the server stops accepting work. An embedded (pglite://) database
   // flushes to its data directory on close, so skipping this loses writes the
   // process already acknowledged.
@@ -219,6 +225,9 @@ async function main(): Promise<void> {
     }
   }
 
+  // Before any store loads: what a store may repair at boot depends on who leads.
+  await startReplicaSync();
+
   // ── Step 2: Load full Fastify server (slow on low-CPU) ──────────────────────
   console.log("[startup] loading server modules (may take a moment on low-CPU)...");
   const { buildServer } = await import("./server.ts");
@@ -281,7 +290,10 @@ async function main(): Promise<void> {
       .query("SELECT 1")
       .then(async () => {
         console.info("[startup] ✓ Database reachable");
-        if (!process.env.REDIS_URL) await failInterruptedRuns(probePool);
+        if (!process.env.REDIS_URL)
+          onLeading(
+            () => void failInterruptedRuns(probePool, process.uptime()).catch(() => undefined),
+          );
       })
       .catch((err: unknown) =>
         console.warn(`[startup] ⚠ DB ping failed: ${(err as Error).message}`),

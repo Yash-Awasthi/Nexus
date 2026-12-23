@@ -71,9 +71,8 @@ requests than a small deployment will send it; the thing that stops scale-out at
 `10 connections × 11 > 100`. That is why the first scaling step in `docs/runbook.md` §5 is a pooler and not more
 replicas.
 
-That ceiling is for a future that reads through: today the API's in-memory `PersistentStore` caches make a second
-API replica serve stale rows and fire schedules twice, so the supported shape is **one API replica**
-(`docs/runbook.md` §5.1).
+Each replica also holds one direct session for change notifications and leader election, so budget **11 × replicas**
+once there is more than one (`docs/runbook.md` §5.1).
 
 ## 4. What this model does not cover
 

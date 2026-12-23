@@ -42,6 +42,7 @@ export async function systemConfigRoutes(
   const apply = () =>
     deps.setModel(value("default_llm_model") || process.env.NEXUS_DEFAULT_MODEL || "");
   apply();
+  store.onRemote(apply);
 
   app.addHook("preHandler", async (request, reply) => {
     if (value("maintenance_mode") !== "true" || request.url.startsWith("/api/system/config"))

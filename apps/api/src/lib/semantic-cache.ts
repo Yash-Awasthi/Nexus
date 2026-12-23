@@ -33,11 +33,12 @@ const meta = new PersistentStore<{ id: string; misses?: number } & Record<string
 // 0.95: a looser match already pairs "capital of France" with "capital of Spain".
 const config = { enabled: true, similarityThreshold: 0.95, maxEntries: 1000, ttlHours: 24 };
 let loading: Promise<void> | null = null;
-const ready = () =>
-  (loading ??= Promise.all([store.load(), meta.load()]).then(() => {
-    const { id: _id, ...saved } = (meta.get("config") ?? {}) as Record<string, unknown>;
-    Object.assign(config, saved);
-  }));
+const applyConfig = () => {
+  const { id: _id, ...saved } = (meta.get("config") ?? {}) as Record<string, unknown>;
+  Object.assign(config, saved);
+};
+const ready = () => (loading ??= Promise.all([store.load(), meta.load()]).then(applyConfig));
+meta.onRemote(applyConfig);
 
 const now = () => new Date().toISOString();
 

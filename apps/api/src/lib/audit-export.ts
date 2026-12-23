@@ -17,6 +17,7 @@ import { asc, gt } from "drizzle-orm";
 import type { FastifyBaseLogger } from "fastify";
 
 import { emitAuditEvent } from "./audit-emitter.ts";
+import { isLeader } from "./replica-sync.ts";
 import { getSecurityKV } from "./shared-kv.ts";
 
 const CURSOR = "audit-export:cursor";
@@ -77,7 +78,7 @@ export function startAuditExport(log: FastifyBaseLogger): () => void {
   const retainDays = Number(process.env.AUDIT_EXPORT_RETAIN_DAYS) || undefined;
   let running = false;
   const tick = async () => {
-    if (running) return;
+    if (running || !isLeader()) return;
     running = true;
     try {
       const written = await exportAuditLog(bucket, {

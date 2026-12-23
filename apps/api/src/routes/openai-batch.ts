@@ -28,6 +28,7 @@ import { issueAccessToken } from "../lib/issue-access-token.ts";
 import { patScopesAllow } from "../lib/pat-scopes.ts";
 import { verifyPat } from "../lib/pat-store.ts";
 import { PersistentStore, dataDir } from "../lib/persistent-store.ts";
+import { isLeader, onLeading } from "../lib/replica-sync.ts";
 import { openaiError } from "../lib/reply-errors.ts";
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
@@ -299,6 +300,7 @@ export async function openaiBatchRoutes(app: FastifyInstance): Promise<void> {
     );
   // Take over batches no server is running: released on shutdown, or gone quiet.
   const resume = () => {
+    if (!isLeader()) return;
     for (const b of batches.values())
       if (
         OPEN.includes(b.status) &&
@@ -307,7 +309,7 @@ export async function openaiBatchRoutes(app: FastifyInstance): Promise<void> {
       )
         start(b.id);
   };
-  resume();
+  onLeading(resume);
   const sweep = setInterval(resume, 60_000);
   sweep.unref();
   app.addHook("onClose", async () => {

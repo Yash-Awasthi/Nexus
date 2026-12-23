@@ -44,6 +44,7 @@ import { claimable, ownsRow } from "../lib/owner.ts";
 import { PersistentStore } from "../lib/persistent-store.ts";
 import { fetchPublic, unsafeUrlReason } from "../lib/public-url.ts";
 import { emitReaction } from "../lib/reactions.ts";
+import { isLeader, onTakeover } from "../lib/replica-sync.ts";
 import { importSite } from "../lib/site-import.ts";
 
 const now = (): string => new Date().toISOString();
@@ -164,18 +165,25 @@ function loadGraphJobs(): Promise<void> {
       const started = Date.parse(job.startedAt);
       if (Number.isFinite(started) && started < cutoff) {
         graphJobs.delete(id);
-        continue;
       }
-      if (job.state === "running")
-        graphJobs.set(id, {
-          ...job,
-          state: "error",
-          error: "The server restarted before this build finished; start it again.",
-        });
     }
+    if (isLeader()) endInterruptedBuilds();
   });
   return _graphJobsLoaded;
 }
+
+/** Builds running in this process. */
+const building = new Set<string>();
+function endInterruptedBuilds(): void {
+  for (const [id, job] of [...graphJobs.entries()])
+    if (job.state === "running" && !building.has(id))
+      graphJobs.set(id, {
+        ...job,
+        state: "error",
+        error: "The server restarted before this build finished; start it again.",
+      });
+}
+onTakeover(endInterruptedBuilds);
 
 /** The stored job for a base, as a restart would read it. */
 export async function _graphJobForTests(id: string): Promise<StoredGraphJob | undefined> {
@@ -405,6 +413,7 @@ export async function kbRoutes(app: FastifyInstance, deps: KbRoutesDeps): Promis
       startedAt: now(),
     };
     await loadGraphJobs();
+    building.add(kb.id);
     await graphJobs.save(kb.id, { ...job, ownerId: request.nexusUserId });
     const userId = request.nexusUserId;
     extractGraphFromChunks(deps.getKG(true), chunks, {
@@ -430,6 +439,7 @@ export async function kbRoutes(app: FastifyInstance, deps: KbRoutesDeps): Promis
         job.error = err instanceof Error ? err.message : String(err);
       })
       .finally(() => {
+        building.delete(kb.id);
         // The finished job is what a restart reads back; progress in between stays in memory.
         void graphJobs.save(kb.id, { ...job, ownerId: userId });
         void createNotification(userId, {

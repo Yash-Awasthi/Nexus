@@ -42,7 +42,7 @@ export const DOMAINS = [
     domain: "storage",
     why: "owns rows or files that outlive the process",
     match:
-      /(-store|^.*history$|^persistent-store|^pg-pool|^db-errors|^session-graph|^knowledge-graph-store|^drive-durability|^archetype-store|^threads-store|^notifications-store|^shared-kv|^migrate-embedded|^migration-lock|^memory-|^diff-history|^cost-|^council-transcript|^gateway-log)/,
+      /(-store|^.*history$|^persistent-store|^replica-sync|^pg-pool|^db-errors|^session-graph|^knowledge-graph-store|^drive-durability|^archetype-store|^threads-store|^notifications-store|^shared-kv|^migrate-embedded|^migration-lock|^memory-|^diff-history|^cost-|^council-transcript|^gateway-log)/,
   },
   {
     domain: "security",

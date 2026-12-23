@@ -155,12 +155,17 @@ export async function runAgentInProcess(
   return { sessionId };
 }
 
-/** At startup with no queue: every run still marked running was hosted by the process that died. */
-export async function failInterruptedRuns(pool: {
-  query(text: string): Promise<{ rowCount: number | null }>;
-}): Promise<number> {
+/**
+ * With no queue, a run still marked running was hosted by the process that died. `olderThanSec`
+ * spares the runs this process, or a replica that started with it, is hosting now.
+ */
+export async function failInterruptedRuns(
+  pool: { query(text: string, values?: unknown[]): Promise<{ rowCount: number | null }> },
+  olderThanSec = 0,
+): Promise<number> {
   const res = await pool.query(
-    "UPDATE agent_sessions SET status = 'error', error = 'Interrupted by a server restart. Run it again.' WHERE status = 'running'",
+    "UPDATE agent_sessions SET status = 'error', error = 'Interrupted by a server restart. Run it again.' WHERE status = 'running' AND created_at <= now() - make_interval(secs => $1)",
+    [olderThanSec],
   );
   return res.rowCount ?? 0;
 }

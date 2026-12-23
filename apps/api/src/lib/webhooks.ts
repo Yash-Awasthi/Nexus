@@ -26,6 +26,7 @@ import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { isIP } from "node:net";
 
 import { PersistentStore } from "./persistent-store.ts";
+import { isLeader } from "./replica-sync.ts";
 
 /**
  * The events a caller can subscribe to. Each one is a job that answers its HTTP call long
@@ -404,12 +405,20 @@ export async function flush(
 }
 
 let _timer: ReturnType<typeof setInterval> | null = null;
+let _flushing = false;
 
 /** The scheduler. Off in tests unless a test asks for it: a timer in a test is a race. */
 export function startDispatcher(intervalMs = 5_000): void {
   if (_timer) return;
   _timer = setInterval(() => {
-    void flush().catch(() => undefined);
+    // A pass slower than the interval would otherwise send its deliveries twice.
+    if (_flushing || !isLeader()) return;
+    _flushing = true;
+    void flush()
+      .catch(() => undefined)
+      .finally(() => {
+        _flushing = false;
+      });
   }, intervalMs);
   // Do not hold the process open for a webhook: the API server is what owns the loop.
   _timer.unref?.();

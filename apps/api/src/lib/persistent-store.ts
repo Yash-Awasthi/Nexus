@@ -11,12 +11,18 @@
  * own raw-pg pool for its ~17 direct query sites; this module keeps a private
  * pool so other route modules can share the store class without importing the
  * bridge monolith).
+ *
+ * With several API processes on one Postgres, each write names its row on the
+ * replica channel and the others re-read it, so a map trails another replica's
+ * write by milliseconds. Two replicas changing one record inside that window
+ * still resolve as last write wins; both end up holding the same row.
  */
 
 import fs from "node:fs";
 import path from "node:path";
 
 import { getPgPool } from "./pg-pool.ts";
+import { broadcast, isReplicated, notifyArgs, onBroadcast, setResync } from "./replica-sync.ts";
 
 /** NEXUS_DATA_DIR, else ./data (./data/stores for the JSON-backed stores, where they always lived). */
 export function dataDir(sub?: "stores"): string {
@@ -63,17 +69,84 @@ function ownedBy(userId: string, key: string, val: unknown): boolean {
 /** Remove an account's records from every store, in memory and in the backing table. */
 export async function eraseStoredRecords(userId: string): Promise<void> {
   for (const store of _stores) store.dropOwned(userId);
+  // A write already on its way would put the row back after the delete.
+  await flushStores();
   await _getPool()?.query(
     `DELETE FROM nexus_kv
      WHERE id = $1 OR starts_with(id, $1 || '::') OR data->>'ownerId' = $1 OR data->>'userId' = $1`,
     [userId],
   );
+  broadcast("kv.erase", userId);
 }
+
+/** Resolves once every write made so far has reached the backing store. */
+export async function flushStores(): Promise<void> {
+  await Promise.all([..._stores].map((s) => s.flush()));
+}
+
+// ── Other replicas ───────────────────────────────────────────────────────────
+
+/** Rows other replicas wrote and this one has not re-read, by collection; null is all of it. */
+const _stale = new Map<string, Set<string> | null>();
+let _pulling: Promise<void> | null = null;
+
+function markStale(collection: string, id: string | null): void {
+  const ids = _stale.get(collection);
+  if (id === null) _stale.set(collection, null);
+  else if (ids === undefined) _stale.set(collection, new Set([id]));
+  else ids?.add(id);
+}
+
+/**
+ * Resolves once every row another replica has announced is re-read. One pass at a time, so an
+ * older read can never land on top of a newer one; hooks wait for the whole pass, so what they
+ * act on has the rows it refers to.
+ */
+export function pullStale(): Promise<void> {
+  _pulling ??= (async () => {
+    const hooks: (() => void)[] = [];
+    while (_stale.size > 0) {
+      const batch = [..._stale];
+      _stale.clear();
+      for (const [collection, ids] of batch)
+        for (const store of _stores)
+          if (store.name === collection) hooks.push(await store.pull(ids && [...ids]));
+    }
+    for (const hook of hooks) hook();
+  })().finally(() => {
+    _pulling = null;
+  });
+  return _pulling;
+}
+
+onBroadcast("kv", (payload) => {
+  const { c, id } = payload as { c: string; id: string };
+  markStale(c, id);
+  void pullStale();
+});
+onBroadcast("kv.erase", (userId) => {
+  for (const store of _stores) store.dropOwned(userId as string);
+});
+setResync(() => {
+  for (const store of _stores) if (store.loaded) markStale(store.name, null);
+  return pullStale();
+});
 
 export class PersistentStore<T> {
   private _mem = new Map<string, T>();
 
   private _name: string;
+  /** Writes on their way, by id: each waits for the one before it, so they land in order. */
+  private _pending = new Map<string, Promise<void>>();
+  /** One set per read in flight, collecting the ids written here meanwhile: the read predates them. */
+  private _reads = new Set<Set<string>>();
+  private _remoteHooks: ((ids: string[]) => void)[] = [];
+  /** Whether `load` has been called: only then does a resync have a snapshot to renew. */
+  loaded = false;
+
+  get name(): string {
+    return this._name;
+  }
 
   constructor(_name: string) {
     this._name = _name;
@@ -82,14 +155,25 @@ export class PersistentStore<T> {
 
   /** Forget the account's records held in memory; the caller clears the table. */
   dropOwned(userId: string): void {
-    for (const [key, val] of this._mem) if (ownedBy(userId, key, val)) this._mem.delete(key);
+    for (const [key, val] of this._mem) if (ownedBy(userId, key, val)) this._forget(key);
+  }
+
+  /** Called with the ids that changed under this process because another replica wrote them. */
+  onRemote(hook: (ids: string[]) => void): void {
+    this._remoteHooks.push(hook);
+  }
+
+  async flush(): Promise<void> {
+    await Promise.all(this._pending.values());
   }
 
   /** Load from backing store. Call once at server startup. */
   async load(): Promise<void> {
+    this.loaded = true;
     await _ensureTable();
     const pool = _getPool();
     if (pool) {
+      const written = this._startRead();
       try {
         const { rows } = await pool.query<{ id: string; data: T }>(
           "SELECT id, data FROM nexus_kv WHERE collection = $1",
@@ -100,10 +184,12 @@ export class PersistentStore<T> {
           // test pg mock that answers arbitrary row shapes for every query)
           // instead of hydrating garbage entries that crash readers.
           if (typeof r.id !== "string" || r.data === undefined || r.data === null) continue;
-          this._mem.set(r.id, r.data);
+          if (!written.has(r.id)) this._mem.set(r.id, r.data);
         }
       } catch {
         /* table not yet created — first boot */
+      } finally {
+        this._reads.delete(written);
       }
     } else {
       try {
@@ -121,28 +207,61 @@ export class PersistentStore<T> {
   }
 
   /**
-   * Re-read the full collection from Postgres and drop keys deleted by other replicas.
-   * No-op when backed by local JSON files (single process).
+   * Re-read these rows (null: the whole collection) after another replica wrote or deleted them.
+   * Resolves with the call that tells this store's `onRemote` hooks what changed.
    */
-  async reload(): Promise<void> {
+  async pull(ids: string[] | null): Promise<() => void> {
     const pool = _getPool();
-    if (!pool) return;
+    if (!pool) return () => {};
+    // Our own writes first: a read ahead of one would be stale the moment it lands.
+    await Promise.all(ids ? ids.map((id) => this._pending.get(id)) : this._pending.values());
+    const written = this._startRead();
     try {
       const { rows } = await pool.query<{ id: string; data: T }>(
-        "SELECT id, data FROM nexus_kv WHERE collection = $1",
-        [this._name],
+        `SELECT id, data FROM nexus_kv WHERE collection = $1${ids ? " AND id = ANY($2)" : ""}`,
+        ids ? [this._name, ids] : [this._name],
       );
       const next = new Map<string, T>();
-      for (const r of rows) {
-        if (typeof r.id !== "string" || r.data === undefined || r.data === null) continue;
-        next.set(r.id, r.data);
+      for (const r of rows)
+        if (typeof r.id === "string" && r.data !== undefined && r.data !== null)
+          next.set(r.id, r.data);
+      const seen = new Set([...(ids ?? this._mem.keys()), ...next.keys()]);
+      for (const id of seen) {
+        // Written here since the read began. That write may have reached Postgres first, so look again.
+        if (written.has(id)) {
+          if (isReplicated()) markStale(this._name, id);
+          continue;
+        }
+        const data = next.get(id);
+        if (data === undefined) this._mem.delete(id);
+        else this._mem.set(id, data);
       }
-      this._mem = next;
+      const changed = [...seen].filter((id) => !written.has(id));
+      return () => {
+        for (const hook of this._remoteHooks) hook(changed);
+      };
     } catch {
       /* leave existing snapshot intact on transient DB errors */
+      return () => {};
+    } finally {
+      this._reads.delete(written);
     }
   }
 
+  private _startRead(): Set<string> {
+    const written = new Set<string>(this._pending.keys());
+    this._reads.add(written);
+    return written;
+  }
+
+  private _touch(id: string): void {
+    for (const written of this._reads) written.add(id);
+  }
+
+  private _forget(id: string): void {
+    this._touch(id);
+    this._mem.delete(id);
+  }
   /**
    * Re-read one entry from the backing store.
    *
@@ -185,17 +304,26 @@ export class PersistentStore<T> {
     return this._mem.entries();
   }
   delete(id: string): void {
-    this._mem.delete(id);
+    this._forget(id);
     void this._write(id, null);
   }
 
   set(id: string, val: T): void {
+    this._touch(id);
     this._mem.set(id, val);
     void this._write(id, val);
   }
 
+  /** `set`, stored only after every write made before it, for a row that refers to those. */
+  setLast(id: string, val: T): void {
+    this._touch(id);
+    this._mem.set(id, val);
+    void this._write(id, val, flushStores());
+  }
+
   /** `set`, resolved once the row is stored: for a write another process reads next. */
   async save(id: string, val: T): Promise<void> {
+    this._touch(id);
     this._mem.set(id, val);
     await this._write(id, val);
   }
@@ -218,21 +346,40 @@ export class PersistentStore<T> {
 
   // ── Private persistence ────────────────────────────────────────────────────
 
-  private async _write(id: string, val: T | null): Promise<void> {
+  private _write(id: string, val: T | null, after?: Promise<void>): Promise<void> {
+    // The file holds the whole map, so writing it now is always current.
+    if (!_getPool()) return this._put(id, val);
+    const before = after ?? this._pending.get(id);
+    const write = before ? before.then(() => this._put(id, val)) : this._put(id, val);
+    this._pending.set(id, write);
+    const done = () => {
+      if (this._pending.get(id) === write) this._pending.delete(id);
+    };
+    void write.then(done, done);
+    return write;
+  }
+
+  private async _put(id: string, val: T | null): Promise<void> {
     const pool = _getPool();
     if (pool) {
-      if (val === null) {
-        await pool
-          .query("DELETE FROM nexus_kv WHERE collection=$1 AND id=$2", [this._name, id])
-          .catch(() => {});
-      } else {
-        await pool
-          .query(
-            "INSERT INTO nexus_kv (collection,id,data) VALUES($1,$2,$3) ON CONFLICT (collection,id) DO UPDATE SET data=$3",
-            [this._name, id, val as unknown],
-          )
-          .catch(() => {});
-      }
+      const [sql, args]: [string, unknown[]] =
+        val === null
+          ? ["DELETE FROM nexus_kv WHERE collection=$1 AND id=$2", [this._name, id]]
+          : [
+              "INSERT INTO nexus_kv (collection,id,data) VALUES($1,$2,$3) ON CONFLICT (collection,id) DO UPDATE SET data=$3",
+              [this._name, id, val],
+            ];
+      // One statement, so the others hear of the row exactly when it is committed.
+      const notify = isReplicated() ? notifyArgs("kv", { c: this._name, id }) : null;
+      const n = args.length;
+      await (
+        notify
+          ? pool.query(`WITH w AS (${sql}) SELECT pg_notify($${n + 1}, $${n + 2})`, [
+              ...args,
+              ...notify,
+            ])
+          : pool.query(sql, args)
+      ).catch(() => {});
     } else {
       // JSON file — write entire collection (small stores, infrequent writes), keyed as in memory
       try {

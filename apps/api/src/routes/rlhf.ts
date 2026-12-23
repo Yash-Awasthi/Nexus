@@ -54,8 +54,12 @@ function storeFor(req: { nexusUserId?: string }) {
 
 export async function rlhfRoutes(app: FastifyInstance): Promise<void> {
   await saved.load();
-  for (const { ownerId, ...entry } of saved.values())
+  const restore = ({ ownerId, ...entry }: FeedbackEntry & { ownerId: string }) =>
     storeFor({ nexusUserId: ownerId }).feedbackStore.restoreFeedback(entry);
+  for (const row of saved.values()) restore(row);
+  saved.onRemote((ids) => {
+    for (const row of ids.map((id) => saved.get(id))) if (row) restore(row);
+  });
 
   /**
    * POST /rlhf/feedback

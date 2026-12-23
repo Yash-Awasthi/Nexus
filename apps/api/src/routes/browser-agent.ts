@@ -31,6 +31,7 @@ import { launchBrowserTask } from "../lib/agent-queue.ts";
 import { PersistentStore } from "../lib/persistent-store.ts";
 import { asUser } from "../lib/provider-keys.ts";
 import { unsafeUrlReason } from "../lib/public-url.ts";
+import { onLeading } from "../lib/replica-sync.ts";
 
 /** Bridge-owned provider wiring the agent loop asks for decisions. */
 interface BrowserAgentRoutesDeps {
@@ -202,20 +203,24 @@ export async function browserAgentRoutes(
   await _browserSessions.load();
   // A session left running belonged to a process that is gone. The queue, or
   // with none this process as its owner, finishes it from the recorded steps.
-  for (const stale of [..._browserSessions.values()]) {
-    if (stale.status !== "running" && stale.status !== "pending") continue;
-    void launchBrowserTask(stale.id).then(async (queued) => {
-      if (!queued)
-        await asUser(stale.ownerId ?? null, () => _runBrowserAgent(stale)).catch((e: unknown) =>
-          _saveSession({
-            ...stale,
-            status: "error",
-            error: e instanceof Error ? e.message : String(e),
-          }),
-        );
-      return queued;
-    });
-  }
+  const runningHere = new Set<string>();
+  onLeading(() => {
+    for (const stale of [..._browserSessions.values()]) {
+      if (stale.status !== "running" && stale.status !== "pending") continue;
+      if (runningHere.has(stale.id)) continue;
+      void launchBrowserTask(stale.id).then(async (queued) => {
+        if (!queued)
+          await asUser(stale.ownerId ?? null, () => _runBrowserAgent(stale)).catch((e: unknown) =>
+            _saveSession({
+              ...stale,
+              status: "error",
+              error: e instanceof Error ? e.message : String(e),
+            }),
+          );
+        return queued;
+      });
+    }
+  });
   const MAX_AGENT_STEPS = DEFAULT_MAX_AGENT_STEPS;
 
   /** Persist a session after mutating it — the store is not a live object. */
@@ -249,6 +254,15 @@ export async function browserAgentRoutes(
 
   /** Run the agent loop on a live page until done / max steps. Mutates session. */
   async function _runBrowserAgent(session: BrowserAgentSession): Promise<void> {
+    runningHere.add(session.id);
+    try {
+      await _browse(session);
+    } finally {
+      runningHere.delete(session.id);
+    }
+  }
+
+  async function _browse(session: BrowserAgentSession): Promise<void> {
     const browser = await _getBrowser();
     await runBrowserAgentTask(session, {
       withPage: (fn) => browser.withPage(fn),
