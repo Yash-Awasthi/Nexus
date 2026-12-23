@@ -13,9 +13,9 @@
  * POST /api/v1/admin/settings    — update admin settings (partial)
  */
 
-import { GatewayAdminService } from "@nexus/admin-gateway";
 import type { FastifyInstance } from "fastify";
 
+import { GatewayAdminService } from "../lib/admin-gateway/index.ts";
 import { emitAuditEvent } from "../lib/audit-emitter.ts";
 import { checkPosture, summarize } from "../lib/security-posture.ts";
 import { sharedKvBackend } from "../lib/shared-kv.ts";

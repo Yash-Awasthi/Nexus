@@ -2,9 +2,6 @@
   "files": [],
   "references": [
     {
-      "path": "packages/admin-gateway"
-    },
-    {
       "path": "packages/agent-core"
     },
     {

@@ -6,7 +6,7 @@ import {
   AdminGatewayError,
   type RouteEntry,
   type AliasStats,
-} from "../src/index.ts";
+} from "../../../src/lib/admin-gateway/index.ts";
 
 // ── GatewayAdminService — routes ──────────────────────────────────────────────
 
