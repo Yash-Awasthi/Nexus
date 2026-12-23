@@ -15,6 +15,7 @@
     "typecheck:tests": "tsc --noEmit --project tsconfig.test.json"
   },
   "devDependencies": {
+    "@nexus/scraping-mcp": "workspace:*",
     "@nexus/sdk": "workspace:*",
     "@opentelemetry/sdk-trace-base": "catalog:",
     "@types/cross-spawn": "^6.0.6",

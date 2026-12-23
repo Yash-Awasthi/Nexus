@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * Round trip against a real stdio server: initialize, tools/list, one
- * tools/call, then shutdown. The fixture serves lib/scraping-mcp's tools
+ * tools/call, then shutdown. The fixture serves @nexus/scraping-mcp's tools
  * over stdin/stdout, so a missing server or a broken transport fails here.
  */
 import { fileURLToPath } from "node:url";

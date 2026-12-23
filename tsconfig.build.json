@@ -53,6 +53,9 @@
       "path": "packages/sandbox"
     },
     {
+      "path": "packages/scraping-mcp"
+    },
+    {
       "path": "packages/sdk"
     },
     {

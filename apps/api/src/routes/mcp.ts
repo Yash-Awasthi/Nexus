@@ -14,11 +14,11 @@
  * endpoint to use Nexus scraping capabilities as MCP tools.
  */
 
+import { ScrapingMcpServer, SessionStore } from "@nexus/scraping-mcp";
 import type { FastifyInstance } from "fastify";
 
 import { classifyAction, redeemApproval, requestApproval } from "../lib/exec-approvals.ts";
 import { ownerIdFor } from "../lib/owner.ts";
-import { ScrapingMcpServer, SessionStore } from "../lib/scraping-mcp/index.ts";
 import { requireAuth } from "../middleware/auth.ts";
 
 import { requireAdminRole } from "./admin-users.ts";
