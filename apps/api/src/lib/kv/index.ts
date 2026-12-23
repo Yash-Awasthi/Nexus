@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * @nexus/kv — Cross-process key/value store, pub/sub, and distributed lock.
+ * lib/kv — Cross-process key/value store, pub/sub, and distributed lock.
  *
  * Three independent abstractions — each has an in-memory implementation and
  * a Redis-backed implementation built on an injectable client interface.

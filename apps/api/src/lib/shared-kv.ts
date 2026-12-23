@@ -16,10 +16,10 @@
  * (or swap UpstashKVStore for an ioredis-backed adapter when ioredis is available).
  */
 
-import { MemoryKVStore, RedisKVStore, type KVStore, type RedisClientLike } from "@nexus/kv";
 import { Redis } from "ioredis";
 
 import { getSharedKVFromCF } from "./cf-adapter.ts";
+import { MemoryKVStore, RedisKVStore, type KVStore, type RedisClientLike } from "./kv/index.ts";
 import { getPgPool, isEmbeddedUrl, type PgLike } from "./pg-pool.ts";
 
 let _redisClient: RedisLike | null = null;

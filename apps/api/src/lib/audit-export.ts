@@ -11,12 +11,12 @@ import crypto from "node:crypto";
 
 import { db } from "@nexus/db";
 import { auditLog } from "@nexus/db/schema";
-import type { KVStore } from "@nexus/kv";
 import { s3Bucket, s3ConfigFromEnv, type S3Bucket } from "@nexus/sandbox";
 import { asc, gt } from "drizzle-orm";
 import type { FastifyBaseLogger } from "fastify";
 
 import { emitAuditEvent } from "./audit-emitter.ts";
+import type { KVStore } from "./kv/index.ts";
 import { isLeader } from "./replica-sync.ts";
 import { getSecurityKV } from "./shared-kv.ts";
 

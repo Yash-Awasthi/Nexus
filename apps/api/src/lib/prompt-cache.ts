@@ -16,7 +16,7 @@
 
 import { createHash } from "node:crypto";
 
-import type { KVStore } from "@nexus/kv";
+import type { KVStore } from "./kv/index.ts";
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 

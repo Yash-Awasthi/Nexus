@@ -26,9 +26,6 @@
       "path": "packages/governance"
     },
     {
-      "path": "packages/kv"
-    },
-    {
       "path": "packages/llm"
     },
     {

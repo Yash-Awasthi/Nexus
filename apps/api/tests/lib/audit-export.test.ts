@@ -2,7 +2,7 @@
 /** NX-FEAT-011: audit entries leave the database for a write-once bucket, each exactly once. */
 import crypto from "node:crypto";
 
-import { MemoryKVStore } from "@nexus/kv";
+import { MemoryKVStore } from "../../src/lib/kv/index.ts";
 import { afterAll, beforeAll, expect, it } from "vite-plus/test";
 
 const DB = "pglite://:memory:audit-export";

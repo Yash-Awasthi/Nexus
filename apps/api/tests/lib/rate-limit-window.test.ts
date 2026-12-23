@@ -13,7 +13,7 @@
  * milliseconds and the assertion is exact.
  */
 import type { FastifyReply, FastifyRequest } from "fastify";
-import { MemoryKVStore } from "@nexus/kv";
+import { MemoryKVStore } from "../../src/lib/kv/index.ts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 const kv = { current: new MemoryKVStore({ now: () => Date.now() }) };

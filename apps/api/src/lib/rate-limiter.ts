@@ -17,9 +17,9 @@
 
 import { createHash } from "node:crypto";
 
-import { MemoryKVStore } from "@nexus/kv";
 import type { FastifyRequest, FastifyReply } from "fastify";
 
+import { MemoryKVStore } from "./kv/index.ts";
 import { getSharedKV } from "./shared-kv.ts";
 
 interface RateLimitOptions {

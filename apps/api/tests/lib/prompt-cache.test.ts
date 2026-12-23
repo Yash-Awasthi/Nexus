@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, it, expect, beforeEach } from "vite-plus/test";
-import { MemoryKVStore } from "@nexus/kv";
+import { MemoryKVStore } from "../../src/lib/kv/index.ts";
 import { PromptCache, _resetPromptCache, getPromptCache } from "../../src/lib/prompt-cache.ts";
 
 function makeKV() {

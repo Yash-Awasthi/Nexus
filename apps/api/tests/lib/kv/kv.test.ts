@@ -10,7 +10,7 @@ import {
   type KVStore,
   type PubSubHandler,
   type RedisClientLike,
-} from "../src/index.ts";
+} from "../../../src/lib/kv/index.ts";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 

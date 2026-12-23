@@ -30,9 +30,8 @@
  * double-counted). Astronomically rare; acceptable vs. losing the data.
  */
 
-import type { KVStore } from "@nexus/kv";
-
 import { currentCostScope } from "./cost-attribution.ts";
+import type { KVStore } from "./kv/index.ts";
 import { MODEL_CATALOG } from "./model-discovery.ts";
 import { getSharedKV, withTimeout } from "./shared-kv.ts";
 import { getCacheUserId } from "./user-context.ts";

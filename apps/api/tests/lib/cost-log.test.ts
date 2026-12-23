@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { beforeEach, describe, expect, it } from "vite-plus/test";
-import type { KVStore } from "@nexus/kv";
-import { MemoryKVStore } from "@nexus/kv";
+import type { KVStore } from "../../src/lib/kv/index.ts";
+import { MemoryKVStore } from "../../src/lib/kv/index.ts";
 
 import { discoverModels } from "../../src/lib/model-discovery.ts";
 import { fetchWithTimeout, getSharedKV, withTimeout } from "../../src/lib/shared-kv.ts";

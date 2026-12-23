@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Cloudflare Workers KV adapter for @nexus/kv KVStore.
+ * Cloudflare Workers KV adapter for lib/kv KVStore.
  *
  * Enables Nexus API to run on Cloudflare Workers with Workers KV as the
  * backing store for all KV-dependent features:
@@ -36,7 +36,7 @@
  * to Upstash → MemoryKVStore as usual.
  */
 
-import type { KVStore } from "@nexus/kv";
+import type { KVStore } from "./kv/index.ts";
 
 // ── Cloudflare KV Namespace interface ─────────────────────────────────────────
 // Matches the KVNamespace type in @cloudflare/workers-types without importing it.

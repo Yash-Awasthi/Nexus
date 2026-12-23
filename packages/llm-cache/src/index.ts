@@ -8,7 +8,7 @@
  *                     eldest entry is evicted when the cap is reached.
  *                     Uses injectable `now` for deterministic tests.
  *
- * KVPromptCache  — delegates to any @nexus/kv KVStore so responses
+ * KVPromptCache  — delegates to any lib/kv KVStore so responses
  *                  can survive across processes and restarts.
  *
  * CachingLLMProvider — drop-in LLMProvider decorator that wraps any
@@ -213,7 +213,7 @@ export class MemoryPromptCache implements PromptCache {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// KVStore interface (minimal subset — avoids hard dep on @nexus/kv)
+// KVStore interface (minimal subset — avoids hard dep on lib/kv)
 // ─────────────────────────────────────────────────────────────────────────────
 
 export interface KVStoreLike {
