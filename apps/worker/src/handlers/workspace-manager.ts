@@ -68,6 +68,8 @@ interface WorkspaceManagerOptions {
   portBase?: number;
   /** Branch prefix for created worktrees (default "nexus/"). */
   branchPrefix?: string;
+  /** Runs the archive script; on the host unless a server passes its sandboxed runner. */
+  runScript?: typeof runScriptBounded;
 }
 
 const PORT_RANGE = 10;
@@ -77,7 +79,11 @@ const SCRIPT_TIMEOUT_MS = 5 * 60_000;
 
 /** Run git in a working dir, returning trimmed stdout; throws on nonzero exit. */
 async function git(cwd: string, args: string[]): Promise<string> {
-  const { stdout } = await execFileAsync("git", args, { cwd, maxBuffer: 8 * 1024 * 1024 });
+  // A repository's own config can name a program for git to run as its file watcher.
+  const { stdout } = await execFileAsync("git", ["-c", "core.fsmonitor=false", ...args], {
+    cwd,
+    maxBuffer: 8 * 1024 * 1024,
+  });
   return stdout.trim();
 }
 
@@ -265,8 +271,10 @@ export class WorkspaceManager {
   private readonly branchPrefix: string;
   private readonly indexPath: string;
   private readonly lockPath: string;
+  private readonly runScript: typeof runScriptBounded;
 
   constructor(opts: WorkspaceManagerOptions) {
+    this.runScript = opts.runScript ?? runScriptBounded;
     this.repoPath = path.resolve(opts.repoPath);
     const repoName = path.basename(this.repoPath);
     this.workspacesRoot =
@@ -413,7 +421,7 @@ export class WorkspaceManager {
     // touches only the workspace dir), so it can release the run's resources.
     const settings = await loadNexusSettings(ws.path);
     if (settings.scripts.archive) {
-      await runScriptBounded({ cwd: ws.path, env: ws.env, command: settings.scripts.archive });
+      await this.runScript({ cwd: ws.path, env: ws.env, command: settings.scripts.archive });
     }
     await this.withLock(async () => {
       const index = await this.readIndex();

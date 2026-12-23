@@ -50,6 +50,13 @@ import {
   type LlmRole,
 } from "@nexus/llm/drivers";
 import { FixedEmbedder, MemoryManager, PgVectorStore, createBestEmbedder } from "@nexus/memory";
+import {
+  AGENT_SANDBOX_MISSING,
+  agentSandbox,
+  buildSafeEnv,
+  createDockerRunner,
+  hostExecutionAllowed,
+} from "@nexus/sandbox";
 import { and, asc, eq, isNull } from "drizzle-orm";
 
 import { publishAgentEvent } from "./agent-events.ts";
@@ -264,6 +271,28 @@ function makePermissionGate(payload: AgentRunPayload) {
   });
 }
 
+/** A `.nexus` script in the sandbox: the repository wrote it, so a server does not run it bare. */
+const runScriptSandboxed: typeof runScriptBounded = async ({
+  cwd,
+  env,
+  command,
+  timeoutMs,
+  onExit,
+}) => {
+  const config = agentSandbox(cwd);
+  if (!config) {
+    console.warn(`[agent] workspace script skipped: ${AGENT_SANDBOX_MISSING}`);
+    return onExit?.(null);
+  }
+  const run = createDockerRunner({ ...config, env });
+  const res = await run("/bin/sh", ["-c", command], {
+    timeoutMs: timeoutMs ?? SETUP_TIMEOUT_MS,
+    env: buildSafeEnv(),
+  });
+  onExit?.(res.exitCode);
+};
+const scriptRunner = () => (hostExecutionAllowed() ? runScriptBounded : runScriptSandboxed);
+
 /**
  * Provision (or reuse) a worktree workspace for this run. Idempotent across
  * resume: an active workspace of the same name is reused, an archived one is
@@ -279,6 +308,7 @@ async function provisionWorkspace(
   if (!name) throw new Error("worktree requires a name (or sessionId/taskId)");
   const mgr = new WorkspaceManager({
     repoPath: wt.repoPath,
+    runScript: scriptRunner(),
     ...(wt.workspacesRoot ? { workspacesRoot: wt.workspacesRoot } : {}),
     ...(wt.portBase ? { portBase: wt.portBase } : {}),
   });
@@ -303,7 +333,7 @@ async function runSetupScript(
 ): Promise<void> {
   const cmd = settings.scripts.setup;
   if (!cmd) return;
-  await runScriptBounded({
+  await scriptRunner()({
     cwd: ws.path,
     env: ws.env,
     command: cmd,
@@ -468,7 +498,9 @@ export async function handleAgentRunJob(
   // Optionally start the long-lived run server for the duration of the agent run.
   const runner = new WorkspaceRunner();
   let runHandle: RunHandle | null = null;
-  if (provisioned && settings && payload.worktree?.startRun) {
+  if (provisioned && settings && payload.worktree?.startRun && !hostExecutionAllowed()) {
+    console.warn("[agent] run script skipped: a server does not start a repository's own process");
+  } else if (provisioned && settings && payload.worktree?.startRun) {
     runHandle = runner.start(provisioned.ws, settings);
     if (runHandle) {
       console.log(
@@ -485,8 +517,11 @@ export async function handleAgentRunJob(
 
   const permissionGate = makePermissionGate(payload);
 
+  const sandbox = hostExecutionAllowed() ? undefined : agentSandbox(workingDir);
   const toolSet = createCodingToolSet({
     rootDir: workingDir,
+    ...(sandbox ? { dockerConfig: sandbox } : {}),
+    ...(sandbox === null ? { shellRefusal: AGENT_SANDBOX_MISSING } : {}),
     ...(payload.commandTimeoutMs
       ? { commandTimeoutMs: Math.min(payload.commandTimeoutMs, 600_000) }
       : {}),

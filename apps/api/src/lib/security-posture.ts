@@ -141,8 +141,8 @@ export function checkPosture(env: Env, facts: PostureFacts): PostureCheck[] {
     "Drive commands run only in the sandbox",
     env.ALLOW_UNSANDBOXED_EXEC !== "true",
     gap(),
-    "ALLOW_UNSANDBOXED_EXEC=true runs drive commands as host shells.",
-    "Unset ALLOW_UNSANDBOXED_EXEC and provide Docker (optionally gVisor or Kata).",
+    "ALLOW_UNSANDBOXED_EXEC=true runs agent commands as host shells.",
+    "Unset ALLOW_UNSANDBOXED_EXEC, set NEXUS_SANDBOX_IMAGE and provide Docker (optionally gVisor or Kata).",
   );
 
   add(

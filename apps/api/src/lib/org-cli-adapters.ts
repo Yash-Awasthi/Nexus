@@ -10,6 +10,10 @@
  * it, remembers that grant for that agent and that exact command, arguments
  * and directory. Changing any of them asks again.
  *
+ * In production the command runs in a container from NEXUS_SANDBOX_IMAGE with
+ * only the agent's directory mounted, unless ALLOW_UNSANDBOXED_EXEC says the
+ * host is fine; the desktop app and development run it directly.
+ *
  * The child never inherits the server's environment — only what a CLI needs
  * to find its own login (PATH, home, temp) plus the run's context and the
  * secrets the agent was explicitly given. Each agent works in its own
@@ -28,7 +32,15 @@ import path from "node:path";
 
 import { pinnedFetch } from "@nexus/agent-core/kernel";
 import type { ExecAction } from "@nexus/exec-policy";
-import type { Runner } from "@nexus/sandbox";
+import {
+  AGENT_SANDBOX_MISSING,
+  agentSandbox,
+  buildDockerArgs,
+  dockerAvailable,
+  hostExecutionAllowed,
+  WORKSPACE_MOUNT,
+  type Runner,
+} from "@nexus/sandbox";
 import spawn from "cross-spawn";
 
 import { priceKey } from "./cost-log.ts";
@@ -300,6 +312,56 @@ export function runProcess(
   });
 }
 
+/** What the docker client itself needs; a run's own variables may not replace these. */
+const CLIENT_ENV = new Set([
+  ...PASS_ENV,
+  "DOCKER_HOST",
+  "DOCKER_CONTEXT",
+  "DOCKER_CONFIG",
+  "DOCKER_CERT_PATH",
+  "DOCKER_TLS_VERIFY",
+]);
+
+/** Run an agent's command where this deployment allows it: on the host, or in a container. */
+export async function runAgentProcess(
+  ctx: AdapterContext,
+  command: string,
+  args: string[],
+  cwd: string,
+  onLine: (s: "stdout" | "stderr", l: string) => void,
+  /** The CLI agents call their own provider; a shell command gets no network. */
+  network: "none" | "bridge",
+): Promise<{ code: number | null; stdout: string; stderr: string }> {
+  const own = childEnv(ctx);
+  const io = { stdin: promptText(ctx), signal: ctx.signal, onLine };
+  if (hostExecutionAllowed()) return runProcess(command, args, { cwd, env: own, ...io });
+
+  const sandbox = agentSandbox(cwd);
+  if (!sandbox) throw new Error(AGENT_SANDBOX_MISSING);
+  if (!(await dockerAvailable()))
+    throw new Error("Docker is not available, so this server cannot run the agent's command.");
+  const client: NodeJS.ProcessEnv = {};
+  for (const k of CLIENT_ENV) if (process.env[k] !== undefined) client[k] = process.env[k];
+  // Logins and sessions a CLI keeps under HOME stay in the agent's own directory.
+  const passed: Record<string, string | true> = { HOME: WORKSPACE_MOUNT };
+  for (const [k, v] of Object.entries(own)) {
+    if (CLIENT_ENV.has(k)) continue;
+    client[k] = v;
+    passed[k] = true;
+  }
+  const name = `nexus-org-${ctx.run.id}`;
+  const docker = buildDockerArgs({ ...sandbox, name, network, env: passed, interactive: true });
+  try {
+    return await runProcess("docker", [...docker, command, ...args], { cwd, env: client, ...io });
+  } finally {
+    // Killing the docker client leaves its container running.
+    if (ctx.signal.aborted)
+      nodeSpawn("docker", ["rm", "-f", name], { env: client, stdio: "ignore" }).on("error", () => {
+        /* nothing to remove */
+      });
+  }
+}
+
 // ── CLI specs ────────────────────────────────────────────────────────────────
 
 interface Parsed {
@@ -545,18 +607,13 @@ function cliAdapter(spec: CliSpec): Adapter {
 
     const full = [...args, ...(spec.runArgs?.(cfg, ctx.agent.sessionId) ?? [])];
     ctx.log("system", `$ ${bin} ${full.join(" ")}  (in ${cwd})`);
-    const res = await runProcess(bin, full, {
-      cwd,
-      env: childEnv(ctx),
-      stdin: promptText(ctx),
-      signal: ctx.signal,
-      onLine: (stream, line) => {
-        if (stream === "stderr") return ctx.log("stderr", line);
-        const event = jsonLines(line)[0];
-        const text = event && spec.progress(event);
-        if (text) ctx.log("stdout", text);
-      },
-    });
+    const onLine = (stream: "stdout" | "stderr", line: string) => {
+      if (stream === "stderr") return ctx.log("stderr", line);
+      const event = jsonLines(line)[0];
+      const text = event && spec.progress(event);
+      if (text) ctx.log("stdout", text);
+    };
+    const res = await runAgentProcess(ctx, bin, full, cwd, onLine, "bridge");
     const parsed = spec.parse(res.stdout);
     if (parsed.output) ctx.log("agent", parsed.output);
     const result: AdapterResult = {
@@ -593,13 +650,8 @@ const shellAdapter: Adapter = async (ctx) => {
   const why = await gateCommand(ctx, action, `\`${[command, ...args].join(" ")}\``);
   if (why) return { ok: false, refused: true, output: "", error: why };
   ctx.log("system", `$ ${[command, ...args].join(" ")}  (in ${cwd})`);
-  const res = await runProcess(command, args, {
-    cwd,
-    env: childEnv(ctx),
-    stdin: promptText(ctx),
-    signal: ctx.signal,
-    onLine: (stream, line) => ctx.log(stream, line),
-  });
+  const log = (stream: "stdout" | "stderr", line: string) => ctx.log(stream, line);
+  const res = await runAgentProcess(ctx, command, args, cwd, log, "none");
   return res.code === 0
     ? { ok: true, output: res.stdout.trim() }
     : {

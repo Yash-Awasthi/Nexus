@@ -68,12 +68,12 @@ running the desktop app (the owner is the operator there).
 
 ### 4.2 User or model input → execution
 
-| Surface                                          | Isolation                                                                                                                                |
-| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| JavaScript sandbox, programmatic tool calling    | Child Node, permission model, empty env, no network, memory cap, deadline                                                                |
-| Python sandbox, code agent                       | Pyodide in a child Node, permission model reading only Pyodide, empty env, no network, 256 MB heap, 512 MB WASM, deadline, fresh per run |
-| Host PTY, coding agent, skills, org CLI runtimes | Exec policy; on a shared server a host shell is admin-approved; PTY sessions owner-scoped; org CLIs get an allow-listed environment      |
-| Workflow transforms                              | Desktop only                                                                                                                             |
+| Surface                                          | Isolation                                                                                                                                                                                                                                                                                                                                   |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| JavaScript sandbox, programmatic tool calling    | Child Node, permission model, empty env, no network, memory cap, deadline                                                                                                                                                                                                                                                                   |
+| Python sandbox, code agent                       | Pyodide in a child Node, permission model reading only Pyodide, empty env, no network, 256 MB heap, 512 MB WASM, deadline, fresh per run                                                                                                                                                                                                    |
+| Host PTY, coding agent, skills, org CLI runtimes | Exec policy; on a shared server a host shell is admin-approved; PTY sessions owner-scoped; in production org agents' and the coding agent's commands run in a container holding only their directory, refused without one unless `ALLOW_UNSANDBOXED_EXEC=true`; org CLIs get an allow-listed environment and are the only ones with network |
+| Workflow transforms                              | Desktop only                                                                                                                                                                                                                                                                                                                                |
 
 Every executing surface goes through `@nexus/exec-policy` (`NEXUS_EXEC_MODE`, allow/deny rules,
 single-use action-bound approvals).

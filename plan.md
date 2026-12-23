@@ -109,13 +109,13 @@ security support — inside the one container that runs untrusted code.
 
 - [x] Install Go and Rust from official current releases (pinned by checksum), not Debian's `golang-go`/`rustc`. `[C]`
       Proof: `infra/sandbox/Dockerfile` downloads `go1.27.4.linux-<arch>.tar.gz` and `rust-1.100.0-<arch>-unknown-linux-gnu.tar.xz` and verifies each with `sha256sum -c` before extracting; `golang-go` and `rustc` are no longer installed from apt. The pins were checked against the files themselves: `sha256sum` of the downloaded Go tarball = `7226736c…24840` and of the Rust tarball = `98ee6bec…15acd`, both matching the Dockerfile. `build-essential` was added because Rust needs a linker and cgo needs `cc`.
-      needs-verify: `docker build -t nexus-sandbox:local infra/sandbox` — no Docker daemon on this host, so the image layer itself is unbuilt here.
+      verified-here (2026-12-22): `docker build -t nexus-sandbox:local infra/sandbox` → built, go1.27.4 and rustc 1.100.0 asserted.
 - [x] Assert versions at build time by running `go version`, `rustc --version`, `ruby --version`, `node --version`; embed the output as an image label. `[C]`
       Proof: a final `RUN` records each `--version` line into `/usr/local/share/nexus-toolchains.txt` and fails the build unless it matches the pins (`go version go1.27.4 linux/<arch>`, `rustc 1.100.0`), with major checks for the base image's Ruby 3.x, Node v26.x and Python 3.x. `LABEL org.nexus.toolchains` carries the pins and `org.nexus.toolchains-file` points at the recorded output; Docker labels cannot hold command output, so the build assertion is what makes the label true.
-      needs-verify: `docker build -t nexus-sandbox:local infra/sandbox && docker run --rm nexus-sandbox:local cat /usr/local/share/nexus-toolchains.txt && docker inspect -f '{{index .Config.Labels "org.nexus.toolchains"}}' nexus-sandbox:local` — no Docker on this host.
+      verified-here (2026-12-22): `docker run --rm nexus-sandbox:local cat /usr/local/share/nexus-toolchains.txt` → go1.27.4, rustc 1.100.0, ruby 3.4.13, node v26.13.1, Python 3.11.2.
 - [x] Ruby still comes from Debian bookworm at 3.1.2, which reached end of life on 2025-03-31; install a supported Ruby (source build or a pinned official release) or record the acceptance in an ADR. `[C]`
       Proof: the `ruby` package is gone from the final apt install and a `ruby` build stage compiles 3.4.13 from `cache.ruby-lang.org/pub/ruby/3.4/ruby-3.4.13.tar.gz`, checking `sha256 = d0d3bf3d…f351a` (measured here with `sha256sum` on the real tarball), `--disable-install-doc` and no `--enable-shared` (a static libruby needs no loader path under a read-only rootfs); `COPY --from=ruby /opt/ruby /opt/ruby` puts it on `PATH` and the build now asserts `^ruby 3.4.13` instead of `^ruby 3`. `sources.debian.org/api/src/ruby3.1/` confirms the claim it replaces (3.1.2-7+deb12u1, bookworm only).
-      needs-verify: `docker build -t nexus-sandbox:local infra/sandbox` — no Docker daemon here, so the Ruby compile itself is unbuilt.
+      verified-here (2026-12-22): the image builds and `ruby --version` in it reports 3.4.13.
 - [x] Update `STATUS.md`'s language table from that label, not from memory. `[C]`
       Proof: the sandbox row now says Go 1.27.4 and rustc 1.100.0 "from official checksum-pinned releases, asserted at build and recorded in the image's `org.nexus.toolchains` label", and the base-image half was checked against the archive rather than recalled: `sources.debian.org/api/src/ruby3.1/` → `3.1.2-7+deb12u1` on bookworm, `sources.debian.org/api/src/python3.11/` → `3.11.2-6+deb12u8` (an earlier draft said Python 3.12 and was corrected). No "Go 1.19"/"rustc 1.63" claim remains in `docs/` or `infra/`.
 - [x] Add `r` (via Piston) and any other documented-but-missing language to `GET /sandbox/status` truthfully, or drop the claim. `[C]`
@@ -938,14 +938,22 @@ These were carried from the previous plan and are not agent work:
 
 Six-area review (isolation, sign-in, execution, secrets, background work, UI) landed as e42be1b..d5ead6f. What it left:
 
-- [~] [C] **Multi-replica API.** ~65 `PersistentStore`s load once per process and only write through, so a second API
-  replica serves stale rows, overwrites writes and fires org routines and scheduled workflows twice. Runbook §5.1
-  now says one replica. Done: `PersistentStore.reload()` + Postgres advisory-lock helper `withSchedulerLock`
-  (`apps/api/src/lib/scheduler-lock.ts`, 4/4 tests) wired into `org-scheduler.ts` and `routes/workflows.ts`
-  (`runDue` tick, untested). Remaining: `LISTEN/NOTIFY` invalidation across replicas + 2-replica Postgres test.
-- [ ] [C] **Sandbox host execution on servers.** Org process adapters and `/api/v1/agent/run` (worker `run_command`,
-      no `dockerConfig`) run on the host, admin-only. Run them in `@nexus/sandbox` Docker on servers. Closes the residual
-      that a repo's own `.git/config` (core.fsmonitor) makes an auto-allowed `git status` run a program.
+- [x] [C] **Multi-replica API.** Every `PersistentStore` write now names its row on a `NOTIFY` channel and the
+      other replicas re-read it; one replica leads (a session advisory lock held for its lifetime) and alone ticks
+      schedules, executes org runs, delivers webhooks and exports the audit log (`apps/api/src/lib/replica-sync.ts`).
+      The earlier per-tick lock is gone: two replicas tick at different moments, so each found it free. Runbook §5.1
+      says what a second replica needs and what stays per process.
+      verified-here: `apps/api/tests/lib/replica-sync.test.ts` against `postgres:16-alpine` → 7/7, five runs in a row
+      (visibility, convergence under a write race, a routine fired once, takeover, a booting follower, a dropped
+      connection); the `migrations` job runs it.
+- [x] [C] **Sandbox host execution on servers.** In production, org process adapters, the coding agent's
+      `run_command` and a workspace's `.nexus` scripts run in a `NEXUS_SANDBOX_IMAGE` container with only their
+      directory mounted, and refuse without one; `ALLOW_UNSANDBOXED_EXEC=true` opts out. A repo's `core.fsmonitor`
+      therefore no longer runs on the server, and the worker's own git calls turn it off.
+      verified-here: `org-sandbox.test.ts` 5/5 with `NEXUS_TEST_SANDBOX_IMAGE=nexus-sandbox:local` (real container, mounted folder),
+      `agent-sandbox.test.ts` 3/3; uid 1000, read-only root, no network, no Docker socket, secret absent from argv,
+      container removed on timeout, and a repo's fsmonitor program confined to the container.
+      needs-verify: a CLI agent signed in inside an extended image.
 - [x] [E] **Invite-only instances.** Added `NEXUS_SIGNUP_MODE=open|invite` (`isPublicSignupOpen` / `assertPublicSignupOpen`
       in `apps/api/src/lib/sso-provisioning.ts`, enforced in `routes/auth-users.ts` and `routes/oauth.ts`, documented in
       `.env.example` + allowlist; `sso-provisioning.test.ts` 12/12). Committed in `b2137d4`.

@@ -68,3 +68,17 @@ describe("shellNote", () => {
     expect(shellNote({}, "win32")).toContain("/bin/sh");
   });
 });
+
+describe("run_command on a server", () => {
+  it("answers with the refusal and starts nothing", async () => {
+    const dir = workspace({});
+    const set = createCodingToolSet({ rootDir: dir, shellRefusal: "no sandbox here" });
+    const res = await set.invoke(
+      "run_command",
+      { command: "node -e \"require('fs').writeFileSync('ran','')\"" },
+      { workingDir: dir },
+    );
+    expect(res.output).toBe("no sandbox here");
+    expect(existsSync(join(dir, "ran"))).toBe(false);
+  });
+});

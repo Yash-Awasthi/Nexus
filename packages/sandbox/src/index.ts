@@ -465,6 +465,13 @@ export interface DockerSandboxConfig {
    * under Kata a `docker run -i` whose stdin is empty never returns.
    */
   interactive?: boolean;
+  /**
+   * Container environment. `true` passes the variable by name from the docker client's own
+   * environment, which keeps a secret out of the process list; a string is set as written.
+   */
+  env?: Record<string, string | true>;
+  /** Default "none". "bridge" is outbound network, for a tool that must reach its own service. */
+  network?: "none" | "bridge";
 }
 
 /**
@@ -504,7 +511,7 @@ export function buildDockerArgs(config: DockerSandboxConfig = {}): string[] {
   const args = [
     "run",
     "--rm",
-    "--network=none", // no outbound network access
+    `--network=${config.network ?? "none"}`, // no outbound network access unless asked for
     `--memory=${memoryMb}m`, // hard memory cap
     `--pids-limit=${pidsLimit}`, // limit fork bombs
     "--cap-drop=ALL", // drop all Linux capabilities
@@ -546,6 +553,9 @@ export function buildDockerArgs(config: DockerSandboxConfig = {}): string[] {
   if (config.workdir ?? config.workspacePath) {
     args.push(`--workdir=${config.workdir ?? WORKSPACE_MOUNT}`);
   }
+
+  for (const [name, value] of Object.entries(config.env ?? {}))
+    args.push(value === true ? `--env=${name}` : `--env=${name}=${value}`);
 
   args.push(...(config.interactive === false ? [] : ["-i"]), image);
 
@@ -636,6 +646,43 @@ export function dockerAvailable(probe: Runner = defaultRunner): Promise<boolean>
   })
     .then((result) => result.exitCode === 0 && !result.timedOut)
     .catch(() => false);
+}
+
+/**
+ * Whether commands an agent starts may run on this host. Yes on a person's own machine (the
+ * desktop app, development); in production only when the operator says so.
+ */
+export function hostExecutionAllowed(env: NodeJS.ProcessEnv = process.env): boolean {
+  return (
+    env["NEXUS_DESKTOP"] === "1" ||
+    env["NODE_ENV"] !== "production" ||
+    env["ALLOW_UNSANDBOXED_EXEC"] === "true"
+  );
+}
+
+export const AGENT_SANDBOX_MISSING =
+  "This server runs agent commands only in a sandbox, and NEXUS_SANDBOX_IMAGE is not set.";
+
+/**
+ * Container settings for an agent working in a real directory: room for a build, and this
+ * process's own user, so the files it writes stay readable here. Null without a sandbox image.
+ */
+export function agentSandbox(
+  workspacePath: string,
+  env: NodeJS.ProcessEnv = process.env,
+): (DockerSandboxConfig & { image: string }) | null {
+  const image = env["NEXUS_SANDBOX_IMAGE"];
+  if (!image) return null;
+  const uid = process.getuid?.();
+  return {
+    image,
+    workspacePath,
+    memoryMb: 2048,
+    cpuPercent: 100,
+    pidsLimit: 512,
+    scratchMb: 512,
+    ...(uid === undefined ? {} : { runAsUser: `${uid}:${process.getgid!()}` }),
+  };
 }
 
 export interface UntrustedRunnerOptions extends DockerSandboxConfig {

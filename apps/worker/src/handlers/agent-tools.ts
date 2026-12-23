@@ -38,6 +38,8 @@ interface CodingToolsOptions {
   env?: Record<string, string>;
   /** Optional Docker sandbox config. When set, commands run in a container. */
   dockerConfig?: DockerSandboxConfig;
+  /** Why commands cannot run at all here; run_command answers with it. */
+  shellRefusal?: string;
 }
 
 const DEFAULT_MAX_OUTPUT = 64 * 1024;
@@ -126,7 +128,10 @@ function runCommand(
 
   // ── Docker path ──────────────────────────────────────────────────
   if (dockerConfig) {
-    const runner = createDockerRunner(dockerConfig);
+    const runner = createDockerRunner({
+      ...dockerConfig,
+      env: { CI: "1", npm_config_yes: "true", ...env, ...dockerConfig.env },
+    });
     const si = shellInvocation(command, "linux");
     return new Promise((resolve) => {
       runner(si.file, si.args, {
@@ -291,6 +296,7 @@ export function createCodingToolSet(opts: CodingToolsOptions): RuntimeToolSet {
         required: ["command"],
       },
       handler: async (args) =>
+        opts.shellRefusal ||
         (!opts.dockerConfig && smallHostRefusal()) ||
         runCommand(
           String(args.command ?? ""),

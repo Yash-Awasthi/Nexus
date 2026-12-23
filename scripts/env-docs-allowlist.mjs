@@ -100,6 +100,7 @@ export const ALLOWLIST = {
   // ── Read by bracket access, an optional chain, or a computed name ──────────
   NEXUS_INJECTION_GUARD: "env?.[...] in packages/contracts/src/shared/untrusted.ts",
   NEXUS_LLMLINGUA: "process.env?.NEXUS_LLMLINGUA in packages/llm/src/compress/index.ts",
+  ALLOW_UNSANDBOXED_EXEC: "env[...] in packages/sandbox hostExecutionAllowed",
   NEXUS_SANDBOX_IMAGE: "process.env[...] in packages/sandbox and apps/sandbox-helper",
   SANDBOX_SHELL_IMAGE: "process.env[...] in packages/code-repl",
   SANDBOX_RUNTIME: "process.env[...] in packages/sandbox and packages/code-repl",
