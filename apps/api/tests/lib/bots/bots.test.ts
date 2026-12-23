@@ -14,7 +14,7 @@ import {
   type BotHooks,
   type BotTriggerMode,
   type FetchFn,
-} from "../src/index.ts";
+} from "../../../src/lib/bots/index.ts";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Test helpers

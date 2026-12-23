@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * @nexus/bots — Slack and Microsoft Teams bot adapters.
+ * lib/bots — Slack and Microsoft Teams bot adapters.
  *
  * Architecture
  * ─────────────
@@ -36,7 +36,7 @@
  * Usage
  * ─────
  * ```ts
- * import { SlackBotAdapter } from "@nexus/bots";
+ * import { SlackBotAdapter } from "lib/bots";
  *
  * const slack = new SlackBotAdapter({
  *   token: process.env.SLACK_BOT_TOKEN!,

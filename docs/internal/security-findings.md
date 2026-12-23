@@ -101,14 +101,14 @@ Route census: `apps/api/tests/security/public-routes.test.ts` builds the server,
 
 - **Severity:** high · **Status:** fixed
 - **Evidence:** `routes/bots.ts:142` `POST /api/v1/bots/teams/activity` has no verification;
-  `packages/bots/src/index.ts:573` replies to `activity.serviceUrl` from the request body with a
+  `apps/api/src/lib/bots/index.ts:573` replies to `activity.serviceUrl` from the request body with a
   freshly acquired Bot Framework bearer token.
 - **Impact:** when Teams credentials are configured, anyone can make the server mint a Bot
   Framework token and post it to their own URL, and can spend the operator's model credits.
 - **Fix:** verify the Bot Framework JWT (OpenID metadata, JWKS, issuer, audience = app id,
   `serviceUrl` claim equals the activity's), refuse when Teams is not configured, and only ever
   reply to the verified `serviceUrl`.
-- **Test:** `packages/bots/tests/botframework-auth.test.ts, apps/api/tests/routes/bots-webhooks.test.ts`
+- **Test:** `apps/api/tests/lib/bots/botframework-auth.test.ts, apps/api/tests/routes/bots-webhooks.test.ts`
 
 ### NX-SEC-006 — Access-token revocation is never triggered, not persisted, and skipped on one path
 

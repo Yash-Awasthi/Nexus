@@ -145,8 +145,6 @@ graph LR
   pkg_api --> pkg_agent_core
   pkg_billing["@nexus/billing · packages/billing"]
   pkg_api --> pkg_billing
-  pkg_bots["@nexus/bots · packages/bots"]
-  pkg_api --> pkg_bots
   pkg_browser_automation["@nexus/browser-automation · packages/browser-automation"]
   pkg_api --> pkg_browser_automation
   pkg_code_repl["@nexus/code-repl · packages/code-repl"]
@@ -305,7 +303,6 @@ the count grows.
 | Package                      | Only consumer   |
 | ---------------------------- | --------------- |
 | `@nexus/billing`             | `@nexus/api`    |
-| `@nexus/bots`                | `@nexus/api`    |
 | `@nexus/code-repl`           | `@nexus/api`    |
 | `@nexus/doc-pipeline`        | `@nexus/api`    |
 | `@nexus/exec-policy`         | `@nexus/api`    |

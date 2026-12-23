@@ -23,6 +23,8 @@
  * outbound API calls). Teams likewise.
  */
 
+import type { FastifyInstance } from "fastify";
+
 import {
   BotError,
   SlackBotAdapter,
@@ -30,8 +32,7 @@ import {
   TelegramBotAdapter,
   type BotMessage,
   type BotReply,
-} from "@nexus/bots";
-import type { FastifyInstance } from "fastify";
+} from "../lib/bots/index.ts";
 
 // ── Singleton adapters ────────────────────────────────────────────────────────
 

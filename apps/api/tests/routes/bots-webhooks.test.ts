@@ -11,7 +11,7 @@ delete process.env.TELEGRAM_WEBHOOK_SECRET;
 process.env.NEXUS_API_KEY = "bots-master-key";
 
 const { botsRoutes } = await import("../../src/routes/bots.ts");
-const { signSlackRequest } = await import("@nexus/bots");
+const { signSlackRequest } = await import("../../src/lib/bots/index.ts");
 
 let app: FastifyInstance;
 const realFetch = globalThis.fetch;

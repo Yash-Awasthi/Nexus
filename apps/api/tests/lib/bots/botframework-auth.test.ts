@@ -4,7 +4,7 @@ import { createSign, generateKeyPairSync } from "node:crypto";
 
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { TeamsBotAdapter, type FetchFn } from "../src/index.ts";
+import { TeamsBotAdapter, type FetchFn } from "../../../src/lib/bots/index.ts";
 
 const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
 const jwk = { ...publicKey.export({ format: "jwk" }), kid: "k1", use: "sig" };

@@ -77,7 +77,7 @@ email is no longer read.
 
 ## NX-SEC-005 / 008 — Webhook verification {#webhooks}
 
-**Teams.** New `packages/bots/src/botframework-auth.ts`:
+**Teams.** New `apps/api/src/lib/bots/botframework-auth.ts`:
 
 - OpenID metadata `https://login.botframework.com/v1/.well-known/openidconfiguration` →
   `jwks_uri`; both cached 24 h in process; refetch once on unknown `kid`.

@@ -8,9 +8,6 @@
       "path": "packages/billing"
     },
     {
-      "path": "packages/bots"
-    },
-    {
       "path": "packages/browser-automation"
     },
     {
