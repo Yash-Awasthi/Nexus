@@ -53,9 +53,6 @@
       "path": "packages/pty"
     },
     {
-      "path": "packages/rlhf-pipeline"
-    },
-    {
       "path": "packages/sandbox"
     },
     {

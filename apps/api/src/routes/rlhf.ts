@@ -14,6 +14,9 @@
  * Feedback is saved per account and survives restarts; preference pairs are derived again on demand.
  */
 
+import type { FastifyInstance } from "fastify";
+
+import { PersistentStore } from "../lib/persistent-store.ts";
 import {
   FeedbackStore,
   PipelineExporter,
@@ -21,10 +24,7 @@ import {
   type FeedbackFilter,
   type FeedbackRating,
   type FeedbackSource,
-} from "@nexus/rlhf-pipeline";
-import type { FastifyInstance } from "fastify";
-
-import { PersistentStore } from "../lib/persistent-store.ts";
+} from "../lib/rlhf-pipeline/index.ts";
 import { requireAuth } from "../middleware/auth.ts";
 
 // ── Singleton ─────────────────────────────────────────────────────────────────

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, it, expect, beforeEach } from "vite-plus/test";
-import { FeedbackStore, PipelineExporter } from "../src/index.ts";
+import { FeedbackStore, PipelineExporter } from "../../../src/lib/rlhf-pipeline/index.ts";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 

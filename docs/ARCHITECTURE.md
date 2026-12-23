@@ -171,8 +171,6 @@ graph LR
   pkg_api --> pkg_plugin_sdk
   pkg_pty["@nexus/pty · packages/pty"]
   pkg_api --> pkg_pty
-  pkg_rlhf_pipeline["@nexus/rlhf-pipeline · packages/rlhf-pipeline"]
-  pkg_api --> pkg_rlhf_pipeline
   pkg_sandbox["@nexus/sandbox · packages/sandbox"]
   pkg_api --> pkg_sandbox
   pkg_scraping_mcp["@nexus/scraping-mcp · packages/scraping-mcp"]
@@ -283,7 +281,6 @@ the count grows.
 | `@nexus/mcp-openapi`         | `@nexus/api`    |
 | `@nexus/pipeline-signal`     | `@nexus/worker` |
 | `@nexus/pty`                 | `@nexus/api`    |
-| `@nexus/rlhf-pipeline`       | `@nexus/api`    |
 | `@nexus/scraping-mcp`        | `@nexus/api`    |
 | `@nexus/sdk`                 | `@nexus/api`    |
 | `@nexus/search-orchestrator` | `@nexus/api`    |

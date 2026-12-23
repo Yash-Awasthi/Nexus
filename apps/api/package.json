@@ -76,7 +76,6 @@
     "ws": "^8.22.0",
     "@nexus/llm": "workspace:*",
     "@nexus/search": "workspace:*",
-    "@nexus/agent-core": "workspace:*",
-    "@nexus/rlhf-pipeline": "workspace:*"
+    "@nexus/agent-core": "workspace:*"
   }
 }
