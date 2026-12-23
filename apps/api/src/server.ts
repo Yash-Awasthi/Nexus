@@ -543,7 +543,11 @@ export async function buildServer(): Promise<FastifyInstance> {
   // The five dependencies named, each with what was measured, for a status page rather than a
   // load balancer. It reads the boot-time Docker answer instead of starting its own client.
   await app.register(async (statusApp) => {
-    await statusRoutes(statusApp, { dockerReady: isDockerAvailable(), sandboxReady: () => true });
+    await statusRoutes(statusApp, {
+      dockerReady: isDockerAvailable(),
+      sandboxReady: () => true,
+      servesUi: !!process.env.NEXUS_SPA_DIR,
+    });
   });
 
   // ── BullMQ dashboard (/admin/queues, opt-in) ──────────────────────────────

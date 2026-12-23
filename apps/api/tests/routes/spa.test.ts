@@ -68,6 +68,19 @@ describe("SPA serving", () => {
     expect(res.body).toContain("<title>Nexus</title>");
   });
 
+  it("shows a browser the status page and keeps the JSON for probes", async () => {
+    const page = await app.inject({
+      method: "GET",
+      url: "/status",
+      headers: { accept: "text/html,application/xhtml+xml" },
+    });
+    expect(page.statusCode).toBe(200);
+    expect(page.body).toContain("<title>Nexus</title>");
+
+    const probe = await app.inject({ method: "GET", url: "/status" });
+    expect(Array.isArray(probe.json<{ rows: unknown[] }>().rows)).toBe(true);
+  });
+
   it("still answers an unknown API path with a JSON 404", async () => {
     const res = await app.inject({ method: "GET", url: "/api/does-not-exist" });
 

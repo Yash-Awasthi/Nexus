@@ -155,7 +155,7 @@ export function summarise(rows: StatusRow[]): StatusReport["status"] {
 
 export async function statusRoutes(
   app: FastifyInstance,
-  deps: { dockerReady: Promise<boolean>; sandboxReady?: () => boolean },
+  deps: { dockerReady: Promise<boolean>; sandboxReady?: () => boolean; servesUi?: boolean },
 ): Promise<void> {
   const probes = statusProbes({
     dockerReady: deps.dockerReady,
@@ -164,8 +164,13 @@ export async function statusRoutes(
   const startedAt = Date.now();
   let cached: { at: number; status: StatusReport["status"]; report: StatusReport } | null = null;
 
-  app.get("/status", async (_req, reply) => {
+  app.get("/status", async (request, reply) => {
     reply.header("Cache-Control", "no-cache");
+    // The web app has a page at this address too: a browser opening it gets the page, a probe the JSON.
+    reply.header("Vary", "Accept");
+    if (deps.servesUi && /\btext\/html\b/.test(request.headers.accept ?? ""))
+      return reply.sendFile("index.html");
+
     const reuse = cached?.status === "ok" ? OK_TTL_MS : BAD_TTL_MS;
     if (cached && Date.now() - cached.at < reuse) {
       return reply.code(cached.status === "down" ? 503 : 200).send(cached.report);

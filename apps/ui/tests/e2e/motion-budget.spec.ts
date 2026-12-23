@@ -4,8 +4,8 @@
  *
  * "60 fps on a mid laptop" is not something a test on a build machine can promise — this container has no
  * GPU, so its numbers are a Floor, not a target. What the test can do, and what actually protects a slow
- * laptop, is prove that both WebGL scenes measure their own frame rate and keep lowering what they spend,
- * and that they finish somewhere static rather than at 12 fps forever.
+ * laptop, is prove that the graph view, the one WebGL scene, measures its own frame rate and keeps lowering what it spends,
+ * and that it finishes somewhere static rather than at 12 fps forever.
  *
  * The frame counts printed here are the measurement; the assertion is the honest part: a scene must reach
  * an average frame time a person could still drag around (≥ 20 fps even in a software rasteriser).
@@ -32,10 +32,7 @@ async function measureFps(page: Page, ms = 2000): Promise<number> {
   );
 }
 
-test("the landing scene and the graph view keep a usable frame rate, or stop spending", async ({
-  page,
-  api,
-}) => {
+test("the graph view keeps a usable frame rate, or stops spending", async ({ page, api }) => {
   test.setTimeout(300_000);
   await page.setViewportSize({ width: 1280, height: 900 });
 
@@ -65,7 +62,7 @@ test("the landing scene and the graph view keep a usable frame rate, or stop spe
   });
 
   const measured: string[] = [];
-  for (const route of ["/", "/knowledge-graph"]) {
+  for (const route of ["/knowledge-graph"]) {
     await page.goto(route);
     // Let the scene install and finish its first quality sample window. The window is a frame count, not a
     // duration (`SAMPLE_FRAMES` in `app/lib/adaptive-quality.ts`), so the wait is a frame count too.

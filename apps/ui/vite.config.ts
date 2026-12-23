@@ -67,7 +67,6 @@ export default defineConfig({
       // chat / council / workflows / dashboard crash-free.
       // Every remaining direct dependency that only route modules import is
       // listed below so the crawler cannot discover any of them mid-session.
-      "animejs",
       "three",
       "framer-motion",
       "recharts",
