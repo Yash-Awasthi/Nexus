@@ -15,9 +15,9 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 import type { Tier } from "@nexus/agent-core/tier-gate";
-import { authenticate, AuthError, verifyJwtRS256 } from "@nexus/auth";
 import type { FastifyRequest, FastifyReply } from "fastify";
 
+import { authenticate, AuthError, verifyJwtRS256 } from "../lib/auth/index.ts";
 import { sha256hex } from "../lib/crypto-utils.ts";
 import { patScopesAllow } from "../lib/pat-scopes.ts";
 import { verifyPat } from "../lib/pat-store.ts";

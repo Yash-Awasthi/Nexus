@@ -37,7 +37,6 @@
     "@fastify/sensible": "^6.0.7",
     "@fastify/static": "^10.1.6",
     "@fastify/swagger": "^9.9.2",
-    "@nexus/auth": "workspace:*",
     "@nexus/billing": "workspace:*",
     "@nexus/bots": "workspace:*",
     "@nexus/browser-automation": "workspace:*",

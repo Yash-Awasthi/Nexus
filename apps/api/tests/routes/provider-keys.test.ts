@@ -13,7 +13,7 @@
  *   NEXUS_JWT_SECRET=test-secret NEXUS_API_KEY=test-master \
  *   npx vitest run tests/routes/provider-keys.test.ts
  */
-import { signJwt } from "@nexus/auth";
+import { signJwt } from "../../src/lib/auth/index.ts";
 import { describe, it, expect } from "vite-plus/test";
 
 const RUN =

@@ -113,7 +113,7 @@ whatever the deployment has):
 
 Both verifiers call `isRevoked`: `requireAuth` after `authenticate()`, and `resolveIdentity`
 before it sets `nexusUserId` (a revoked token resolves to no identity). The in-memory
-`SessionRevocationRegistry` stays in `@nexus/auth` for other consumers; the API stops passing it.
+`SessionRevocationRegistry` stays in `lib/auth` for other consumers; the API stops passing it.
 
 Callers: password reset, admin suspend / role change / delete, SCIM deactivate and delete, GDPR
 erase, `DELETE /auth/sessions/:id` (that `sid`), new `POST /auth/sessions/revoke-all`, SSO claim

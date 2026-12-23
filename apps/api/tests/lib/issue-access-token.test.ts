@@ -2,7 +2,7 @@
 import { generateKeyPairSync } from "node:crypto";
 import { afterEach, describe, expect, it } from "vite-plus/test";
 
-import { verifyJwt, verifyJwtRS256 } from "@nexus/auth";
+import { verifyJwt, verifyJwtRS256 } from "../../src/lib/auth/index.ts";
 import { issueAccessToken, toNexusRole } from "../../src/lib/issue-access-token.ts";
 
 const SECRET = "test-jwt-secret";

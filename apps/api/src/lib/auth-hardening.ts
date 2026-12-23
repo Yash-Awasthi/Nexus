@@ -3,8 +3,7 @@
  * Login throttle (§14.3): exponential-backoff lockout keyed by `email|ip`, in process
  * memory. Access-token revocation lives in lib/session-revocation.ts.
  */
-import { LoginThrottle } from "@nexus/auth";
-
+import { LoginThrottle } from "./auth/index.ts";
 import { getSecurityKV } from "./shared-kv.ts";
 
 const loginThrottle = new LoginThrottle();

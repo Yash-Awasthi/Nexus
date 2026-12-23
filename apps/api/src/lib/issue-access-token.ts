@@ -17,7 +17,7 @@
  * The platform role → NexusRole mapping lives here too, so SSO routes can no
  * longer smuggle a non-NexusRole value ("member") into the token payload.
  */
-import { signJwt, signJwtRS256, type NexusRole } from "@nexus/auth";
+import { signJwt, signJwtRS256, type NexusRole } from "./auth/index.ts";
 
 /** Env-overridable so dev/playtest can prove refresh with a short TTL. */
 export const ACCESS_TOKEN_TTL_SEC = parseInt(
@@ -34,7 +34,7 @@ interface IssuedAccessToken {
 
 /**
  * Map a platform role (users.role: owner|admin|member|viewer) to a NexusRole
- * (admin|agent|read-only) understood by @nexus/auth's role hierarchy. Without
+ * (admin|agent|read-only) understood by lib/auth's role hierarchy. Without
  * this, tokens carry a role outside ROLE_RANK and fail authenticate().
  */
 export function toNexusRole(role: string): NexusRole {

@@ -8,7 +8,7 @@
  * tokens), an in-memory SealedTokenStore, and a trivial reversible vault. Auth
  * is a real HS256 JWT signed with a test secret.
  */
-import { signJwt } from "@nexus/auth";
+import { signJwt } from "../../src/lib/auth/index.ts";
 import {
   AuthProviderRegistry,
   GoogleVertexAuthProvider,

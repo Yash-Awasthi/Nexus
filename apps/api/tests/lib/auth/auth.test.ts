@@ -14,7 +14,7 @@ import {
   makeFastifyAuthHook,
   LoginThrottle,
   SessionRevocationRegistry,
-} from "../src/index.ts";
+} from "../../../src/lib/auth/index.ts";
 
 // ── AuthError ─────────────────────────────────────────────────────────────────
 

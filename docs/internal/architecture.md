@@ -50,7 +50,7 @@ routes.
   (HS256 with `NEXUS_JWT_SECRET`, or RS256 with `NEXUS_JWT_PUBLIC_KEY`, 15-minute expiry, claims
   `sub`, `role`, `tier`, `exp`, `iat`, `iatMs`, and `sid` = the refresh-token row of the session); personal access tokens `nxk_*` (SHA-256 in
   `api_keys`, scopes enforced by `lib/pat-scopes.ts`); any other `api_keys` row.
-- **Two verifiers.** `requireAuth` → `@nexus/auth` `authenticate()` verifies signature and
+- **Two verifiers.** `requireAuth` → `lib/auth` `authenticate()` verifies signature and
   expiry, then `lib/session-revocation.ts` `isRevoked`, then `resolveIdentity`.
   `resolveIdentity` alone (used by `enterUserContext` on every `/api/v1` request, and trusted by
   routes that only call `requireUserId`) verifies the JWT with its own HS256 routine and also asks

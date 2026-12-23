@@ -6,26 +6,26 @@ Baseline: `main` at `c9d4a19`, 2026-10-14. Conventions are in [README.md](README
 
 ## Audit coverage
 
-| Area                                                        | Depth at baseline | Notes                                                                                                 |
-| ----------------------------------------------------------- | ----------------- | ----------------------------------------------------------------------------------------------------- |
-| API bootstrap, route scopes, auth middleware, `@nexus/auth` | Full              |                                                                                                       |
-| Register / login / refresh / reset / verify / sessions      | Full              |                                                                                                       |
-| OAuth (Google, GitHub, Slack), OIDC, SAML, SCIM, MFA        | Full              |                                                                                                       |
-| Route census: `/api/v1` routes without a `preHandler`       | Full (script)     | Re-run after adding routes, see below                                                                 |
-| Exec surfaces: sandbox, PTC, drive, PTY, skills, workflows  | Full              | Org CLI runtimes read for env handling only                                                           |
-| SSRF guard and outbound fetch call sites in api and worker  | Full              | Packages' own fetches only where a user URL reaches them                                              |
-| Bots (Slack, Teams, Telegram), Libertas                     | Full              |                                                                                                       |
-| IDOR across every create/item route pair                    | Full (test)       | `tests/security/cross-account.test.ts` (NX-FEAT-006)                                                  |
-| Every other id route (132, audit pass 3)                    | Full (read)       | Owner-scoped, admin only or shared by design; NX-SEC-042, NX-SEC-043                                  |
-| Org layer (`org-*.ts`), workspaces sharing                  | Full              | Every store call takes the caller as owner (passes 2 and 3)                                           |
-| Worker job handlers, BullMQ payload trust                   | Partial           | Coding runs gated at the API (pass 2); Redis is the trust boundary (NX-SEC-032)                       |
-| Connectors, MCP client/servers, plugin registry/run         | Full              | Per-owner connector registries; plugins install only from the server directory                        |
-| Session sync (desktop ↔ cloud)                              | Full              | Keys owner-scoped (passes 2 and 3)                                                                    |
-| UI (XSS sinks, link handling, token storage)                | Full (grep)       | React 19 blocks `javascript:` hrefs; one static `dangerouslySetInnerHTML`                             |
-| Desktop shell                                               | Full              | Sandboxed, isolated windows; navigation guarded; IPC only from the renderer origin (pass 3)           |
-| Python ingest service                                       | Full              | Every route needs the key except `/health` and Prometheus `/metrics` (pass 3)                         |
-| CI workflows, compose files, Dockerfiles                    | Full              | Pass 3: token read by default, no event text in shells, dev ports on loopback                         |
-| Dependencies (`pnpm audit --prod`)                          | Full              | 2026-10-15: `sprintf-js` (moderate, via mammoth) and `katex` (low, via @lobehub/ui); CI fails on high |
+| Area                                                       | Depth at baseline | Notes                                                                                                 |
+| ---------------------------------------------------------- | ----------------- | ----------------------------------------------------------------------------------------------------- |
+| API bootstrap, route scopes, auth middleware, `lib/auth`   | Full              |                                                                                                       |
+| Register / login / refresh / reset / verify / sessions     | Full              |                                                                                                       |
+| OAuth (Google, GitHub, Slack), OIDC, SAML, SCIM, MFA       | Full              |                                                                                                       |
+| Route census: `/api/v1` routes without a `preHandler`      | Full (script)     | Re-run after adding routes, see below                                                                 |
+| Exec surfaces: sandbox, PTC, drive, PTY, skills, workflows | Full              | Org CLI runtimes read for env handling only                                                           |
+| SSRF guard and outbound fetch call sites in api and worker | Full              | Packages' own fetches only where a user URL reaches them                                              |
+| Bots (Slack, Teams, Telegram), Libertas                    | Full              |                                                                                                       |
+| IDOR across every create/item route pair                   | Full (test)       | `tests/security/cross-account.test.ts` (NX-FEAT-006)                                                  |
+| Every other id route (132, audit pass 3)                   | Full (read)       | Owner-scoped, admin only or shared by design; NX-SEC-042, NX-SEC-043                                  |
+| Org layer (`org-*.ts`), workspaces sharing                 | Full              | Every store call takes the caller as owner (passes 2 and 3)                                           |
+| Worker job handlers, BullMQ payload trust                  | Partial           | Coding runs gated at the API (pass 2); Redis is the trust boundary (NX-SEC-032)                       |
+| Connectors, MCP client/servers, plugin registry/run        | Full              | Per-owner connector registries; plugins install only from the server directory                        |
+| Session sync (desktop ↔ cloud)                             | Full              | Keys owner-scoped (passes 2 and 3)                                                                    |
+| UI (XSS sinks, link handling, token storage)               | Full (grep)       | React 19 blocks `javascript:` hrefs; one static `dangerouslySetInnerHTML`                             |
+| Desktop shell                                              | Full              | Sandboxed, isolated windows; navigation guarded; IPC only from the renderer origin (pass 3)           |
+| Python ingest service                                      | Full              | Every route needs the key except `/health` and Prometheus `/metrics` (pass 3)                         |
+| CI workflows, compose files, Dockerfiles                   | Full              | Pass 3: token read by default, no event text in shells, dev ports on loopback                         |
+| Dependencies (`pnpm audit --prod`)                         | Full              | 2026-10-15: `sprintf-js` (moderate, via mammoth) and `katex` (low, via @lobehub/ui); CI fails on high |
 
 Route census: `apps/api/tests/security/public-routes.test.ts` builds the server, lists every
 `/api/v1` route without a `require*` preHandler and fails unless it is on the test's allowlist
@@ -257,10 +257,10 @@ Route census: `apps/api/tests/security/public-routes.test.ts` builds the server,
 ### NX-SEC-019 — JWTs without `exp` never expire
 
 - **Severity:** low · **Status:** fixed
-- **Evidence:** `packages/auth/src/index.ts` `verifyJwt` / `verifyJwtRS256` and
+- **Evidence:** `apps/api/src/lib/auth/index.ts` `verifyJwt` / `verifyJwtRS256` and
   `middleware/auth.ts:36` `_verifyHs256` skip the expiry check when `exp` is absent.
 - **Fix:** reject tokens without a numeric `exp`.
-- **Test:** `packages/auth/tests/auth.test.ts, apps/api/tests/middleware/auth-with-tier.test.ts`
+- **Test:** `apps/api/tests/lib/auth/auth.test.ts, apps/api/tests/middleware/auth-with-tier.test.ts`
 
 ### NX-SEC-020 — SCIM token comparison is not constant-time; deprovisioning leaves access tokens live
 

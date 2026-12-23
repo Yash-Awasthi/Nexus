@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * @nexus/auth — authentication and authorisation primitives.
+ * lib/auth — authentication and authorisation primitives.
  *
  * Provides framework-agnostic auth logic that apps/api, apps/worker,
  * and services/ingest all consume. Eliminates duplicated auth code.
@@ -316,7 +316,7 @@ export function authenticate(authHeader: string | undefined, config: AuthConfig)
 
   if (!config.apiKey && !config.jwtSecret && !config.jwtPublicKey) {
     throw new Error(
-      "@nexus/auth: at least one of apiKey, jwtSecret, or jwtPublicKey must be configured",
+      "lib/auth: at least one of apiKey, jwtSecret, or jwtPublicKey must be configured",
     );
   }
 

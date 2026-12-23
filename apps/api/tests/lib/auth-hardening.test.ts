@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vite-plus/test";
 
-import { AuthError } from "@nexus/auth";
+import { AuthError } from "../../src/lib/auth/index.ts";
 import {
   assertLoginAllowed,
   loginThrottleKey,

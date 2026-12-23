@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { signJwt } from "@nexus/auth";
+import { signJwt } from "../../src/lib/auth/index.ts";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vite-plus/test";
 import { buildServer } from "../../src/server.ts";
 import { getSharedKV } from "../../src/lib/shared-kv.ts";

@@ -6,7 +6,7 @@ Fastify HTTP/SSE gateway. The central entry point for all external and internal 
 
 ## Routes
 
-All routes under `/v1/` require `Authorization: Bearer <token>` (API key or HS256 JWT — see `@nexus/auth`).
+All routes under `/v1/` require `Authorization: Bearer <token>` (API key or HS256 JWT — see `lib/auth`).
 
 ### Health
 
@@ -144,7 +144,7 @@ LOG_LEVEL=info
 ## Architecture notes
 
 - **Streaming** — gateway and runtime routes use Fastify's `reply.raw` to write SSE frames directly; no response buffering
-- **Auth** — `@nexus/auth` preHandler hook validates every `/v1/` request; unauthenticated requests get `401` before reaching route logic
+- **Auth** — `lib/auth` preHandler hook validates every `/v1/` request; unauthenticated requests get `401` before reaching route logic
 - **Context pruning** — `@nexus/agent-core` trims the context window to the token budget before forwarding to LLM providers
 - **Worker hand-off** — routes that trigger async work (deliberation, corpus ingestion) enqueue BullMQ jobs and return a job ID immediately; callers poll `/v1/runtime/status` or subscribe to `/v1/sse/events`
 - **Code REPL** — `DockerReplExecutor` is used when Docker is available; falls back to `MockReplExecutor` automatically (no crash)

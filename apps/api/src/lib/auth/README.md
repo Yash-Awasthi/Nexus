@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# @nexus/auth
+# lib/auth
 
 Zero-runtime-dependency authentication primitives for Nexus.
 
@@ -18,7 +18,7 @@ import {
   authenticate,
   makeFastifyAuthHook,
   AuthError,
-} from "@nexus/auth";
+} from "lib/auth";
 ```
 
 ## API
@@ -91,7 +91,7 @@ err.httpStatus; // 401 or 403
 ## Testing
 
 ```bash
-pnpm --filter @nexus/auth test
+pnpm --filter lib/auth test
 ```
 
 35 tests covering all code paths: AuthError status codes, extractBearerToken edge cases, constant-time key comparison, JWT sign/verify/tamper/expiry, authenticate fallthrough, Fastify hook 401/403 responses.
