@@ -5,7 +5,7 @@
  * DrizzleEventSource  — reads unprocessed rows from `ingested_events`
  * DrizzleSignalSink   — inserts rows into `signals`
  *
- * Both implement the interfaces defined in @nexus/pipeline-signal so that
+ * Both implement the interfaces defined in lib/pipeline-signal so that
  * SignalProcessor can run without knowing anything about the DB layer.
  */
 
@@ -13,9 +13,14 @@ import { randomUUID } from "node:crypto";
 
 import { db } from "@nexus/db";
 import { ingestedEvents, signals } from "@nexus/db/schema";
-import type { IEventSource, ISignalSink, RawEvent, CreatedSignal } from "@nexus/pipeline-signal";
 import { asc, eq, isNull } from "drizzle-orm";
 
+import type {
+  IEventSource,
+  ISignalSink,
+  RawEvent,
+  CreatedSignal,
+} from "../lib/pipeline-signal/index.ts";
 import { promoteEvent } from "../lib/promote-event.ts";
 
 // ── DrizzleEventSource ────────────────────────────────────────────────────────

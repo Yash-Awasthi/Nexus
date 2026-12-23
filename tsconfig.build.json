@@ -44,9 +44,6 @@
       "path": "packages/nlp-utils"
     },
     {
-      "path": "packages/pipeline-signal"
-    },
-    {
       "path": "packages/plugin-sdk"
     },
     {

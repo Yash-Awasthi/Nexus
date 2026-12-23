@@ -10,7 +10,7 @@ BullMQ consumer processes for Nexus. Pulls from Redis queues and drives the sign
 
 Consumes the `nexus:signals` queue. For each job:
 
-1. Calls `SignalProcessor.processOnce()` from `@nexus/pipeline-signal`
+1. Calls `SignalProcessor.processOnce()` from `lib/pipeline-signal`
 2. Classifies raw ingested events into typed `Signal` rows
 3. Publishes `nexus.signals.created` on the event bus
 4. Logs batch metrics (processed / skipped / errors)

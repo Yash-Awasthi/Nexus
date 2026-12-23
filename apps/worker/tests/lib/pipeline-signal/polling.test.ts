@@ -10,8 +10,8 @@ import {
   MemoryEventSource,
   MemorySignalSink,
   type RawEvent,
-} from "../src/processor.ts";
-import { SignalClassifier } from "../src/classifier.ts";
+} from "../../../src/lib/pipeline-signal/processor.ts";
+import { SignalClassifier } from "../../../src/lib/pipeline-signal/classifier.ts";
 
 function makeEvent(overrides?: Partial<RawEvent>): RawEvent {
   return {

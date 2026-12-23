@@ -33,7 +33,7 @@ describe.skipIf(!HAS_DB)("E2E: Signal pipeline (live Postgres)", () => {
   let signals: Awaited<ReturnType<typeof import("@nexus/db/schema")>>["signals"];
   let DrizzleEventSource: (typeof import("../../src/workers/drizzle-adapters.ts"))["DrizzleEventSource"];
   let DrizzleSignalSink: (typeof import("../../src/workers/drizzle-adapters.ts"))["DrizzleSignalSink"];
-  let SignalProcessor: (typeof import("@nexus/pipeline-signal"))["SignalProcessor"];
+  let SignalProcessor: (typeof import("../../src/lib/pipeline-signal/index.ts"))["SignalProcessor"];
   let eq: (typeof import("drizzle-orm"))["eq"];
 
   const insertedEventIds: string[] = [];
@@ -44,7 +44,7 @@ describe.skipIf(!HAS_DB)("E2E: Signal pipeline (live Postgres)", () => {
     ({ ingestedEvents, signals } = await import("@nexus/db/schema"));
     ({ DrizzleEventSource, DrizzleSignalSink } =
       await import("../../src/workers/drizzle-adapters.ts"));
-    ({ SignalProcessor } = await import("@nexus/pipeline-signal"));
+    ({ SignalProcessor } = await import("../../src/lib/pipeline-signal/index.ts"));
     ({ eq } = await import("drizzle-orm"));
   });
 

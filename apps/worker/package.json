@@ -32,7 +32,6 @@
     "@nexus/governance": "workspace:*",
     "@nexus/mcp-client": "workspace:*",
     "@nexus/memory": "workspace:*",
-    "@nexus/pipeline-signal": "workspace:*",
     "@nexus/sandbox": "workspace:*",
     "@nexus/sse": "workspace:*",
     "@nexus/stealth-browser": "workspace:*",

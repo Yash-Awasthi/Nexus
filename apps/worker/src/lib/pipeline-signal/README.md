@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# @nexus/pipeline-signal
+# lib/pipeline-signal
 
 Ingest-to-signal pipeline worker for Nexus.
 
@@ -24,7 +24,7 @@ import {
   SignalProcessor,
   MemoryEventSource,
   MemorySignalSink,
-} from "@nexus/pipeline-signal";
+} from "lib/pipeline-signal";
 ```
 
 ## `SignalClassifier`
@@ -103,7 +103,7 @@ interface ISignalSink {
 ## Testing
 
 ```bash
-pnpm --filter @nexus/pipeline-signal test
+pnpm --filter lib/pipeline-signal test
 ```
 
 15 tests: classification per source, fallback, custom rule priority, zero-event batch, single/batch processing, idempotency, event bus publish, error isolation.

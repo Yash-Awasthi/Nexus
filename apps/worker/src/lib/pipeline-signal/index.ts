@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * @nexus/pipeline-signal — ingest → classify → signal pipeline
+ * lib/pipeline-signal — ingest → classify → signal pipeline
  *
  * Converts raw IngestedEvents into typed Signals that the council
  * can deliberate on. Runs as a polling worker or on-demand processor.

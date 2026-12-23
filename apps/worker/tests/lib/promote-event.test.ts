@@ -13,7 +13,7 @@ const { promoteEvent } = await import("../../src/lib/promote-event.ts");
 const { handleIngestJob } = await import("../../src/handlers/ingest-handler.ts");
 const { DrizzleEventSource, DrizzleSignalSink } =
   await import("../../src/workers/drizzle-adapters.ts");
-const { SignalProcessor } = await import("@nexus/pipeline-signal");
+const { SignalProcessor } = await import("../../src/lib/pipeline-signal/index.ts");
 
 const pg = () => getEmbeddedDb(DB);
 

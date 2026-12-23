@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
 
-import { SignalClassifier } from "../src/classifier.ts";
+import { SignalClassifier } from "../../../src/lib/pipeline-signal/classifier.ts";
 import {
   SignalProcessor,
   MemoryEventSource,
   MemorySignalSink,
   type RawEvent,
-} from "../src/processor.ts";
+} from "../../../src/lib/pipeline-signal/processor.ts";
 
 function makeEvent(overrides?: Partial<RawEvent>): RawEvent {
   return {

@@ -14,13 +14,13 @@
  * Architecture note:
  *   Previously this worker called handleIngestJob() directly and duplicated
  *   classification logic. It now delegates to SignalProcessor from
- *   @nexus/pipeline-signal which owns classification (via SignalClassifier)
+ *   lib/pipeline-signal which owns classification (via SignalClassifier)
  *   and persistence (via DrizzleEventSource / DrizzleSignalSink). The queue-
  *   based handleIngestJob path remains unchanged — it handles real-time BullMQ
  *   jobs; this worker handles DB-resident stragglers.
  */
 
-import { SignalProcessor } from "@nexus/pipeline-signal";
+import { SignalProcessor } from "../lib/pipeline-signal/index.ts";
 
 import { DrizzleEventSource, DrizzleSignalSink } from "./drizzle-adapters.ts";
 

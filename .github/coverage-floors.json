@@ -71,12 +71,6 @@
     "functions": 100,
     "lines": 96.1
   },
-  "packages/pipeline-signal": {
-    "statements": 96.4,
-    "branches": 73.7,
-    "functions": 90.6,
-    "lines": 97.4
-  },
   "packages/sdk": {
     "statements": 88.9,
     "branches": 96.8,

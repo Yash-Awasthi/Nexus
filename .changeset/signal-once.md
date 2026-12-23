@@ -1,5 +1,4 @@
 ---
-"@nexus/pipeline-signal": minor
 "@nexus/worker": patch
 ---
 
