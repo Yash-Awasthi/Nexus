@@ -110,6 +110,9 @@ Compose is the local development stack, not a deployment target:
 docker compose -f docker-compose.yml up -d
 ```
 
+The api and worker read every key in `.env`. Ports are published on 127.0.0.1 only, because the
+API container holds the Docker socket; `NEXUS_BIND_HOST` changes the address.
+
 Render is the single supported deployment. The Vercel proxy, the Fly config and the
 Helm/Terraform trees were deleted; do not reintroduce a second target.
 

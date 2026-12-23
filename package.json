@@ -15,7 +15,7 @@
     "openapi:check": "pnpm --filter @nexus/api openapi:check",
     "types:generate": "pnpm --filter @nexus/contracts types:generate",
     "types:check": "node scripts/check-generated-types.mjs",
-    "dev": "turbo run dev --parallel",
+    "dev": "turbo run dev --env-mode=loose --filter=@nexus/api --filter=@nexus/ui --filter=@nexus/worker",
     "dev:api": "pnpm --filter @nexus/api dev",
     "dev:ui": "pnpm --filter @nexus/ui dev",
     "dev:spectre": "pnpm --filter @nexus/spectre dev",

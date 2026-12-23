@@ -14,8 +14,10 @@
  * `pnpm exec` that aborts on a green report teaches people to skip the check.
  */
 import { execFile } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
 import { connect } from "node:net";
-import { promisify } from "node:util";
+import path from "node:path";
+import { parseEnv, promisify } from "node:util";
 
 const exec = promisify(execFile);
 
@@ -63,8 +65,32 @@ function urlPort(raw: string, fallback: number): { host: string; port: number } 
   }
 }
 
+/** The variables the API will start with: the checkout's .env, under the shell's own. */
+export function checkoutEnv(
+  from: string = process.cwd(),
+  shell: NodeJS.ProcessEnv = process.env,
+): NodeJS.ProcessEnv {
+  for (let dir = from; ; dir = path.dirname(dir)) {
+    if (existsSync(path.join(dir, "pnpm-workspace.yaml"))) {
+      const file = path.join(dir, ".env");
+      return existsSync(file) ? { ...parseEnv(readFileSync(file, "utf8")), ...shell } : shell;
+    }
+    if (path.dirname(dir) === dir) return shell;
+  }
+}
+
+const MODEL_KEYS = [
+  "GROQ_API_KEY",
+  "OPENAI_API_KEY",
+  "ANTHROPIC_API_KEY",
+  "GEMINI_API_KEY",
+  "OPENROUTER_API_KEY",
+  "DEEPSEEK_API_KEY",
+  "MISTRAL_API_KEY",
+];
+
 export async function collectDoctor(
-  env: NodeJS.ProcessEnv = process.env,
+  env: NodeJS.ProcessEnv = checkoutEnv(),
   deps: DoctorDeps = realDeps(),
 ): Promise<DoctorRow[]> {
   const rows: DoctorRow[] = [];
@@ -168,7 +194,12 @@ export async function collectDoctor(
   const tags = (await deps.fetchJson("http://127.0.0.1:11434/api/tags")) as
     | { models?: { name?: string }[] }
     | undefined;
-  if (!tags) {
+  // A value ending in "..." is the example file's, not a key.
+  const keyed = MODEL_KEYS.filter((name) => env[name] && !env[name]?.endsWith("..."));
+  if (keyed.length) {
+    rows.push({ name: "model key", status: "ok", detail: keyed.join(", "), required: false });
+  }
+  if (!tags && !keyed.length) {
     rows.push({
       name: "ollama",
       status: "warn",
@@ -176,7 +207,7 @@ export async function collectDoctor(
       fix: "install Ollama and run `ollama serve`, or set GROQ_API_KEY / OPENAI_API_KEY in .env",
       required: false,
     });
-  } else {
+  } else if (tags) {
     const names = (tags.models ?? []).flatMap((model) => (model.name ? [model.name] : []));
     rows.push({
       name: "ollama",

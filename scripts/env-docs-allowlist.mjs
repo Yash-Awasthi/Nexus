@@ -73,6 +73,7 @@ export const ALLOWLIST = {
   WORKER_CONCURRENCY_LOW: "envConcurrency() in apps/worker/src/workers/task-worker.ts",
 
   // ── Read by Python, not TypeScript ─────────────────────────────────────────
+  NEXUS_BIND_HOST: "compose: the host address the api and ui ports are published on",
   NEXUS_INGEST_API_KEY: "os.getenv in services/ingest/src/nexus_ingest/auth.py; compose passes it",
 
   // ── Read through an env object passed to a parser (not process.env here) ────

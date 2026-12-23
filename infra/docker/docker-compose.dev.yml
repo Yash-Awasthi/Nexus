@@ -11,7 +11,7 @@
 #   - Builds from "development" stage (node --watch on TypeScript source, no compile step)
 #   - Bind-mounts full monorepo into container so node --watch sees source changes
 #   - Exposes Node.js inspector ports (9229 api, 9230 worker)
-#   - Exposes Python debugpy port (5678) on ingest
+#   - Reloads the ingest service when its source changes
 #   - Sets LOG_LEVEL=debug for all services
 
 services:
@@ -26,7 +26,6 @@ services:
       # Anonymous volume prevents the bind-mount from shadowing node_modules
       - /app/node_modules
     ports:
-      - "3000:3000"
       - "127.0.0.1:9229:9229" # Node.js inspector
     environment:
       NODE_ENV: development
@@ -54,19 +53,12 @@ services:
   ingest:
     volumes:
       - ./services/ingest:/app:ro
-    ports:
-      - "8000:8000"
-      - "127.0.0.1:5678:5678" # Python debugpy
     environment:
       LOG_LEVEL: debug
       PYTHONDONTWRITEBYTECODE: "1"
     command:
       [
         "python",
-        "-m",
-        "debugpy",
-        "--listen",
-        "0.0.0.0:5678",
         "-m",
         "uvicorn",
         "nexus_ingest.api:app",

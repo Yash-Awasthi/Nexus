@@ -65,7 +65,10 @@ beforeEach(() => {
   spawned.length = 0;
   real = false;
   docker.up = true;
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), "nexus-org-sbx-"));
+  // One fixed folder, emptied and kept: Docker Desktop records every folder it shares and
+  // refuses to start once a recorded one is gone.
+  dir = path.join(os.tmpdir(), "nexus-org-sbx");
+  fs.mkdirSync(dir, { recursive: true });
   vi.stubEnv("NODE_ENV", "production");
   vi.stubEnv("NEXUS_DESKTOP", "");
   vi.stubEnv("ALLOW_UNSANDBOXED_EXEC", "");
@@ -74,7 +77,9 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.unstubAllEnvs();
-  fs.rmSync(dir, { recursive: true, force: true });
+  for (const name of fs.readdirSync(dir)) {
+    fs.rmSync(path.join(dir, name), { recursive: true, force: true });
+  }
 });
 const run = (command: string, args: string[], network: "none" | "bridge" = "none") =>
   runAgentProcess(ctx(), command, args, dir, () => {}, network);

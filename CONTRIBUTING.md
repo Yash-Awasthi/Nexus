@@ -36,7 +36,7 @@ CI installs with `pnpm install --frozen-lockfile` in every workflow under
 
 | Command                                         | What it runs                                                                           | Source         |
 | ----------------------------------------------- | -------------------------------------------------------------------------------------- | -------------- |
-| `pnpm dev`                                      | every app in watch mode (`turbo run dev --parallel`)                                   | `package.json` |
+| `pnpm dev`                                      | API, UI and worker in watch mode                                                       | `package.json` |
 | `pnpm build`                                    | `tsc -b` then `turbo run build`                                                        | `package.json` |
 | `pnpm test`                                     | every workspace's unit suite (`turbo run test`)                                        | `package.json` |
 | `pnpm test:e2e`                                 | Playwright                                                                             | `package.json` |

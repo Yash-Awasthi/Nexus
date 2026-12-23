@@ -1,8 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 /** `nexus doctor` reports each prerequisite with the fix, and never throws. */
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+  checkoutEnv,
   collectDoctor,
   doctorExitCode,
   formatDoctor,
@@ -75,6 +80,37 @@ describe("collectDoctor", () => {
       deps({ tcp: async (host, port) => host === "db.internal" && port === 6543 }),
     );
     expect(rows.find((row) => row.name === "postgres")?.status).toBe("ok");
+  });
+});
+
+describe("model keys", () => {
+  const offline = deps({ fetchJson: async () => undefined });
+  const names = async (env: NodeJS.ProcessEnv) =>
+    (await collectDoctor(env, offline)).map((row) => row.name);
+
+  it("a driver key stands in for Ollama, and the example value is not a key", async () => {
+    const keyed = await names({ GROQ_API_KEY: "gsk_abc" });
+    expect(keyed).toContain("model key");
+    expect(keyed).not.toContain("ollama");
+    const example = await names({ GROQ_API_KEY: "gsk_..." });
+    expect(example).toContain("ollama");
+    expect(example).not.toContain("model key");
+  });
+});
+
+describe("checkoutEnv", () => {
+  it("reads the workspace .env from a subdirectory and lets the shell win", () => {
+    const root = mkdtempSync(path.join(tmpdir(), "nexus-doctor-"));
+    try {
+      const nested = path.join(root, "apps", "cli");
+      mkdirSync(nested, { recursive: true });
+      writeFileSync(path.join(root, "pnpm-workspace.yaml"), "");
+      expect(checkoutEnv(nested, { A: "shell" })).toEqual({ A: "shell" });
+      writeFileSync(path.join(root, ".env"), "A=file\nB=file\n");
+      expect(checkoutEnv(nested, { A: "shell" })).toEqual({ A: "shell", B: "file" });
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });
 
