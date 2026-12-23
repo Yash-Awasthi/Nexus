@@ -40,11 +40,11 @@ export const PLATFORM_ENV = new Set([
 
 export const ALLOWLIST = {
   // ── Read through an env object by a config parser ──────────────────────────
-  NEXUS_EXEC_MODE: "policyFromEnv(env) in packages/exec-policy/src/index.ts",
-  NEXUS_EXEC_ALLOW: "policyFromEnv(env) in packages/exec-policy/src/index.ts",
-  NEXUS_EXEC_DENY: "policyFromEnv(env) in packages/exec-policy/src/index.ts",
-  NEXUS_EXEC_ROOTS: "policyFromEnv(env) in packages/exec-policy/src/index.ts",
-  NEXUS_EXEC_ASK_SURFACES: "policyFromEnv(env) in packages/exec-policy/src/index.ts",
+  NEXUS_EXEC_MODE: "policyFromEnv(env) in apps/api/src/lib/exec-policy/index.ts",
+  NEXUS_EXEC_ALLOW: "policyFromEnv(env) in apps/api/src/lib/exec-policy/index.ts",
+  NEXUS_EXEC_DENY: "policyFromEnv(env) in apps/api/src/lib/exec-policy/index.ts",
+  NEXUS_EXEC_ROOTS: "policyFromEnv(env) in apps/api/src/lib/exec-policy/index.ts",
+  NEXUS_EXEC_ASK_SURFACES: "policyFromEnv(env) in apps/api/src/lib/exec-policy/index.ts",
   NEXUS_LSP: "parseLspConfig(env) in packages/lsp/src/config.ts",
   NEXUS_LSP_TYPESCRIPT_CMD: "parseLspConfig(env) in packages/lsp/src/config.ts",
   NEXUS_LSP_PYTHON_CMD: "parseLspConfig(env) in packages/lsp/src/config.ts",

@@ -2,7 +2,7 @@
 /**
  * Pending approvals: the human half of the exec gate.
  *
- * `@nexus/exec-policy` decides allow, ask or deny. This is what "ask" means in
+ * `lib/exec-policy` decides allow, ask or deny. This is what "ask" means in
  * practice — a record an operator can see, approve or refuse, and a surface
  * that cannot run until they do.
  *
@@ -22,8 +22,12 @@
 
 import crypto from "node:crypto";
 
-import { decide, policyFromEnv, type ExecAction, type PolicyDecision } from "@nexus/exec-policy";
-
+import {
+  decide,
+  policyFromEnv,
+  type ExecAction,
+  type PolicyDecision,
+} from "./exec-policy/index.ts";
 import { PersistentStore } from "./persistent-store.ts";
 
 export type ApprovalStatus = "pending" | "approved" | "denied" | "expired" | "spent";

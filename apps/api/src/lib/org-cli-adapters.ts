@@ -5,7 +5,7 @@
  *
  * Every process adapter gets the whole prompt on stdin, so its command line is
  * fixed per agent — which is what lets the exec gate reason about it. The
- * policy (`@nexus/exec-policy`) classifies the command: a deny rule stops the
+ * policy (`lib/exec-policy`) classifies the command: a deny rule stops the
  * run; `ask` files an exec approval the first time and, once the owner allows
  * it, remembers that grant for that agent and that exact command, arguments
  * and directory. Changing any of them asks again.
@@ -31,7 +31,6 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { pinnedFetch } from "@nexus/agent-core/kernel";
-import type { ExecAction } from "@nexus/exec-policy";
 import {
   AGENT_SANDBOX_MISSING,
   agentSandbox,
@@ -51,6 +50,7 @@ import {
   requestApproval,
 } from "./exec-approvals.ts";
 import { HOST_SHELL_ADMIN_ONLY, ownerMayRunHostProcess } from "./exec-guard.ts";
+import type { ExecAction } from "./exec-policy/index.ts";
 import { createNotification } from "./notifications-store.ts";
 import { addPromptContributor } from "./org-protocol.ts";
 import {

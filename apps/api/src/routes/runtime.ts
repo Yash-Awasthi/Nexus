@@ -13,7 +13,6 @@ import { createHash, randomUUID } from "node:crypto";
 
 import { db } from "@nexus/db";
 import { agentSessions, ingestedEvents, runtimeTasks, signals } from "@nexus/db/schema";
-import type { ExecAction } from "@nexus/exec-policy";
 import type { SQL } from "drizzle-orm";
 import { eq, desc, and } from "drizzle-orm";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
@@ -26,6 +25,7 @@ import {
   type LaunchAgentInput,
 } from "../lib/agent-queue.ts";
 import { guardExec } from "../lib/exec-guard.ts";
+import type { ExecAction } from "../lib/exec-policy/index.ts";
 import { ownerScope } from "../lib/owner.ts";
 import { getUserDrivers } from "../lib/user-context.ts";
 import { requireAuth, requireAuthWithTier } from "../middleware/auth.ts";

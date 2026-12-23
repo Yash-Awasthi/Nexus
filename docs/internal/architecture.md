@@ -76,7 +76,7 @@ routes.
 
 ## Where code runs
 
-All executing surfaces go through `lib/exec-guard.ts` → `@nexus/exec-policy`
+All executing surfaces go through `lib/exec-guard.ts` → `lib/exec-policy`
 (`NEXUS_EXEC_MODE`, allow/deny rules, approvals). Surface defaults: `pty` asks, `sandbox`,
 `repl` and `tool` run, on the reasoning that the runtime is the control. That reasoning holds
 only where the runtime really isolates:

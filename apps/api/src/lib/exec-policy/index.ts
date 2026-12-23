@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * @nexus/exec-policy — what Nexus is allowed to execute, decided the same way
+ * lib/exec-policy — what Nexus is allowed to execute, decided the same way
  * every time.
  *
  * Nexus runs processes and code on several surfaces, and until now each one

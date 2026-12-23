@@ -18,7 +18,6 @@
 import crypto from "node:crypto";
 
 import type { RuntimeTool, ToolContext } from "@nexus/agent-core/runtime";
-import type { ExecAction } from "@nexus/exec-policy";
 import { compressForTool, injectSystemPrompt, type InjectorName } from "@nexus/llm/compress";
 import {
   executeCode,
@@ -28,6 +27,7 @@ import {
 } from "@nexus/sandbox";
 
 import { classifyAction } from "./exec-approvals.ts";
+import type { ExecAction } from "./exec-policy/index.ts";
 import type { ExecutionStatus } from "./session-graph.ts";
 import { splitSkillCodeImports } from "./skill-imports.ts";
 

@@ -12,11 +12,11 @@
  * another's action.
  */
 
-import { policyFromEnv } from "@nexus/exec-policy";
 import type { FastifyInstance } from "fastify";
 
 import { decideApproval, listApprovals, loadApprovalStore } from "../lib/exec-approvals.ts";
 import { HOST_SHELL_ADMIN_ONLY, hostShellNeedsAdmin } from "../lib/exec-guard.ts";
+import { policyFromEnv } from "../lib/exec-policy/index.ts";
 import { ownerIdFor } from "../lib/owner.ts";
 import { requireAuthWithTier } from "../middleware/auth.ts";
 

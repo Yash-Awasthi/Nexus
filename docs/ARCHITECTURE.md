@@ -155,8 +155,6 @@ graph LR
   pkg_api --> pkg_db
   pkg_doc_pipeline["@nexus/doc-pipeline · packages/doc-pipeline"]
   pkg_api --> pkg_doc_pipeline
-  pkg_exec_policy["@nexus/exec-policy · packages/exec-policy"]
-  pkg_api --> pkg_exec_policy
   pkg_feature_flags["@nexus/feature-flags · packages/feature-flags"]
   pkg_api --> pkg_feature_flags
   pkg_gateway["@nexus/gateway · packages/gateway"]
@@ -302,7 +300,6 @@ the count grows.
 | ---------------------------- | --------------- |
 | `@nexus/billing`             | `@nexus/api`    |
 | `@nexus/doc-pipeline`        | `@nexus/api`    |
-| `@nexus/exec-policy`         | `@nexus/api`    |
 | `@nexus/feature-flags`       | `@nexus/api`    |
 | `@nexus/gateway`             | `@nexus/api`    |
 | `@nexus/hooks`               | `@nexus/api`    |

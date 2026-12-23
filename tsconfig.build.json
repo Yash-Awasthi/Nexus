@@ -23,9 +23,6 @@
       "path": "packages/doc-pipeline"
     },
     {
-      "path": "packages/exec-policy"
-    },
-    {
       "path": "packages/feature-flags"
     },
     {

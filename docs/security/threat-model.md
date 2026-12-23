@@ -75,7 +75,7 @@ running the desktop app (the owner is the operator there).
 | Host PTY, coding agent, skills, org CLI runtimes | Exec policy; on a shared server a host shell is admin-approved; PTY sessions owner-scoped; in production org agents' and the coding agent's commands run in a container holding only their directory, refused without one unless `ALLOW_UNSANDBOXED_EXEC=true`; org CLIs get an allow-listed environment and are the only ones with network |
 | Workflow transforms                              | Desktop only                                                                                                                                                                                                                                                                                                                                |
 
-Every executing surface goes through `@nexus/exec-policy` (`NEXUS_EXEC_MODE`, allow/deny rules,
+Every executing surface goes through `lib/exec-policy` (`NEXUS_EXEC_MODE`, allow/deny rules,
 single-use action-bound approvals).
 
 ### 4.3 API → outside world

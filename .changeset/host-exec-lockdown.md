@@ -1,5 +1,4 @@
 ---
-"@nexus/exec-policy": minor
 "@nexus/agent-core": patch
 "@nexus/api": patch
 ---

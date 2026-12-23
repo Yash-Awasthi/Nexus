@@ -5,7 +5,7 @@
  * CLIs like `claude`, `codex`, `grok`, …) and stream their output over SSE.
  *
  * Security model:
- *   - Every spawn passes the exec policy (@nexus/exec-policy). A denied command
+ *   - Every spawn passes the exec policy (lib/exec-policy). A denied command
  *     never starts; one the policy stops for returns 202 with an approval id
  *     that a human answers through /api/v1/exec/approvals, and the same request
  *     replayed with that id spawns exactly the command that was approved.
@@ -28,12 +28,12 @@
  */
 import { randomUUID } from "node:crypto";
 
-import type { ExecAction } from "@nexus/exec-policy";
 import { PtyManager } from "@nexus/pty";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 
 import { loadApprovalStore } from "../lib/exec-approvals.ts";
 import { guardExec } from "../lib/exec-guard.ts";
+import type { ExecAction } from "../lib/exec-policy/index.ts";
 import { ownerIdFor } from "../lib/owner.ts";
 import { peerIsLoopback } from "../lib/rate-limiter.ts";
 

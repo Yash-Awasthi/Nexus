@@ -11,11 +11,11 @@
 
 import { db } from "@nexus/db";
 import { users } from "@nexus/db/schema";
-import type { ExecAction } from "@nexus/exec-policy";
 import { and, eq, isNull } from "drizzle-orm";
 import type { FastifyReply, FastifyRequest } from "fastify";
 
 import { classifyAction, redeemApproval, requestApproval } from "./exec-approvals.ts";
+import type { ExecAction } from "./exec-policy/index.ts";
 import { toNexusRole } from "./issue-access-token.ts";
 import { ownerIdFor } from "./owner.ts";
 

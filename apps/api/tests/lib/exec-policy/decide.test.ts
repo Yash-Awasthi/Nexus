@@ -15,7 +15,7 @@ import {
   ruleMatches,
   type ExecAction,
   type PolicyConfig,
-} from "../src/index.ts";
+} from "../../../src/lib/exec-policy/index.ts";
 
 const ask: PolicyConfig = { mode: "ask" };
 

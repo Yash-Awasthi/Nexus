@@ -34,13 +34,13 @@ import {
   type CommandExecutor,
   type LlmToolFn,
 } from "@nexus/agent-core/runtime";
-import type { ExecAction } from "@nexus/exec-policy";
 import { executeCode, resolveUntrustedRunner } from "@nexus/sandbox";
 import type { FastifyInstance } from "fastify";
 
 import { EscalationBreaker, type BreakerAction } from "../lib/escalation-breaker.ts";
 import { APPROVAL_TTL_MS, classifyAction } from "../lib/exec-approvals.ts";
 import { guardExec } from "../lib/exec-guard.ts";
+import type { ExecAction } from "../lib/exec-policy/index.ts";
 import { authorizeLspSpawn } from "../lib/lsp.ts";
 import { MissionGraphRecorder } from "../lib/mission-graph.ts";
 import { loadMissionMemory, type MissionMemory } from "../lib/mission-memory.ts";

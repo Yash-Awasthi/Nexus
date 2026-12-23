@@ -15,7 +15,7 @@ import {
   redeemApproval,
   requestApproval,
 } from "../../src/lib/exec-approvals.ts";
-import type { ExecAction } from "@nexus/exec-policy";
+import type { ExecAction } from "../../src/lib/exec-policy/index.ts";
 
 const OWNER = "owner-expiry";
 const ACTION: ExecAction = { surface: "pty", command: "npm", args: ["install"] };

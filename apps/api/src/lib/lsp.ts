@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The API's half of the LSP plane: one pooled manager for the process, and the
- * spawn gate that connects it to @nexus/exec-policy and the approval store.
+ * spawn gate that connects it to lib/exec-policy and the approval store.
  *
  * The manager knows nothing about HTTP or approvals; it asks this module's
  * `authorize` before every spawn. The request that caused the spawn carries its
@@ -13,7 +13,6 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { existsSync, readFileSync } from "node:fs";
 import { basename, delimiter, isAbsolute, join } from "node:path";
 
-import { decide, policyFromEnv, type ExecAction } from "@nexus/exec-policy";
 import {
   createLspManager,
   languageForPath,
@@ -26,6 +25,7 @@ import {
 } from "@nexus/lsp";
 
 import { redeemApproval, requestApproval, type RedeemFailure } from "./exec-approvals.ts";
+import { decide, policyFromEnv, type ExecAction } from "./exec-policy/index.ts";
 
 /** Every language a server can be configured for, in display order. */
 export const LSP_LANGUAGES: readonly LspLanguage[] = ["typescript", "python", "go", "rust"];
