@@ -406,11 +406,11 @@ export class HttpxEngine implements ScrapeEngine {
   private proxy?: string;
   private fetchFn: typeof fetch;
 
-  /** `fetch` replaces the global one, e.g. with a server's SSRF-guarded fetch. */
-  constructor(opts: { priority?: number; proxy?: string; fetch?: typeof fetch } = {}) {
+  /** `fetch` is required so no caller reaches the network unguarded; pass `fetchPublic`. */
+  constructor(opts: { priority?: number; proxy?: string; fetch: typeof fetch }) {
     this.priority = opts.priority ?? 1;
     this.proxy = opts.proxy;
-    this.fetchFn = opts.fetch ?? ((input, init) => fetch(input, init));
+    this.fetchFn = opts.fetch;
   }
 
   async scrape(url: string, opts: ScrapeOptions): Promise<ScrapeResult | null> {
@@ -423,7 +423,6 @@ export class HttpxEngine implements ScrapeEngine {
       const res = await this.fetchFn(url, {
         headers,
         signal: controller.signal,
-        redirect: "follow",
       });
       clearTimeout(timer);
 

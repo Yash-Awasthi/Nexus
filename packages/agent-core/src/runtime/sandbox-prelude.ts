@@ -7,6 +7,8 @@
  * could kill the API that started it, or any other process its user owns.
  */
 export const SANDBOX_PRELUDE = `
+// Windows OpenSSL finds its entropy source through SystemRoot, so it is seeded before that goes.
+require("node:crypto").randomFillSync(new Uint8Array(1));
 for (const k of Object.keys(process.env)) delete process.env[k];
 {
   const noSignals = () => { throw new Error("signalling other processes is disabled in the sandbox"); };
