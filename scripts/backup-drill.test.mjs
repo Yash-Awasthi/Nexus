@@ -24,7 +24,11 @@ test("the drill exists and carries a record table", () => {
   assert.ok(drill.length > 800, "docs/runbook.md 7.5 is missing or too short to be a procedure");
   assert.match(drill, /scripts\/db-backup-drill\.sh/, "the procedure names no script");
   assert.match(drill, /Drill record/, "no place to record the measured wall time");
-  assert.match(drill, /\| _unrun_ \|/, "the record must show the drill has not been run yet");
+  assert.match(
+    drill,
+    /\| _unrun_ +\|/,
+    "the record must show the deployed drill has not been run yet",
+  );
   for (const column of ["Restore wall time", "Total wall time", "Dump size", "Rows restored"])
     assert.match(drill, new RegExp(column), `the record has no ${column} column`);
 });

@@ -384,11 +384,12 @@ The retention values in §4 of `docs/OPS.md` are a floor on what a restore can c
 a restored copy of a database whose oldest thread is 30 days old has no threads older
 than 30 days, and that is expected rather than a failed restore.
 
-Drill record — an `_unrun_` row means it has not been done:
+Drill record — the `_unrun_` row is the drill against a deployed database, still to be done:
 
-| Date    | Restore wall time | Total wall time | Dump size | Rows restored | Who | Anything that went wrong |
-| ------- | ----------------- | --------------- | --------- | ------------- | --- | ------------------------ |
-| _unrun_ | —                 | —               | —         | —             | —   | —                        |
+| Date       | Restore wall time | Total wall time | Dump size | Rows restored | Who        | Anything that went wrong                                                  |
+| ---------- | ----------------- | --------------- | --------- | ------------- | ---------- | ------------------------------------------------------------------------- |
+| 2026-12-23 | <1 s              | 3 s             | 20K       | 70            | maintainer | Rehearsal on a throwaway Postgres 18 container, not a deployment: nothing |
+| _unrun_    | —                 | —               | —         | —             | —          | —                                                                         |
 
 ---
 
