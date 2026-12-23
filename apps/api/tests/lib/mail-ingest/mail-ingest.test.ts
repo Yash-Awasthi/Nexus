@@ -7,7 +7,7 @@ import {
   MailIngestor,
   type ParsedEmail,
   type ImapMessage,
-} from "../src/index.ts";
+} from "../../../src/lib/mail-ingest/index.ts";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 

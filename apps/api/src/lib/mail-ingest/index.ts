@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * @nexus/mail-ingest — Mail ingestion pipeline.
+ * lib/mail-ingest — Mail ingestion pipeline.
  *
  * IMAP/SMTP polling → parse email body + attachments → route into the doc
  * pipeline as structured documents.  Closes the last major ingest channel.

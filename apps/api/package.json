@@ -44,7 +44,6 @@
     "@nexus/db": "workspace:*",
     "@nexus/doc-pipeline": "workspace:*",
     "@nexus/lsp": "workspace:*",
-    "@nexus/mail-ingest": "workspace:*",
     "@nexus/mcp-client": "workspace:*",
     "@nexus/mcp-openapi": "workspace:*",
     "@nexus/memory": "workspace:*",

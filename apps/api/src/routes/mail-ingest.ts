@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Mail ingest routes — powered by @nexus/mail-ingest.
+ * Mail ingest routes — powered by lib/mail-ingest.
  *
  * Gates behind IMAP_HOST env var. When not configured, all routes return 503
  * with a clear message rather than erroring out.
@@ -19,14 +19,15 @@
  * passing it to MailIngestor. The StubImapClient is used when no IMAP config present.
  */
 
+import type { FastifyInstance } from "fastify";
+
 import {
   MailIngestor,
   StubImapClient,
   type ParsedEmail,
   type IImapClient,
   type ImapMessage,
-} from "@nexus/mail-ingest";
-import type { FastifyInstance } from "fastify";
+} from "../lib/mail-ingest/index.ts";
 
 import { requireAdminRole } from "./admin-users.ts";
 
