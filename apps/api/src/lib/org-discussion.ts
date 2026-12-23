@@ -8,8 +8,8 @@
  */
 
 import { MAX_DEBATE_ROUNDS, runCouncilDebate, type DebateMember } from "@nexus/council";
-import { globalFlags } from "@nexus/feature-flags";
 
+import { globalFlags } from "./feature-flags/index.ts";
 import { callAllowance, estimateCallMicros, recordRunSpend } from "./org-budget.ts";
 import { addLesson } from "./org-memory.ts";
 import { personaOf, runAsOwner, stepsCostUsd } from "./org-runtime.ts";

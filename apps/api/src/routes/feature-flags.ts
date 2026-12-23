@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Feature flag routes — backed by @nexus/feature-flags globalFlags registry.
+ * Feature flag routes — backed by lib/feature-flags globalFlags registry.
  * Admin overrides persist in the `feature-flag-overrides` collection and are
  * re-applied at boot.
  *
@@ -10,9 +10,9 @@
  * DELETE /api/v1/feature-flags/:key    — reset flag to definition default
  */
 
-import { globalFlags, type FlagDefinition, type FlagValue } from "@nexus/feature-flags";
 import type { FastifyInstance } from "fastify";
 
+import { globalFlags, type FlagDefinition, type FlagValue } from "../lib/feature-flags/index.ts";
 import { PersistentStore } from "../lib/persistent-store.ts";
 import { requireAuth } from "../middleware/auth.ts";
 

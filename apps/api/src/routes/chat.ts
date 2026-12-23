@@ -26,7 +26,6 @@ import {
   type DebateMember,
   type IStreamingTransport,
 } from "@nexus/council";
-import { globalFlags } from "@nexus/feature-flags";
 import { type DriverRegistry, type LlmDriver, type LlmRole } from "@nexus/llm/drivers";
 import type { IEmbedder, MemoryManager } from "@nexus/memory";
 import type { FastifyInstance } from "fastify";
@@ -42,6 +41,7 @@ import {
   type SourceSet,
 } from "../lib/citations.ts";
 import { trackCost } from "../lib/cost-log.ts";
+import { globalFlags } from "../lib/feature-flags/index.ts";
 import { screenForPrompt } from "../lib/injection-classifier.ts";
 import { cachedDriver } from "../lib/llm-cache-driver.ts";
 import type { PersistentStore } from "../lib/persistent-store.ts";

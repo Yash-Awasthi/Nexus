@@ -15,7 +15,7 @@ import {
   type FlagValue,
   type FlagReadFileFn,
   type FlagWriteFileFn,
-} from "../src/index.ts";
+} from "../../../src/lib/feature-flags/index.ts";
 
 // ── MemoryFlagStore ───────────────────────────────────────────────────────────
 

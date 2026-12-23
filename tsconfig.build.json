@@ -23,9 +23,6 @@
       "path": "packages/doc-pipeline"
     },
     {
-      "path": "packages/feature-flags"
-    },
-    {
       "path": "packages/gateway"
     },
     {

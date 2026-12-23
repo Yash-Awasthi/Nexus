@@ -22,7 +22,6 @@ import {
   type ResearchRunner,
   type ResearchRunResult,
 } from "@nexus/agent-core/agents";
-import { globalFlags } from "@nexus/feature-flags";
 import {
   CitationIndex,
   ResearchSession,
@@ -35,6 +34,7 @@ import { BM25Reranker } from "@nexus/search/reranker";
 import { searchBrave, searchExa, searchSearxNG, searchSerper } from "@nexus/search-orchestrator";
 import type { FastifyInstance } from "fastify";
 
+import { globalFlags } from "../lib/feature-flags/index.ts";
 import { evictOldestEntry } from "../lib/lru-utils.ts";
 import { ownerIdFor } from "../lib/owner.ts";
 import { execScript, getPgPool, type PgLike } from "../lib/pg-pool.ts";

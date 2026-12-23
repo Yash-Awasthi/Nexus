@@ -50,7 +50,7 @@ vi.mock("../../src/lib/provider-keys.ts", async (importOriginal) => ({
 const { migrateEmbedded } = await import("../../src/lib/migrate-embedded.ts");
 const { closePgPools, getPgPool } = await import("../../src/lib/pg-pool.ts");
 const { buildServer } = await import("../../src/server.ts");
-const { globalFlags } = await import("@nexus/feature-flags");
+const { globalFlags } = await import("../../src/lib/feature-flags/index.ts");
 const { db } = await import("@nexus/db");
 const { users } = await import("@nexus/db/schema");
 

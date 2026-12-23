@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * @nexus/feature-flags — typed feature flag infrastructure.
+ * lib/feature-flags — typed feature flag infrastructure.
  *
  * Design goals:
  *   • Zero-latency synchronous reads from in-memory state.
@@ -22,7 +22,7 @@
  *
  * Usage:
  * ```ts
- * import { globalFlags } from "@nexus/feature-flags";
+ * import { globalFlags } from "lib/feature-flags";
  *
  * if (globalFlags.isEnabled("search.web")) {
  *   // search the web

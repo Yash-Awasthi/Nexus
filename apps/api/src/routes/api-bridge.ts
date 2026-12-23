@@ -19,7 +19,6 @@ import type { ServerResponse } from "node:http";
 import { ULTRAPLINIAN_MODELS } from "@nexus/council/gauntlet";
 import { db } from "@nexus/db";
 import { auditLog } from "@nexus/db/schema";
-import { globalFlags } from "@nexus/feature-flags";
 import {
   DriverRegistry,
   AnthropicDriver,
@@ -45,6 +44,7 @@ import { isDockerAvailable } from "../lib/code-repl/index.ts";
 import { costLogStore, trackCost, type CostEntry } from "../lib/cost-log.ts";
 import { sha256hex } from "../lib/crypto-utils.ts";
 import { searchDuckDuckGo, searchWikipedia } from "../lib/duckduckgo.ts";
+import { globalFlags } from "../lib/feature-flags/index.ts";
 import { getKG } from "../lib/knowledge-graph-store.ts";
 import {
   FailoverDriver,
