@@ -364,9 +364,4 @@ export function recordLlmCompletion(
 
 // ── OTLP/HTTP (JSON) trace export ─────────────────────────────────────────────
 export { spanToOtlpSpan, exportSpansOtlp } from "./otlp-exporter.ts";
-export type {
-  OtlpJsonPayload,
-  OtlpExportResponse,
-  OtlpExporterOptions,
-  OtlpFetchFn,
-} from "./otlp-exporter.ts";
+export type { OtlpJsonPayload } from "./otlp-exporter.ts";

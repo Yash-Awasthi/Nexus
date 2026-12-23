@@ -15,7 +15,7 @@ _Last verified 2026-11-24 (`node scripts/baseline.mjs --write`; unit, e2e and pr
 
 | Measure   | Value                                                                                    |
 | --------- | ---------------------------------------------------------------------------------------- |
-| Workspace | 32 packages, 7 apps, 1 services                                                          |
+| Workspace | 31 packages, 7 apps, 1 services                                                          |
 | API spec  | 429 paths, 537 operations: 371 durable, 161 bridge, 5 dedicated-volatile, 0 unclassified |
 
 <!-- baseline:measured -->

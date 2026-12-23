@@ -3,7 +3,7 @@
  * OTLP/HTTP (JSON) trace exporter for {@link Span}s.
  *
  * Closes the observability gap against the Jaeger / Tempo / OpenTelemetry
- * Collector repos in the absorption ledger: @nexus/llm-tracer produced spans
+ * Collector repos in the absorption ledger: lib/llm-tracer produced spans
  * in memory only — nothing shipped them to a backend. Jaeger (OTLP receiver),
  * Grafana Tempo and an OpenTelemetry Collector all accept OTLP/HTTP, and the
  * JSON encoding needs no protobuf dependency, so this module exports Nexus
@@ -156,7 +156,7 @@ function buildOtlpPayload(spans: Span[], serviceName = "nexus"): OtlpJsonPayload
         resource: { attributes: [{ key: "service.name", value: { stringValue: serviceName } }] },
         scopeSpans: [
           {
-            scope: { name: "@nexus/llm-tracer", version: "0.1.0" },
+            scope: { name: "./index.ts", version: "0.1.0" },
             spans: spans.map(spanToOtlpSpan),
           },
         ],

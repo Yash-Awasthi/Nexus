@@ -12,7 +12,7 @@ import {
   getTracer,
   setTracer,
   type SpanContext,
-} from "../src/index.ts";
+} from "../../../src/lib/llm-tracer/index.ts";
 
 // ── Tracer ────────────────────────────────────────────────────────────────────
 

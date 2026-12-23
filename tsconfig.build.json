@@ -29,9 +29,6 @@
       "path": "packages/llm"
     },
     {
-      "path": "packages/llm-tracer"
-    },
-    {
       "path": "packages/lsp"
     },
     {

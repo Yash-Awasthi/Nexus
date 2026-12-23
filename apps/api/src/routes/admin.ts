@@ -320,10 +320,10 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
       // Apply live settings
       if (request.body.tracing !== undefined) {
         if (request.body.tracing) {
-          const { enableTracing } = await import("@nexus/llm-tracer");
+          const { enableTracing } = await import("../lib/llm-tracer/index.ts");
           enableTracing({ serviceName: "nexus-api" });
         } else {
-          const { disableTracing } = await import("@nexus/llm-tracer");
+          const { disableTracing } = await import("../lib/llm-tracer/index.ts");
           disableTracing();
         }
       }

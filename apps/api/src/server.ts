@@ -19,7 +19,6 @@ import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
 import sensible from "@fastify/sensible";
 import swagger from "@fastify/swagger";
-import { getTracer, enableTracing } from "@nexus/llm-tracer";
 import { startTracing, stopTracing } from "@nexus/telemetry";
 import {
   context,
@@ -49,6 +48,7 @@ import { isDockerAvailable } from "./lib/code-repl/index.ts";
 import { familyOf, withCostScope } from "./lib/cost-attribution.ts";
 import { costLogStore } from "./lib/cost-log.ts";
 import { startDriveBackups } from "./lib/drive-durability.ts";
+import { getTracer, enableTracing } from "./lib/llm-tracer/index.ts";
 import { idle as idleOrgRuns } from "./lib/org-runtime.ts";
 import { initPatStore } from "./lib/pat-store.ts";
 import { asUser } from "./lib/provider-keys.ts";
