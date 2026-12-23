@@ -84,6 +84,10 @@ export function localApiEnv(
     // Language servers are operator-installed binaries on this machine's PATH;
     // with none installed the LSP tools stay absent instead of failing.
     NEXUS_LSP: "1",
+    // With Docker and this image, skills and the sandbox run every language, not just JS and Python.
+    ...(process.env.NEXUS_SANDBOX_IMAGE
+      ? { NEXUS_SANDBOX_IMAGE: process.env.NEXUS_SANDBOX_IMAGE }
+      : {}),
     ...(paths.workspaceDir ? { NEXUS_WORKSPACE_DIR: paths.workspaceDir } : {}),
   };
 }

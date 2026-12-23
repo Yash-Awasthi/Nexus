@@ -25,7 +25,7 @@ const BASE = {
   nodeVersion: "26.1.0",
   pyodideVersion: "0.28.3",
   pistonAvailable: false,
-  dockerAvailable: true,
+  imageAvailable: false,
   languages: ["javascript", "typescript", "python", "bash", "go", "rust", "ruby"],
 } as const;
 
@@ -66,6 +66,11 @@ describe("the matrix, per language", () => {
     const [unknown] = languageMatrix({ ...BASE, pyodideVersion: null, languages: ["python"] });
     expect(unknown!.version).toBeNull();
     expect(unknown!.pin).toContain("unreadable");
+  });
+
+  it("claims the image languages when this server has the image", () => {
+    for (const pin of languageMatrix({ ...BASE, imageAvailable: true }))
+      expect(pin.serverRuns, pin.language).toBe(true);
   });
 
   it("reports Piston as the runtime when it is configured, without inventing a version", () => {

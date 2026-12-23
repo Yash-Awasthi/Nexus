@@ -19,6 +19,8 @@
  *   • StealthBrowser      — lifecycle manager (open/close pool/acquire/release)
  */
 
+import { existsSync } from "node:fs";
+
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 /**
@@ -234,15 +236,16 @@ export class MockBrowserDriver implements BrowserDriver {
 // ── PatchrightDriver ──────────────────────────────────────────────────────────
 
 /**
- * Probes whether the `patchright` package is installed and importable.
+ * Probes whether a browser is there to drive: a remote one, or patchright's own Chromium.
  * Used at startup to decide whether to activate real browser execution.
  */
 export async function isPatchrightAvailable(): Promise<boolean> {
   // A remote CDP endpoint means we can drive a hosted browser.
   if (process.env.BROWSER_CDP_URL) return true;
   try {
-    await import("patchright");
-    return true;
+    // The package installs everywhere; the browser it drives is a separate download.
+    const { chromium } = await import("patchright");
+    return existsSync(chromium.executablePath());
   } catch {
     return false;
   }

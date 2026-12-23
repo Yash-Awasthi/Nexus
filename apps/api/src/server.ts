@@ -473,8 +473,11 @@ export async function buildServer(): Promise<FastifyInstance> {
   });
 
   // ── Global error handler ──────────────────────────────────────────────────
-  // Handlers destructure the body, and JSON `null` is the one valid document that throws there.
+  // Handlers destructure the body. No body at all reads as an empty object, so the field checks
+  // answer; JSON `null` is the one valid document that would still throw.
   app.addHook("preValidation", async (request, reply) => {
+    if (request.body === undefined && !request.headers["content-type"] && request.method !== "GET")
+      request.body = {};
     if (request.body === null && request.headers["content-type"]?.includes("json")) {
       return reply.code(400).send({
         error: "invalid_request",

@@ -224,6 +224,10 @@ export default function Sandbox() {
   // Local helper: a process on this machine the page talks to directly.
   const [helper, setHelper] = useState<"checking" | "connected" | "offline">("checking");
   const [pairOpen, setPairOpen] = useState(false);
+  const canRun = (language: string): boolean =>
+    helper === "connected" ||
+    (sandboxStatus?.runtimes?.find((runtime) => runtime.language === language)?.serverRuns ??
+      ["javascript", "python"].includes(language));
   const [pairCode, setPairCode] = useState("");
   const [pairError, setPairError] = useState("");
   const [pairing, setPairing] = useState(false);
@@ -558,8 +562,7 @@ export default function Sandbox() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {/* Only advertise languages the backend reports as runnable
-                      (JS + Python always; the rest need a self-hosted Piston). */}
+                    {/* A language this server cannot run is offered only with the local helper connected. */}
                     {(sandboxStatus?.languages?.length
                       ? sandboxStatus.languages
                       : ["javascript", "python"]
@@ -568,10 +571,15 @@ export default function Sandbox() {
                         key={l}
                         value={l}
                         className="capitalize"
+                        disabled={!canRun(l)}
                         title={sandboxStatus?.runtimes?.find((r) => r.language === l)?.pin}
                       >
                         {l}
-                        {runtimeVersion(l) ? (
+                        {!canRun(l) ? (
+                          <span className="ml-1.5 text-3xs text-muted-foreground">
+                            needs local helper
+                          </span>
+                        ) : runtimeVersion(l) ? (
                           <span className="ml-1.5 text-3xs text-muted-foreground">
                             {runtimeVersion(l)}
                           </span>

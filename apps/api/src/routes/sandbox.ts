@@ -27,6 +27,7 @@ import {
   sampleMemory,
   IMAGE_VERSIONS,
 } from "../lib/sandbox-matrix.ts";
+import { runUntrustedCode, sandboxImageConfigured } from "../lib/untrusted-code.ts";
 import { runUntrustedJs } from "../lib/untrusted-js.ts";
 import { runUntrustedPython } from "../lib/untrusted-python.ts";
 
@@ -89,9 +90,8 @@ function recordResult(
 const PISTON_URL = process.env.PISTON_URL ?? "";
 const PISTON_AVAILABLE = PISTON_URL !== "" && !PISTON_URL.includes("emkc.org");
 const PISTON_SETUP_HINT =
-  "Piston's public API is whitelist-only since 2026-02-15. Set PISTON_URL to a " +
-  "self-hosted Piston instance (e.g. docker run -p 2000:2000 ghcr.io/engineer-man/piston) " +
-  "to run this language.";
+  "This server runs JavaScript and Python. For other languages, connect the local sandbox helper, " +
+  "or give the server Docker with NEXUS_SANDBOX_IMAGE, or a self-hosted Piston in PISTON_URL.";
 const PISTON_LANG_MAP: Record<string, { language: string; version: string; filename: string }> = {
   python: { language: "python", version: "3.10.0", filename: "main.py" },
   bash: { language: "bash", version: "5.2.0", filename: "main.sh" },
@@ -136,6 +136,23 @@ export async function runViaPiston(
   };
 }
 
+/** A language beyond JS and Python: Piston when configured, else this server's sandbox image. */
+export async function runOtherLanguage(
+  code: string,
+  language: string,
+): Promise<{ stdout: string; stderr: string; exitCode: number; durationMs: number }> {
+  const known = SANDBOX_LANGUAGES.find((l) => l === language.toLowerCase());
+  if (PISTON_AVAILABLE || !known || !sandboxImageConfigured()) return runViaPiston(code, language);
+  const r = await runUntrustedCode(known, code, 10_000);
+  if (r.error) throw new Error(r.error);
+  return {
+    stdout: r.stdout,
+    stderr: r.timedOut ? `${r.stderr}\ntimed out after ${r.durationMs} ms`.trim() : r.stderr,
+    exitCode: r.exitCode ?? 1,
+    durationMs: r.durationMs,
+  };
+}
+
 /** Local Python via Pyodide (WASM), each run in its own restricted child process. */
 export async function runViaPyodide(
   code: string,
@@ -149,8 +166,8 @@ export async function runViaPyodide(
  * Register the /sandbox/* surface. Called from apiBridgeRoutes.
  *
  * @param opts.dockerReady resolves whether a Docker daemon is reachable —
- *   surfaced on /sandbox/status (the sandbox itself never needs Docker: JS via
- *   vm, Python via Pyodide, other languages via self-hosted Piston).
+ *   surfaced on /sandbox/status (JS and Python never need Docker; the other languages run in
+ *   the sandbox image, or on a self-hosted Piston).
  */
 export async function sandboxRoutes(
   app: FastifyInstance,
@@ -162,8 +179,9 @@ export async function sandboxRoutes(
     // emkc.org went whitelist-only Feb 2026 — only an explicit non-emkc
     // PISTON_URL counts as a working Piston instance.
     const usingCustomPiston = PISTON_AVAILABLE;
-    // Local languages are the sandbox image's: the page runs them through the
-    // local helper. Piston adds what the image lacks (r) and can also take the rest.
+    const imageAvailable = dockerAvail && sandboxImageConfigured();
+    // Every listed language runs here or, failing that, through the local helper; `serverRuns`
+    // says which. Piston adds what the image lacks (r) and can also take the rest.
     const languages = usingCustomPiston
       ? [...SANDBOX_LANGUAGES, ...PISTON_ONLY_LANGUAGES]
       : [...SANDBOX_LANGUAGES];
@@ -174,7 +192,7 @@ export async function sandboxRoutes(
       nodeVersion: process.version.replace(/^v/, ""),
       pyodideVersion: pyodideVersion(),
       pistonAvailable: usingCustomPiston,
-      dockerAvailable: dockerAvail,
+      imageAvailable,
       languages,
     });
     return reply.send({
@@ -188,9 +206,9 @@ export async function sandboxRoutes(
       pistonUrl: process.env.PISTON_URL ?? null,
       note: usingCustomPiston
         ? "Piston answers every language this deployment lists, and the sandbox image is still the path for skill code and missions."
-        : dockerAvail
-          ? "JS and Python run in the API; the other image languages run through the local sandbox helper on your machine. Set PISTON_URL to a self-hosted Piston to run them on the server, and for r."
-          : "JS and Python run in the API. No Docker daemon answers here, so the sandbox image is unavailable: Go, Rust, Ruby, TypeScript and Bash need Docker for the helper or a self-hosted PISTON_URL. r needs PISTON_URL.",
+        : imageAvailable
+          ? "Every listed language runs on this server: JavaScript and Python in a locked process, the rest in the sandbox image. r needs PISTON_URL."
+          : "JavaScript and Python run on this server. The other languages need the local sandbox helper on your machine, or Docker with NEXUS_SANDBOX_IMAGE (or PISTON_URL) on the server.",
     });
   });
 
@@ -249,13 +267,11 @@ export async function sandboxRoutes(
         }
       }
 
-      // Non-JS languages → route through Piston (guarded: without a custom
-      // PISTON_URL this throws the actionable setup hint instead of hitting
-      // the dead whitelist-only public endpoint).
+      // Without Piston or a sandbox image this throws the actionable setup hint.
       if (lang !== "javascript" && lang !== "js") {
         const pistonLang = lang === "typescript" || lang === "ts" ? "typescript" : lang;
         try {
-          const pResult = await runViaPiston(code, pistonLang);
+          const pResult = await runOtherLanguage(code, pistonLang);
           const result = {
             executionId,
             status: pResult.exitCode === 0 ? "done" : "error",

@@ -19,17 +19,13 @@ import crypto from "node:crypto";
 
 import type { RuntimeTool, ToolContext } from "@nexus/agent-core/runtime";
 import { compressForTool, injectSystemPrompt, type InjectorName } from "@nexus/llm/compress";
-import {
-  executeCode,
-  resolveUntrustedRunner,
-  type Runner,
-  type SandboxLanguage,
-} from "@nexus/sandbox";
+import { executeCode, type Runner, type SandboxLanguage } from "@nexus/sandbox";
 
 import { classifyAction } from "./exec-approvals.ts";
 import type { ExecAction } from "./exec-policy/index.ts";
 import type { ExecutionStatus } from "./session-graph.ts";
 import { splitSkillCodeImports } from "./skill-imports.ts";
+import { runUntrustedCode } from "./untrusted-code.ts";
 
 /** Structural shape of a stored skill (matches StoredSkill in routes/skills.ts). */
 /** Output styles for mission agents — opt-in system-prompt injectors that cut
@@ -142,8 +138,7 @@ function outcomeDetail(r: {
 type RunCodeResult = Awaited<ReturnType<typeof executeCode>>;
 
 /**
- * Skill code is untrusted: it runs through the Docker sandbox, and fails closed when
- * `NEXUS_SANDBOX_IMAGE` or Docker is missing instead of touching the host.
+ * Skill code is untrusted: it runs in a sandbox or not at all (see untrusted-code.ts).
  */
 async function runSkillCode(
   language: SandboxLanguage,
@@ -151,8 +146,9 @@ async function runSkillCode(
   timeoutMs: number,
   runner?: Runner,
 ): Promise<RunCodeResult> {
-  const effective = runner ?? (await resolveUntrustedRunner());
-  return executeCode({ taskType: "sandbox.execute", language, code, timeoutMs }, effective);
+  return runner
+    ? executeCode({ taskType: "sandbox.execute", language, code, timeoutMs }, runner)
+    : runUntrustedCode(language, code, timeoutMs);
 }
 
 /**

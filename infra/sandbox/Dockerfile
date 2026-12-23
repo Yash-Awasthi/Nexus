@@ -149,6 +149,11 @@ RUN set -eux; \
 LABEL org.nexus.toolchains="go=${GO_VERSION} rust=${RUST_VERSION} ruby=${RUBY_VERSION} node=26 python3=debian-bookworm" \
       org.nexus.toolchains-file="/usr/local/share/nexus-toolchains.txt"
 
+# A cold `go run` compiles the standard library, which outlasts the run's time limit under its
+# CPU and memory caps. The runner links this cache into the scratch tmpfs instead.
+ENV NEXUS_GO_CACHE=/usr/local/share/go-build
+RUN GOCACHE="$NEXUS_GO_CACHE" go build std && chmod -R a+rX "$NEXUS_GO_CACHE"
+
 USER 1000:1000
 WORKDIR /workspace
 CMD ["bash"]

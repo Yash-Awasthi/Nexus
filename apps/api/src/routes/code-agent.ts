@@ -20,7 +20,7 @@ import { guardExec } from "../lib/exec-guard.ts";
 import { ownerIdFor } from "../lib/owner.ts";
 import { runUntrustedJs } from "../lib/untrusted-js.ts";
 
-import { runViaPiston, runViaPyodide } from "./sandbox.ts";
+import { runOtherLanguage, runViaPyodide } from "./sandbox.ts";
 
 /** Bridge-owned state and LLM wiring the code-agent routes need. */
 interface CodeAgentRoutesDeps {
@@ -293,9 +293,8 @@ Output ONLY the code — no markdown fences, no explanation, no comments unless 
           finalError = e instanceof Error ? e.message : String(e);
         }
       } else {
-        // Other languages → Piston (guarded against the dead public endpoint).
         try {
-          const pr = await runViaPiston(generatedCode, lang);
+          const pr = await runOtherLanguage(generatedCode, lang === "ts" ? "typescript" : lang);
           finalOutput = pr.stdout;
           finalError = pr.exitCode !== 0 ? pr.stderr : undefined;
         } catch (e) {

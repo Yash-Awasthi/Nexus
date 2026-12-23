@@ -46,7 +46,8 @@ export function languageMatrix(input: {
   nodeVersion: string;
   pyodideVersion: string | null;
   pistonAvailable: boolean;
-  dockerAvailable: boolean;
+  /** This server has a sandbox image and a Docker daemon, so it runs the image languages itself. */
+  imageAvailable: boolean;
   languages: readonly string[];
 }): LanguagePin[] {
   return input.languages.map((language) => {
@@ -60,14 +61,25 @@ export function languageMatrix(input: {
           pin: `node ${input.nodeVersion}`,
         };
       case "typescript":
+      case "bash":
+      case "go":
+      case "rust":
+      case "ruby":
+        if (input.pistonAvailable) {
+          return {
+            language,
+            version: null,
+            via: "piston" as const,
+            serverRuns: true,
+            pin: "piston",
+          };
+        }
         return {
           language,
-          version: input.pistonAvailable ? null : IMAGE_VERSIONS.typescript,
-          via: input.pistonAvailable ? ("piston" as const) : ("sandbox-image" as const),
-          serverRuns: input.pistonAvailable,
-          pin: input.pistonAvailable
-            ? "piston"
-            : `typescript ${IMAGE_VERSIONS.typescript} in the sandbox image`,
+          version: IMAGE_VERSIONS[language],
+          via: input.imageAvailable ? ("sandbox-image" as const) : ("sandbox-helper" as const),
+          serverRuns: input.imageAvailable,
+          pin: `${language} ${IMAGE_VERSIONS[language]} in the sandbox image`,
         };
       case "python":
         if (input.pistonAvailable) {
@@ -87,44 +99,6 @@ export function languageMatrix(input: {
           pin: input.pyodideVersion
             ? `pyodide ${input.pyodideVersion}`
             : "pyodide (version unreadable)",
-        };
-      case "bash":
-        return {
-          language,
-          version: input.pistonAvailable ? null : IMAGE_VERSIONS.bash,
-          via: input.pistonAvailable ? ("piston" as const) : ("sandbox-image" as const),
-          serverRuns: input.pistonAvailable,
-          pin: input.pistonAvailable
-            ? "piston"
-            : `bash ${IMAGE_VERSIONS.bash} in the sandbox image`,
-        };
-      case "go":
-        return {
-          language,
-          version: input.pistonAvailable ? null : IMAGE_VERSIONS.go,
-          via: input.pistonAvailable ? ("piston" as const) : ("sandbox-helper" as const),
-          serverRuns: input.pistonAvailable,
-          pin: input.pistonAvailable ? "piston" : `go ${IMAGE_VERSIONS.go} in the sandbox image`,
-        };
-      case "rust":
-        return {
-          language,
-          version: input.pistonAvailable ? null : IMAGE_VERSIONS.rust,
-          via: input.pistonAvailable ? ("piston" as const) : ("sandbox-helper" as const),
-          serverRuns: input.pistonAvailable,
-          pin: input.pistonAvailable
-            ? "piston"
-            : `rust ${IMAGE_VERSIONS.rust} in the sandbox image`,
-        };
-      case "ruby":
-        return {
-          language,
-          version: input.pistonAvailable ? null : IMAGE_VERSIONS.ruby,
-          via: input.pistonAvailable ? ("piston" as const) : ("sandbox-helper" as const),
-          serverRuns: input.pistonAvailable,
-          pin: input.pistonAvailable
-            ? "piston"
-            : `ruby ${IMAGE_VERSIONS.ruby} in the sandbox image`,
         };
       default:
         // A language this file has not been taught: say so rather than invent a version.

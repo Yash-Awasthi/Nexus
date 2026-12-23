@@ -124,6 +124,8 @@ test("the overview sends you to a waiting hire and clears after approval", async
   page,
   api,
 }) => {
+  // The cross-company list shows only when there is more than one company.
+  await newCompany(api, { name: unique("PW Other") });
   const cid = await newCompany(api, { name: unique("PW Overview"), requireHireApproval: true });
   await api.post(`/api/org/companies/${cid}/agents`, { name: "Newbie" });
   await page.goto(`/org?c=${cid}`);
@@ -352,7 +354,7 @@ test("an agent's earlier config can be restored from its history", async ({ page
     .toBe("Write plainly.");
 });
 
-test("a skill attached to an agent asks once, then reports the sandbox it needs", async ({
+test("a skill attached to an agent asks once, then runs without a container", async ({
   page,
   api,
 }) => {
@@ -395,7 +397,7 @@ test("a skill attached to an agent asks once, then reports the sandbox it needs"
       },
       { timeout: 60_000 },
     )
-    .toContain("Skill " + skillName + ": untrusted code needs NEXUS_SANDBOX_IMAGE");
+    .toContain("Skill " + skillName + ": ran");
 });
 
 test("an agent can name a cheaper model for quick work", async ({ page, api }) => {

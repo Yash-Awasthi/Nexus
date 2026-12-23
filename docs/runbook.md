@@ -428,22 +428,22 @@ upgrade services without the matching migration.
 
 ## 9. Configuration reference
 
-| Variable                      | Required | Default                  | Description                                                        |
-| ----------------------------- | -------- | ------------------------ | ------------------------------------------------------------------ |
-| `DATABASE_URL`                | ✅       | —                        | Postgres; unset falls back to PGlite in dev                        |
-| `REDIS_URL`                   | ❌       | `redis://localhost:6379` | Redis; unset uses in-process KV                                    |
-| `NEXUS_API_KEY`               | ✅       | —                        | Bearer token for API auth                                          |
-| `NEXUS_AUDIT_KEY`             | ✅       | —                        | HMAC key for the audit chain                                       |
-| `NEXUS_SECRETS_KEY`           | ✅       | —                        | 64 hex chars; encrypts provider keys                               |
-| `NEXUS_JWT_SECRET`            | ✅       | —                        | HS256 signing secret                                               |
-| `GROQ_API_KEY`                | ❌       | —                        | One LLM provider is enough                                         |
-| `NEXUS_INGEST_API_KEY`        | ❌       | —                        | Key for the ingest service                                         |
-| `LOG_LEVEL`                   | ❌       | `info`                   | `debug`, `info`, `warn`, `error`                                   |
-| `PORT`                        | ❌       | `3000`                   | API server port                                                    |
-| `NEXUS_API_RATE_LIMIT`        | ❌       | `300`                    | Requests/minute per IP                                             |
-| `NEXUS_SANDBOX_IMAGE`         | ❌       | —                        | Enables skill/mission/shell code, and agent commands in production |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | ❌       | —                        | OTel collector endpoint                                            |
-| `ALLOWED_SCRAPE_HOSTS`        | ❌       | allowlist                | Comma-separated scraper hostnames                                  |
+| Variable                      | Required | Default                  | Description                                                              |
+| ----------------------------- | -------- | ------------------------ | ------------------------------------------------------------------------ |
+| `DATABASE_URL`                | ✅       | —                        | Postgres; unset falls back to PGlite in dev                              |
+| `REDIS_URL`                   | ❌       | `redis://localhost:6379` | Redis; unset uses in-process KV                                          |
+| `NEXUS_API_KEY`               | ✅       | —                        | Bearer token for API auth                                                |
+| `NEXUS_AUDIT_KEY`             | ✅       | —                        | HMAC key for the audit chain                                             |
+| `NEXUS_SECRETS_KEY`           | ✅       | —                        | 64 hex chars; encrypts provider keys                                     |
+| `NEXUS_JWT_SECRET`            | ✅       | —                        | HS256 signing secret                                                     |
+| `GROQ_API_KEY`                | ❌       | —                        | One LLM provider is enough                                               |
+| `NEXUS_INGEST_API_KEY`        | ❌       | —                        | Key for the ingest service                                               |
+| `LOG_LEVEL`                   | ❌       | `info`                   | `debug`, `info`, `warn`, `error`                                         |
+| `PORT`                        | ❌       | `3000`                   | API server port                                                          |
+| `NEXUS_API_RATE_LIMIT`        | ❌       | `300`                    | Requests/minute per IP                                                   |
+| `NEXUS_SANDBOX_IMAGE`         | ❌       | —                        | Mission shell, other sandbox languages, and agent commands in production |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | ❌       | —                        | OTel collector endpoint                                                  |
+| `ALLOWED_SCRAPE_HOSTS`        | ❌       | allowlist                | Comma-separated scraper hostnames                                        |
 
 ---
 

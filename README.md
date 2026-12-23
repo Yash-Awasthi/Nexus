@@ -178,7 +178,7 @@ observability.
 - **Structured dispatch contract** — every mission worker runs against OBJECTIVE / OUTPUT / TOOLS / BOUNDARIES, folded into the system prompt so the agent acts autonomously within concrete constraints.
 - **Escalation-breaker guardrails** — a steer → constrain → stop ladder fed by loop, error-storm, token-velocity, and cost-cap detection; one level per tick, automatic recovery, `hardStop` opt-in, all tunable via `MISSION_BREAKER_*` env vars.
 - **Agent-CLI terminal plane** (local installs) — spawn real PTY sessions for Codex, Claude Code, VS Code, OpenCode, and other installed CLIs; stream output over SSE, type into and resize sessions, kill on demand. Hard-gated to loopback so a hosted deployment never exposes process spawning.
-- **Sandboxed code execution** — the page's JavaScript and Python run locally under Node's permission model; skill, mission and model-written shell code runs only in a Docker image with `--network none`, a read-only rootfs, a memory cap and a non-root user, and fails closed when the image is absent.
+- **Sandboxed code execution** — the page's JavaScript and Python run locally under Node's permission model; with Docker, skills and every other language run in an image with `--network none`, a read-only rootfs, a memory cap and a non-root user. Without it, JavaScript and Python skills use the permission-locked process and everything else is refused, never run on the host.
 
 ### Memory & knowledge
 
@@ -198,13 +198,22 @@ observability.
 Nexus runs in two modes that differ in what is reachable. The difference is
 enforced by the code, not by convention:
 
-| Capability                                                       | Local install (localhost)                                 | Hosted site (deployed API)                                    |
-| ---------------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------- |
-| **API + cloud LLM drivers** (OpenAI, Groq, Anthropic, Gemini, …) | ✅                                                        | ✅                                                            |
-| **User account login** (register / login / JWT / refresh)        | ✅                                                        | ✅                                                            |
-| **Local inference / embeddings (Ollama)**                        | ✅ — `OLLAMA_BASE_URL` (default `http://localhost:11434`) | ⚠️ only if the server itself hosts Ollama                     |
-| **Agent-CLI terminal plane** (Codex, Claude Code, VS Code, …)    | ✅ — `/api/local/pty/*`                                   | 🚫 — every route 403s for non-loopback callers (`local_only`) |
-| **Missions / council / memory / graphs**                         | ✅                                                        | ✅                                                            |
+| Capability                                                            | Desktop app                                                      | Hosted site (Render blueprint)                       |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------- |
+| Chat, council, discussions, missions, companies, workflows, knowledge | ✅                                                               | ✅                                                   |
+| Accounts and sign-in                                                  | ✅ on this machine                                               | ✅ plus GitHub and Google when configured            |
+| Web search                                                            | ✅ DuckDuckGo and Wikipedia, or your search key                  | ✅ the same                                          |
+| JavaScript and Python: sandbox page and skills                        | ✅                                                               | ✅                                                   |
+| Go, Rust, Ruby, TypeScript, Bash in the sandbox                       | ⚠️ with Docker and `NEXUS_SANDBOX_IMAGE`                         | ⚠️ through the local sandbox helper on your machine  |
+| Shell commands in missions                                            | ⚠️ with Docker and `NEXUS_SANDBOX_IMAGE`                         | 🚫 no Docker on the host                             |
+| Commands run by coding and company agents                             | ✅ on your machine, behind the approval policy                   | 🚫 refused: no Docker on the host                    |
+| Terminals (Codex, Claude Code, …) and local MCP servers               | ✅                                                               | 🚫 never started on a shared server                  |
+| Local models (Ollama)                                                 | ✅                                                               | ⚠️ only if the server hosts Ollama                   |
+| Browser automation                                                    | ⚠️ after `npx patchright install chromium`, or `BROWSER_CDP_URL` | ⚠️ only with `BROWSER_CDP_URL`                       |
+| Files in drives and agent workspaces                                  | ✅ kept on disk                                                  | ⚠️ lost on restart unless `DRIVE_BACKUP_S3_*` is set |
+| Account email (verify, reset)                                         | not needed                                                       | needs `RESEND_API_KEY`                               |
+
+A server with its own Docker and `NEXUS_SANDBOX_IMAGE` runs the refused rows too, inside containers.
 
 **The local terminal plane** — the "office of agents" surface — spawns a
 real PTY session for an installed CLI (`POST /api/local/pty`), streams its
@@ -234,7 +243,7 @@ The capability reference and SDK snippets are in [docs/FEATURES.md](docs/FEATURE
 
 ## Quality bar
 
-- **6,086 unit tests** across 509 files (`pnpm test` on this tree, 16 skipped), including 1,017 in `@nexus/agent-core` and 1,286 in `@nexus/api`. Suites are hermetic: no live services.
+- **Unit tests** across every package (`pnpm test`); the current count is in [docs/STATUS.md](docs/STATUS.md). Suites are hermetic: no live services.
 - **47 UI e2e tests** at phone width against the real HTTP surface (11 skipped on this machine), plus a desktop spec that signs up, chats, runs a skill and survives a restart. Separate suites cover auth (token rotation, lockout, revocation, erasure), rate limiting (a 100-request stampede counted exactly), and restart-survival of the user-facing stores.
 - CI runs lint, typecheck, and tests on every push; the audit log is HMAC-SHA256 chained.
 

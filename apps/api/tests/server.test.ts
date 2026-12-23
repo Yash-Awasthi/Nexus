@@ -65,6 +65,7 @@ describe("buildServer()", () => {
       app.inject({ method: "POST", url: "/t/body", headers: json, payload });
     expect((await post("null")).statusCode).toBe(400);
     expect((await post('{"id":"a"}')).json()).toEqual({ id: "a" });
+    expect((await app.inject({ method: "POST", url: "/t/body" })).statusCode).toBe(200);
     expect((await app.inject({ method: "GET", url: "/t/nul" })).statusCode).toBe(400);
     await app.close();
   });

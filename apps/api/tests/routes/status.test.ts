@@ -89,7 +89,8 @@ describe("GET /status", () => {
     await down.close();
 
     vi.mocked(db.execute).mockResolvedValue([{ "?column?": 1 }] as never);
-    // No Docker daemon is a degradation: the in-process runtimes still work.
+    // With a sandbox image configured, no daemon is a degradation: the image languages are gone.
+    vi.stubEnv("NEXUS_SANDBOX_IMAGE", "img");
     const degraded = await app({ docker: false });
     const degradedRes = await degraded.inject({ method: "GET", url: "/status" });
     expect(degradedRes.statusCode).toBe(200);
@@ -100,6 +101,15 @@ describe("GET /status", () => {
       critical: false,
     });
     await degraded.close();
+  });
+
+  it("is ok without Docker where nothing uses it, as on the hosted site", async () => {
+    vi.stubEnv("NEXUS_SANDBOX_IMAGE", "");
+    const hosted = await app({ docker: false });
+    const res = await hosted.inject({ method: "GET", url: "/status" });
+    expect(res.json<{ status: string }>().status).toBe("ok");
+    await hosted.close();
+    vi.unstubAllEnvs();
   });
 
   it("serves the cached answer twice rather than probing on every poll", async () => {

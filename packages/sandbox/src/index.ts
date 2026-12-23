@@ -234,8 +234,12 @@ export function prepareExecution(language: SandboxLanguage, code: string): Prepa
 
     case "go":
       // GOCACHE and GOPATH point at the scratch tmpfs in the image, so `go run`
-      // builds without touching the read-only rootfs.
-      return scratchExecution("go", 'go run "$f"');
+      // builds without touching the read-only rootfs. The image carries a compiled standard
+      // library; links to it cost no scratch space.
+      return scratchExecution(
+        "go",
+        '{ [ ! -d "$NEXUS_GO_CACHE" ] || cp -rs "$NEXUS_GO_CACHE" "$GOCACHE"; } && go run "$f"',
+      );
 
     case "rust":
       return scratchExecution("rs", 'rustc "$f" -o "$f.bin" && "$f.bin"');

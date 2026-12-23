@@ -20,6 +20,7 @@ import type { FastifyInstance } from "fastify";
 
 import { getProviderSnapshot, getProviderStats } from "../lib/llm-failover.ts";
 import { getSharedKV } from "../lib/shared-kv.ts";
+import { sandboxImageConfigured } from "../lib/untrusted-code.ts";
 
 /** One dependency's answer. */
 export interface StatusRow {
@@ -129,8 +130,10 @@ export function statusProbes(deps: {
       name: "docker",
       critical: false,
       probe: async () => {
-        // A daemon that answers means the image languages can run; one that does not means only
-        // the in-process runtimes are available, which is a degradation, not an outage.
+        // Without a sandbox image nothing here asks for Docker, so its absence is not a fault.
+        if (!sandboxImageConfigured()) {
+          return { ok: true, detail: "not used: JavaScript and Python run without it" };
+        }
         const ready = await Promise.race([
           deps.dockerReady,
           new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 2_000).unref?.()),

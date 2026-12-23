@@ -165,13 +165,31 @@ describe("withOutputStyle", () => {
 });
 
 describe("executeSkillsOnce", () => {
-  it("fails closed without a sandbox image instead of running Python on the host", async () => {
-    const [r] = await executeSkillsOnce([
-      { id: "fib", name: "Fib", language: "python", code: "print(sum(range(10)))" },
+  it("without a sandbox image, runs Python locked down and refuses what only a shell could run", async () => {
+    vi.stubEnv("NEXUS_SANDBOX_IMAGE", "");
+    vi.stubEnv("SKILL_TEST_SECRET", "leaked");
+    const [py, js, sh] = await executeSkillsOnce([
+      {
+        id: "fib",
+        name: "Fib",
+        language: "python",
+        code: "import os\nprint(sum(range(10)), os.environ.get('SKILL_TEST_SECRET'))",
+      },
+      {
+        id: "peek",
+        name: "Peek",
+        language: "javascript",
+        code: "require('fs').readFileSync(process.execPath)",
+      },
+      { id: "sh", name: "Sh", language: "bash", code: "echo hi" },
     ]);
-    expect(r?.ok).toBe(false);
-    expect(r?.error).toContain("NEXUS_SANDBOX_IMAGE");
-  });
+    vi.unstubAllEnvs();
+    expect(py).toMatchObject({ ok: true, exitCode: 0 });
+    expect(py?.output).toContain("45 None");
+    expect(js?.ok).toBe(false);
+    expect(sh?.ok).toBe(false);
+    expect(sh?.error).toContain("NEXUS_SANDBOX_IMAGE");
+  }, 60_000);
 
   it("runs every skill's code deterministically and returns real outcomes", async () => {
     const results = await executeSkillsOnce([PYTHON_SKILL, TS_SKILL], {

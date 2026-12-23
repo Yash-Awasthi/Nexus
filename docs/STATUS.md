@@ -156,8 +156,8 @@ no Agents nav entry; the browser-agent and admin-only file-agent APIs are simply
   An agent also reads the knowledge bases picked for it and the owner's personal memory.
 - **Skills.** Skills attached to an agent or a mission run through the exec gate like any process
   (keyed on the skill's code, so an edit asks again), and their real output goes into the prompt.
-  The code itself runs only inside the Docker sandbox image, so a deployment without
-  `NEXUS_SANDBOX_IMAGE` refuses instead of running it on the host.
+  The code runs in the Docker sandbox image. Without `NEXUS_SANDBOX_IMAGE`, JavaScript and Python
+  run in the locked process and other languages are refused; nothing runs on the bare host.
   Params that rewrite a skill's code mid-mission run only when the policy allows the result.
 - **Across Nexus.** A workflow's Company Task step files its data as a task and can wait for the
   deliverable. A council verdict in chat can be sent to a company, whose top agent splits it into
@@ -178,8 +178,9 @@ Code, Codex, Gemini CLI and OpenCode binaries. Each surface has a vitest suite
 - **Sandbox languages beyond the image** → local Piston (`PISTON_URL`). The image already runs
   JavaScript, TypeScript, Python, Bash, Go, Rust and Ruby, so those need nothing extra; Piston only
   adds languages the image lacks (for example `r`) and `GET /sandbox/status` names which path
-  answered. Skill code, missions and model-written shell are a different path: they run only inside
-  `NEXUS_SANDBOX_IMAGE` under Docker and fail closed without both.
+  answered. Skill code, missions and model-written shell are a different path: they run inside
+  `NEXUS_SANDBOX_IMAGE` under Docker. Without both, JavaScript and Python skills use the locked process
+  and the rest is refused.
 - **Language Models leaderboard** → curated static numbers, labeled `measured:false` (intentional, not live-benched).
 
 ## 🔒 Exec approvals
