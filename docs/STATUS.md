@@ -1,4 +1,4 @@
-<!-- verified: 1410186 2026-11-26 -->
+<!-- verified: 81aef85 2026-12-24 -->
 
 # Nexus — Feature Status (local, no paid APIs)
 

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- verified: ce2cf09 2026-11-26 -->
+<!-- verified: f587179 2026-12-24 -->
 
 # Nexus — Operational reference (health, SSE, durable stores)
 

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- verified: 1410186 2026-11-26 -->
+<!-- verified: 81aef85 2026-12-24 -->
 
 # Nexus — Architecture & Repository Layout
 

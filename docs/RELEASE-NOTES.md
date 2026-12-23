@@ -1,4 +1,4 @@
-<!-- verified: 8065a84 2026-11-25 -->
+<!-- verified: 67634df 2026-12-15 -->
 
 # Release notes
 

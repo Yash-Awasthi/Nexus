@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- verified: 8065a84 2026-11-25 -->
+<!-- verified: 050f4a0 2026-11-27 -->
 
 # Nexus CLI Reference
 
