@@ -5,7 +5,7 @@ import { pgTable, uuid, text, timestamp, index, uniqueIndex } from "drizzle-orm/
 
 /**
  * oauth_credentials — per-user OAuth tokens for providers authed via
- * @nexus/llm-oauth (e.g. Google Cloud → Vertex).
+ * lib/llm-oauth (e.g. Google Cloud → Vertex).
  *
  * The whole token bundle (access + refresh + expiry) is sealed as a single
  * AES-256-GCM blob: `sealed_tokens` holds base64(`[iv|tag|ciphertext]`) of
@@ -15,7 +15,7 @@ import { pgTable, uuid, text, timestamp, index, uniqueIndex } from "drizzle-orm/
  * as plain columns so "expiring soon" can be queried without decrypting.
  *
  * One live credential per (user, provider). Per the token-vault security review
- * (packages/llm-oauth/SECURITY.md §7), revocation is a HARD DELETE — there is no
+ * (apps/api/src/lib/llm-oauth/SECURITY.md §7), revocation is a HARD DELETE — there is no
  * soft-delete column, because a soft-deleted sealed token is still a live grant.
  */
 export const oauthCredentials = pgTable(

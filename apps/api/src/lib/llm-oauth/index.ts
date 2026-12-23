@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * @nexus/llm-oauth — official-authentication framework for LLM providers.
+ * lib/llm-oauth — official-authentication framework for LLM providers.
  *
  * PRODUCT DIRECTION (enforced by scope): authenticate ONLY through mechanisms a
  * provider officially supports for third-party applications. No subscription-CLI
@@ -22,14 +22,9 @@
  * `SealedTokenStore` port to drizzle (`DrizzleSealedTokenStore`).
  */
 export * from "./types.ts";
-export { AesGcmVault, generatePkce, randomState, type Pkce } from "./crypto.ts";
+export { AesGcmVault, generatePkce, randomState } from "./crypto.ts";
 export { TokenRefresher } from "./refresh.ts";
-export {
-  GoogleVertexAuthProvider,
-  MicrosoftEntraAuthProvider,
-  type GoogleVertexConfig,
-  type MicrosoftEntraConfig,
-} from "./providers.ts";
+export { GoogleVertexAuthProvider, MicrosoftEntraAuthProvider } from "./providers.ts";
 export { AuthProviderRegistry, registryFromEnv } from "./registry.ts";
 export { OAuthTokenStore } from "./store.ts";
-export type { SealedRecord, SealedTokenStore, OAuthTokenStoreOptions } from "./store.ts";
+export type { SealedRecord, SealedTokenStore } from "./store.ts";

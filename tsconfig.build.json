@@ -29,9 +29,6 @@
       "path": "packages/llm"
     },
     {
-      "path": "packages/llm-oauth"
-    },
-    {
       "path": "packages/llm-tracer"
     },
     {

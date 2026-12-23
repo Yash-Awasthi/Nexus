@@ -6,7 +6,7 @@
  * account so Nexus can call Vertex on their project), and is SEPARATE from
  * `oauth.ts` which is user SSO (sign-in → Nexus JWT). They must not collide:
  * different env (`GOOGLE_OAUTH_CLIENT_ID`, not `GOOGLE_CLIENT_ID`), different
- * prefix. See @nexus/llm-oauth for the provider framework + token vault.
+ * prefix. See lib/llm-oauth for the provider framework + token vault.
  *
  *   GET  /llm-oauth/providers          — catalog (no auth)
  *   POST /llm-oauth/:provider/start    — begin login, returns authUrl (auth'd)
@@ -28,16 +28,16 @@ import { timingSafeEqual } from "node:crypto";
 
 import { db } from "@nexus/db";
 import { oauthCredentials } from "@nexus/db/schema";
+import { eq } from "drizzle-orm";
+import type { FastifyInstance } from "fastify";
+
 import {
   registryFromEnv,
   type AuthProviderRegistry,
   type OAuthTokenStore,
   type OAuthTokens,
   type PendingAuth,
-} from "@nexus/llm-oauth";
-import { eq } from "drizzle-orm";
-import type { FastifyInstance } from "fastify";
-
+} from "../lib/llm-oauth/index.ts";
 import { createOAuthTokenStore } from "../lib/oauth-token-store.ts";
 import { makeRateLimitPreHandler } from "../lib/rate-limiter.ts";
 import { getSharedKV } from "../lib/shared-kv.ts";

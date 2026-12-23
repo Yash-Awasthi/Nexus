@@ -17,7 +17,7 @@ import {
   type SealedTokenStore,
   type TokenHttp,
   type Vault,
-} from "@nexus/llm-oauth";
+} from "../../src/lib/llm-oauth/index.ts";
 import Fastify, { type FastifyInstance } from "fastify";
 import { beforeAll, beforeEach, describe, it, expect, vi } from "vite-plus/test";
 

@@ -2,7 +2,7 @@
 /**
  * Drizzle-backed `SealedTokenStore` + the app's `OAuthTokenStore` factory.
  *
- * Binds the `@nexus/llm-oauth` port to the `oauth_credentials` table. The port
+ * Binds the `lib/llm-oauth` port to the `oauth_credentials` table. The port
  * speaks epoch-ms (`number | null`) for `expiresAt`; the column is `timestamptz`
  * — converted both ways here. `providerId`↔`provider` and `sealed`↔`sealedTokens`
  * are the other name shims.
@@ -14,13 +14,14 @@
  */
 import { db as defaultDb, type NexusDB } from "@nexus/db";
 import { oauthCredentials } from "@nexus/db/schema";
+import { and, eq } from "drizzle-orm";
+
 import {
   AesGcmVault,
   OAuthTokenStore,
   type SealedRecord,
   type SealedTokenStore,
-} from "@nexus/llm-oauth";
-import { and, eq } from "drizzle-orm";
+} from "./llm-oauth/index.ts";
 
 /** `timestamptz` Date → the port's epoch-ms mirror. */
 export const dateToMs = (d: Date | null | undefined): number | null => (d ? d.getTime() : null);

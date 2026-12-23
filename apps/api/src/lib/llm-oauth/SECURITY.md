@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# `@nexus/llm-oauth` — Security & Threat Model
+# `lib/llm-oauth` — Security & Threat Model
 
 Security review for the official-authentication framework. This is the **hard
 gate** for any OAuth live-token work: no live-token persistence or

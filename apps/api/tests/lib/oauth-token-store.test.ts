@@ -7,7 +7,7 @@
  */
 import { describe, it, expect, vi } from "vite-plus/test";
 import type { NexusDB } from "@nexus/db";
-import type { SealedRecord } from "@nexus/llm-oauth";
+import type { SealedRecord } from "../../src/lib/llm-oauth/index.ts";
 
 // The lib under test imports the @nexus/db singleton as a *default parameter*;
 // constructing it requires DATABASE_URL and would throw at collection. Every

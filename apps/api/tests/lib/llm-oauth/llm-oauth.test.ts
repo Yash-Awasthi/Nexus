@@ -14,7 +14,7 @@ import {
   registryFromEnv,
   type TokenHttp,
   type OAuthTokens,
-} from "../src/index.ts";
+} from "../../../src/lib/llm-oauth/index.ts";
 
 // ── Vault ───────────────────────────────────────────────────────────────────
 

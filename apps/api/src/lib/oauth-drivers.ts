@@ -15,8 +15,8 @@
  * it exactly like "no key": a missing account is not an error.
  */
 import { AzureOpenAIDriver, VertexDriver, type LlmDriver } from "@nexus/llm/drivers";
-import { registryFromEnv, type OAuthTokens } from "@nexus/llm-oauth";
 
+import { registryFromEnv, type OAuthTokens } from "./llm-oauth/index.ts";
 import { createOAuthTokenStore } from "./oauth-token-store.ts";
 
 /** Driver-provider id (chat member `provider`) → llm-oauth provider id that can

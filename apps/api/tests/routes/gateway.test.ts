@@ -10,7 +10,7 @@ delete process.env.OLLAMA_BASE_URL;
 
 // §4.1: resolveFresh is mocked here — it exercises gateway.ts's own OAuth wiring
 // (pool → store.resolveFresh → provider.toDriverCredentials → VertexDriver), not
-// @nexus/llm-oauth's TokenRefresher, which already has its own unit coverage.
+// lib/llm-oauth's TokenRefresher, which already has its own unit coverage.
 vi.mock("../../src/lib/oauth-token-store.ts", () => ({
   createOAuthTokenStore: () => ({
     resolveFresh: async () => ({

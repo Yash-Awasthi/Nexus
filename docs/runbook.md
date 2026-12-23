@@ -546,7 +546,7 @@ being readable anywhere. Three minutes is the target.
 
 ### 11.2 OAuth client secret — env only, never stored
 
-The client secret is not in the database: `packages/llm-oauth/src/providers.ts`
+The client secret is not in the database: `apps/api/src/lib/llm-oauth/providers.ts`
 declares it as `requiredEnv` for each provider. Rotating it is a console change, an
 env change, and a restart — and the stored refresh tokens must survive all three.
 

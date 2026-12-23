@@ -46,7 +46,7 @@ test("every env var the drill tells you to set is documented", () => {
 });
 
 test("the OAuth half names the secrets the providers actually require", () => {
-  const providers = readFileSync("packages/llm-oauth/src/providers.ts", "utf8");
+  const providers = readFileSync("apps/api/src/lib/llm-oauth/providers.ts", "utf8");
   const required = [...providers.matchAll(/requiredEnv:\s*\[([^\]]+)\]/g)].flatMap(([, list]) =>
     [...list.matchAll(/"([A-Z0-9_]+)"/g)].map(([, name]) => name),
   );

@@ -1875,7 +1875,7 @@ export class AzureOpenAIDriver extends OpenAICompatibleDriver {
       /**
        * Auth scheme. `api-key` (default) sends the resource key in the `api-key`
        * header. `aad` sends `apiKey` as a Microsoft Entra ID (Azure AD) bearer
-       * token (`Authorization: Bearer …`) — this is what the @nexus/llm-oauth
+       * token (`Authorization: Bearer …`) — this is what the lib/llm-oauth
        * Entra flow issues, so an OAuth-authed Azure account routes here unchanged.
        */
       authMode?: "api-key" | "aad";

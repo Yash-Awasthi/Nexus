@@ -53,12 +53,6 @@
     "functions": 100,
     "lines": 98.3
   },
-  "packages/llm-oauth": {
-    "statements": 90.5,
-    "branches": 79.2,
-    "functions": 95,
-    "lines": 93.6
-  },
   "packages/browser-automation": {
     "statements": 89.3,
     "branches": 73.6,

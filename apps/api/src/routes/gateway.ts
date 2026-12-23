@@ -55,7 +55,6 @@ import {
   type VertexConfig,
 } from "@nexus/llm/drivers";
 import { ThinkTagParser } from "@nexus/llm/think-parser";
-import { registryFromEnv } from "@nexus/llm-oauth";
 import { FixedEmbedder, MemoryManager, createBestEmbedder } from "@nexus/memory";
 import { StreamRecoveryOrchestrator } from "@nexus/stream-recovery";
 // oxlint-disable-next-line @typescript-eslint/no-unused-vars
@@ -67,6 +66,7 @@ import { KVGatewayLog } from "../lib/gateway-log.ts";
 import { globalHooks } from "../lib/hooks/index.ts";
 import { AccountPool, type AccountState } from "../lib/llm-accounts/index.ts";
 import { getLlmCacheStats } from "../lib/llm-cache-driver.ts";
+import { registryFromEnv } from "../lib/llm-oauth/index.ts";
 import { getMemoryStore } from "../lib/memory-store.ts";
 import { createOAuthTokenStore } from "../lib/oauth-token-store.ts";
 import { getPromptCache, PromptCache, type CacheableRequest } from "../lib/prompt-cache.ts";
