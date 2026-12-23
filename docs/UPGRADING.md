@@ -1,4 +1,4 @@
-<!-- verified: 4830af0 2026-11-27 -->
+<!-- verified: 2d69411 2026-12-24 -->
 
 # Upgrade policy
 

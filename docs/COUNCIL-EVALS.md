@@ -1,4 +1,4 @@
-<!-- verified: 050f4a0 2026-11-27 -->
+<!-- verified: 2d69411 2026-12-24 -->
 
 # Council evaluation
 

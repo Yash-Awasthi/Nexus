@@ -1,4 +1,4 @@
-<!-- verified: 15a5075 2026-12-24 -->
+<!-- verified: 2d69411 2026-12-24 -->
 
 # Capacity: measured, with the machine and the command
 

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- verified: 050f4a0 2026-11-27 -->
+<!-- verified: 2d69411 2026-12-24 -->
 
 # Plugin Author Guide
 
