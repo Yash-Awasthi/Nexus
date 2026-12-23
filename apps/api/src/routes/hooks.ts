@@ -7,12 +7,13 @@
  * POST /hooks/emit         — manually fire a hook event (admin/debug use)
  * DELETE /hooks/handlers/:id — deregister a handler by id
  *
- * The globalHooks singleton is imported from @nexus/hooks so gateway.ts,
+ * The globalHooks singleton is imported from lib/hooks so gateway.ts,
  * memory.ts, and this route all share the same registry.
  */
 
-import { globalHooks, HOOK_EVENTS, type HookEvent } from "@nexus/hooks";
 import type { FastifyInstance } from "fastify";
+
+import { globalHooks, HOOK_EVENTS, type HookEvent } from "../lib/hooks/index.ts";
 
 import { requireAdminRole } from "./admin-users.ts";
 

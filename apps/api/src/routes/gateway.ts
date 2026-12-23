@@ -30,7 +30,6 @@ import {
   type UltraplinianMessage,
   type SamplingParams as UltraplinianSamplingParams,
 } from "@nexus/council/gauntlet";
-import { globalHooks } from "@nexus/hooks";
 import { KVTokenBudget, BudgetExceededError } from "@nexus/llm/budget";
 import { compressAuto } from "@nexus/llm/compress";
 import {
@@ -66,6 +65,7 @@ import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { parseCompressHeader } from "../lib/agent-queue.ts";
 import { costLogStore, scopeCostEntriesToUser, trackCost } from "../lib/cost-log.ts";
 import { KVGatewayLog } from "../lib/gateway-log.ts";
+import { globalHooks } from "../lib/hooks/index.ts";
 import { getLlmCacheStats } from "../lib/llm-cache-driver.ts";
 import { getMemoryStore } from "../lib/memory-store.ts";
 import { createOAuthTokenStore } from "../lib/oauth-token-store.ts";

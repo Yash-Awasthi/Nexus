@@ -28,10 +28,10 @@ import {
   type AgentKGEdge,
   type AgentFileSystem,
 } from "@nexus/agent-core/agents";
-import { globalHooks } from "@nexus/hooks";
 import { MemoryManager, createBestEmbedder } from "@nexus/memory";
 import type { FastifyInstance, FastifyReply } from "fastify";
 
+import { globalHooks } from "../lib/hooks/index.ts";
 import { getKG, getKGStore, searchGraph } from "../lib/knowledge-graph-store.ts";
 import { getMemoryStore } from "../lib/memory-store.ts";
 import { invalidateSymbolCache } from "../lib/symbols.ts";

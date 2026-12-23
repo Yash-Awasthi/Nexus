@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * @nexus/hooks — typed plugin and hook system.
+ * lib/hooks — typed plugin and hook system.
  *
  * Allows external tools, agents, and plugins to extend platform behaviour
  * at well-defined lifecycle points without modifying core packages.
@@ -34,7 +34,7 @@
  *
  * Usage:
  * ```ts
- * import { globalHooks } from "@nexus/hooks";
+ * import { globalHooks } from "lib/hooks";
  *
  * globalHooks.on("task.before", async ({ taskId, taskType }) => {
  *   console.log("starting", taskType, taskId);

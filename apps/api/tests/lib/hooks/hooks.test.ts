@@ -14,7 +14,7 @@ import {
   type HookStore,
   type StoredHandler,
   type HookHandler,
-} from "../src/index.ts";
+} from "../../../src/lib/hooks/index.ts";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 

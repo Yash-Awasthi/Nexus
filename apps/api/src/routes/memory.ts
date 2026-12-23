@@ -17,7 +17,6 @@
  *   FixedEmbedder  — otherwise (deterministic pseudo-embedding, no API calls)
  */
 
-import { globalHooks } from "@nexus/hooks";
 import { MemoryManager, createBestEmbedder } from "@nexus/memory";
 import {
   RagtimeRetriever,
@@ -27,6 +26,7 @@ import {
 } from "@nexus/search/retrieval";
 import type { FastifyInstance } from "fastify";
 
+import { globalHooks } from "../lib/hooks/index.ts";
 import { getMemoryStore } from "../lib/memory-store.ts";
 import { requireAuthWithTier } from "../middleware/auth.ts";
 

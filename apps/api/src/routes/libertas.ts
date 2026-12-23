@@ -27,9 +27,9 @@
 
 import { isIP } from "node:net";
 
-import { globalHooks } from "@nexus/hooks";
 import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 
+import { globalHooks } from "../lib/hooks/index.ts";
 import { countRequest } from "../lib/rate-limiter.ts";
 
 // ── Constants ─────────────────────────────────────────────────────────────────

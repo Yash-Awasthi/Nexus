@@ -4,7 +4,7 @@
  *
  * All three agents are fully injectable — they accept minimal structural
  * interfaces compatible with @nexus/memory, @nexus/search, and
- * @nexus/hooks without creating hard inter-package dependencies.
+ * lib/hooks without creating hard inter-package dependencies.
  *
  * LibrarianAgent   — semantic memory recall + KG entity queries + context
  *                    assembly within a token budget
@@ -119,7 +119,7 @@ export interface AgentRelatedResult {
 }
 
 /**
- * Minimal hook emitter — structurally compatible with @nexus/hooks
+ * Minimal hook emitter — structurally compatible with lib/hooks
  * HookRegistry.emit.
  */
 export interface AgentHooks {
