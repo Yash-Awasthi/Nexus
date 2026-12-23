@@ -10,6 +10,7 @@
  */
 import { randomUUID } from "node:crypto";
 
+import { redisConnection } from "@nexus/agent-core/kernel";
 import type { PresetName } from "@nexus/agent-core/runtime";
 import type { LlmDriver } from "@nexus/llm/drivers";
 
@@ -20,22 +21,6 @@ type QueueLike = {
   add(name: string, data: unknown, opts?: Record<string, unknown>): Promise<{ id?: string }>;
 };
 
-/** Parse a redis:// URL into BullMQ ConnectionOptions (mirrors the worker). */
-export function parseRedisUrl(url: string): {
-  host: string;
-  port: number;
-  password?: string;
-  db?: number;
-} {
-  const u = new URL(url);
-  return {
-    host: u.hostname,
-    port: parseInt(u.port || "6379", 10),
-    ...(u.password ? { password: decodeURIComponent(u.password) } : {}),
-    ...(u.pathname && u.pathname !== "/" ? { db: parseInt(u.pathname.slice(1), 10) } : {}),
-  };
-}
-
 const _queues = new Map<string, QueueLike>();
 
 async function getQueue(name = QUEUE_HIGH): Promise<QueueLike | null> {
@@ -45,7 +30,7 @@ async function getQueue(name = QUEUE_HIGH): Promise<QueueLike | null> {
   try {
     const { Queue } = await import("bullmq");
     const queue = new Queue(name, {
-      connection: parseRedisUrl(process.env.REDIS_URL),
+      connection: redisConnection(process.env.REDIS_URL),
     }) as unknown as QueueLike;
     _queues.set(name, queue);
     return queue;

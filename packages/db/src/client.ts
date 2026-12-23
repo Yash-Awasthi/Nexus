@@ -47,6 +47,8 @@ function createClient(): NeonHttpDatabase {
   // Cast to NeonHttpDatabase: both adapters implement the same query interface
   // and share identical method signatures for all operations we use.
   const pool = new Pool({ connectionString: url });
+  // A server restart kills idle connections; unheard, that error ends the process.
+  pool.on?.("error", (err) => console.warn(`[db] idle connection lost: ${err.message}`));
   return drizzlePg({ client: pool }) as unknown as NeonHttpDatabase;
 }
 

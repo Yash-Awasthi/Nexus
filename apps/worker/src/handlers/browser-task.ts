@@ -53,7 +53,11 @@ let _pool: Pool | null = null;
 /** The shared `nexus_kv` pool, or null when the worker has no database. */
 function pool(): Pool | null {
   if (!process.env.DATABASE_URL) return null;
-  _pool ??= new Pool({ connectionString: process.env.DATABASE_URL });
+  if (!_pool) {
+    _pool = new Pool({ connectionString: process.env.DATABASE_URL });
+    // A server restart kills idle connections; unheard, that error ends the process.
+    _pool.on?.("error", (err) => console.warn(`[pg] idle connection lost: ${err.message}`));
+  }
   return _pool;
 }
 

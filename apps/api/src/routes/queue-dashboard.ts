@@ -11,10 +11,9 @@ import { timingSafeEqual } from "node:crypto";
 import { createBullBoard } from "@bull-board/api";
 import { BullMQAdapter } from "@bull-board/api/bullMQAdapter";
 import { FastifyAdapter } from "@bull-board/fastify";
+import { redisConnection } from "@nexus/agent-core/kernel";
 import { Queue } from "bullmq";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-
-import { parseRedisUrl } from "../lib/agent-queue.ts";
 
 const BASE_PATH = "/admin/queues";
 const QUEUE_NAMES = ["nexus-high", "nexus-medium", "nexus-low", "nexus-dlq"];
@@ -50,7 +49,7 @@ export async function queueDashboardRoutes(app: FastifyInstance): Promise<void> 
   const password = process.env.NEXUS_QUEUE_DASHBOARD_PASSWORD;
   if (!redisUrl || !password) return;
 
-  const connection = parseRedisUrl(redisUrl);
+  const connection = redisConnection(redisUrl);
   const queues = QUEUE_NAMES.map((name) => new Queue(name, { connection }));
   const serverAdapter = new FastifyAdapter();
   serverAdapter.setBasePath(BASE_PATH);

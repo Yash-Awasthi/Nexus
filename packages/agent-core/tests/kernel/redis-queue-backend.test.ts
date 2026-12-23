@@ -200,6 +200,9 @@ describe("RedisQueueBackend", () => {
     const pconn = (plain as unknown as { connection: Record<string, unknown> }).connection;
     expect(pconn.port).toBe(6379);
     expect(pconn.tls).toBeUndefined();
-    expect(pconn.db).toBe(0);
+    expect(pconn.db).toBeUndefined();
+    const acl = RedisQueueBackend.fromUrl("rediss://app:p%40ss@cache.example.com");
+    const aconn = (acl as unknown as { connection: Record<string, unknown> }).connection;
+    expect(aconn).toMatchObject({ username: "app", password: "p@ss", tls: {} });
   });
 });

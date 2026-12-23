@@ -14,6 +14,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
+import { redisConnection } from "@nexus/agent-core/kernel";
 import { stopTracing } from "@nexus/telemetry";
 import { Queue, type ConnectionOptions } from "bullmq";
 
@@ -48,22 +49,6 @@ import { workerSkipReason } from "./run-mode.ts";
 })();
 
 const REDIS_URL = process.env.REDIS_URL ?? "redis://localhost:6379";
-
-// Parse redis URL into BullMQ ConnectionOptions
-function parseRedisUrl(url: string): {
-  host: string;
-  port: number;
-  password?: string;
-  db?: number;
-} {
-  const u = new URL(url);
-  return {
-    host: u.hostname,
-    port: parseInt(u.port || "6379", 10),
-    ...(u.password ? { password: decodeURIComponent(u.password) } : {}),
-    ...(u.pathname && u.pathname !== "/" ? { db: parseInt(u.pathname.slice(1), 10) } : {}),
-  };
-}
 
 /**
  * Register BullMQ job schedulers so polling survives worker restarts and
@@ -137,7 +122,7 @@ async function main(): Promise<void> {
     import("./workers/task-worker.ts"),
   ]);
 
-  const connection = parseRedisUrl(REDIS_URL);
+  const connection = redisConnection(REDIS_URL);
 
   // Bootstrap repeatable feed-poll jobs (idempotent — safe to call on every boot)
   await bootstrapRepeatableJobs(connection);

@@ -28,6 +28,7 @@ import { Queue } from "bullmq";
 import type { ConnectionOptions } from "bullmq";
 
 import type { IQueueBackend, QueueJob } from "./interfaces/queue.interface.ts";
+import { redisConnection } from "./redis-url.ts";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -245,14 +246,6 @@ export class RedisQueueBackend implements IQueueBackend {
     redisUrl: string,
     opts?: Omit<RedisQueueBackendOptions, "connection">,
   ): RedisQueueBackend {
-    const url = new URL(redisUrl);
-    const connection: ConnectionOptions = {
-      host: url.hostname,
-      port: url.port ? parseInt(url.port, 10) : 6379,
-      password: url.password || undefined,
-      db: url.pathname ? parseInt(url.pathname.slice(1), 10) || 0 : 0,
-      tls: url.protocol === "rediss:" ? {} : undefined,
-    };
-    return new RedisQueueBackend({ connection, ...opts });
+    return new RedisQueueBackend({ connection: redisConnection(redisUrl), ...opts });
   }
 }

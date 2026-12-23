@@ -9,6 +9,7 @@
 // ── Queue backends ────────────────────────────────────────────────────────────
 
 export type { RedisQueueBackendOptions } from "./redis-queue-backend.ts";
+export { redisConnection } from "./redis-url.ts";
 
 // ── Interfaces ────────────────────────────────────────────────────────────────
 export type { IQueueBackend, QueueJob, RetryPolicy } from "./interfaces/queue.interface.ts";
