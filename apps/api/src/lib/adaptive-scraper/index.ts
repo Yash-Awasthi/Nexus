@@ -619,11 +619,6 @@ export class SpiderCrawler {
 // Implements the same interface as Scrapling's RobotsTxtManager (MIT),
 // ported to TypeScript with no external parser dependency (regex-based).
 
-export interface RobotsDirectives {
-  canFetch: boolean;
-  crawlDelayMs: number | null;
-}
-
 /** Parse robots.txt text for a given user-agent (defaults to "*"). */
 function parseRobotsTxt(
   content: string,

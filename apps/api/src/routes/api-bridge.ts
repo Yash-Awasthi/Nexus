@@ -16,7 +16,6 @@
 
 import type { ServerResponse } from "node:http";
 
-import { AdaptiveScraper, HttpxEngine } from "@nexus/adaptive-scraper";
 import { isDockerAvailable } from "@nexus/code-repl";
 import { ULTRAPLINIAN_MODELS } from "@nexus/council/gauntlet";
 import { db } from "@nexus/db";
@@ -41,6 +40,7 @@ import { searchBrave, searchExa, searchSearxNG, searchSerper } from "@nexus/sear
 import { desc } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 
+import { AdaptiveScraper, HttpxEngine } from "../lib/adaptive-scraper/index.ts";
 import { writeChannel } from "../lib/channels.ts";
 import { costLogStore, trackCost, type CostEntry } from "../lib/cost-log.ts";
 import { sha256hex } from "../lib/crypto-utils.ts";

@@ -1,5 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-import { AdaptiveScraper, RobotsChecker, type ScrapeResult } from "@nexus/adaptive-scraper";
+import {
+  AdaptiveScraper,
+  RobotsChecker,
+  type ScrapeResult,
+} from "../../src/lib/adaptive-scraper/index.ts";
 import { describe, expect, it } from "vite-plus/test";
 
 import { importSite, sameSiteLinks } from "../../src/lib/site-import.ts";

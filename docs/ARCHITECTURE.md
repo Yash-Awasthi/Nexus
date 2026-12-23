@@ -141,8 +141,6 @@ list of files. Notable:
 ```mermaid
 graph LR
   pkg_api["@nexus/api"]
-  pkg_adaptive_scraper["@nexus/adaptive-scraper · packages/adaptive-scraper"]
-  pkg_api --> pkg_adaptive_scraper
   pkg_admin_gateway["@nexus/admin-gateway · packages/admin-gateway"]
   pkg_api --> pkg_admin_gateway
   pkg_agent_core["@nexus/agent-core · packages/agent-core"]
@@ -310,7 +308,6 @@ the count grows.
 
 | Package                      | Only consumer   |
 | ---------------------------- | --------------- |
-| `@nexus/adaptive-scraper`    | `@nexus/api`    |
 | `@nexus/admin-gateway`       | `@nexus/api`    |
 | `@nexus/auth`                | `@nexus/api`    |
 | `@nexus/billing`             | `@nexus/api`    |

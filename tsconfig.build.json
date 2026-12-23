@@ -2,9 +2,6 @@
   "files": [],
   "references": [
     {
-      "path": "packages/adaptive-scraper"
-    },
-    {
       "path": "packages/admin-gateway"
     },
     {

@@ -15,12 +15,12 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import type { AdaptiveScraper } from "@nexus/adaptive-scraper";
 import type { MemoryManager } from "@nexus/memory";
 import type { RetrievalSource, ScoredChunk, SourceRetrieverFn } from "@nexus/search/retrieval";
 import { UNTRUSTED_NOTE, screenUntrusted } from "@nexus/shared";
 import type { FastifyInstance } from "fastify";
 
+import type { AdaptiveScraper } from "../lib/adaptive-scraper/index.ts";
 import { gatherSources, type SourceSet } from "../lib/citations.ts";
 import { screenForPrompt } from "../lib/injection-classifier.ts";
 import { unsafeUrlReason } from "../lib/public-url.ts";

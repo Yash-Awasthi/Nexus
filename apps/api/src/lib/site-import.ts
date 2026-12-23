@@ -3,7 +3,11 @@
  * Crawl one website into pages of text: same-site links only, robots.txt obeyed,
  * a hard page cap. The knowledge-base import stores what this returns.
  */
-import { SpiderCrawler, type AdaptiveScraper, type RobotsChecker } from "@nexus/adaptive-scraper";
+import {
+  SpiderCrawler,
+  type AdaptiveScraper,
+  type RobotsChecker,
+} from "./adaptive-scraper/index.ts";
 
 interface ImportedPage {
   url: string;

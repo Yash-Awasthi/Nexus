@@ -9,7 +9,7 @@ import {
   ScrapeScheduler,
   SpiderCrawler,
   type ScrapeResult,
-} from "../src/index.ts";
+} from "../../../src/lib/adaptive-scraper/index.ts";
 
 // ── MockEngine ────────────────────────────────────────────────────────────────
 

@@ -25,7 +25,6 @@
 
 import crypto from "node:crypto";
 
-import { RobotsChecker, type AdaptiveScraper } from "@nexus/adaptive-scraper";
 import { chunkText, DocumentConsumer, type DocClass } from "@nexus/doc-pipeline";
 import type { LlmRole } from "@nexus/llm/drivers";
 import type { MemoryManager } from "@nexus/memory";
@@ -38,6 +37,7 @@ import {
 import { decompositionRetrieve, type SourceRetrieverFn } from "@nexus/search/retrieval";
 import type { FastifyInstance } from "fastify";
 
+import { RobotsChecker, type AdaptiveScraper } from "../lib/adaptive-scraper/index.ts";
 import { extractText, isImageType } from "../lib/extract-text.ts";
 import { createNotification } from "../lib/notifications-store.ts";
 import { claimable, ownsRow } from "../lib/owner.ts";
