@@ -177,8 +177,6 @@ graph LR
   pkg_api --> pkg_sdk
   pkg_search["@nexus/search · packages/search"]
   pkg_api --> pkg_search
-  pkg_search_orchestrator["@nexus/search-orchestrator · packages/search-orchestrator"]
-  pkg_api --> pkg_search_orchestrator
   pkg_session_sync["@nexus/session-sync · packages/session-sync"]
   pkg_api --> pkg_session_sync
   pkg_shared["@nexus/shared · packages/shared"]
@@ -272,17 +270,16 @@ so folding them into that consumer removes a `package.json` without a design deb
 A package with two consumers is a real boundary; these are candidates, in the order
 the count grows.
 
-| Package                      | Only consumer   |
-| ---------------------------- | --------------- |
-| `@nexus/billing`             | `@nexus/api`    |
-| `@nexus/doc-pipeline`        | `@nexus/api`    |
-| `@nexus/mcp-openapi`         | `@nexus/api`    |
-| `@nexus/pipeline-signal`     | `@nexus/worker` |
-| `@nexus/pty`                 | `@nexus/api`    |
-| `@nexus/sdk`                 | `@nexus/api`    |
-| `@nexus/search-orchestrator` | `@nexus/api`    |
-| `@nexus/session-sync`        | `@nexus/api`    |
-| `@nexus/worker`              | `@nexus/api`    |
+| Package                  | Only consumer   |
+| ------------------------ | --------------- |
+| `@nexus/billing`         | `@nexus/api`    |
+| `@nexus/doc-pipeline`    | `@nexus/api`    |
+| `@nexus/mcp-openapi`     | `@nexus/api`    |
+| `@nexus/pipeline-signal` | `@nexus/worker` |
+| `@nexus/pty`             | `@nexus/api`    |
+| `@nexus/sdk`             | `@nexus/api`    |
+| `@nexus/session-sync`    | `@nexus/api`    |
+| `@nexus/worker`          | `@nexus/api`    |
 
 #### `apps/api/src/lib` by domain
 

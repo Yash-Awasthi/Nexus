@@ -34,7 +34,6 @@ import {
   type LlmUsage,
 } from "@nexus/llm/drivers";
 import { FixedEmbedder, MemoryManager, createBestEmbedder, type IEmbedder } from "@nexus/memory";
-import { searchBrave, searchExa, searchSearxNG, searchSerper } from "@nexus/search-orchestrator";
 import { desc } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 
@@ -65,6 +64,12 @@ import {
 } from "../lib/provider-keys.ts";
 import { callerFetch, fetchPublic } from "../lib/public-url.ts";
 import { getTrace, listTraces } from "../lib/request-traces.ts";
+import {
+  searchBrave,
+  searchExa,
+  searchSearxNG,
+  searchSerper,
+} from "../lib/search-orchestrator/index.ts";
 // Event emitters push completion/failure into the per-user notification store.
 // (The HTTP surface for the store lives in routes/notifications.ts.)
 import { getCacheUserId, getUserDrivers } from "../lib/user-context.ts";

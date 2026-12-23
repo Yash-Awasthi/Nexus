@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, it, expect, vi } from "vite-plus/test";
-import { searchExa, searchBrave, searchSerper, type FetchLike } from "../src/index.ts";
+import {
+  searchExa,
+  searchBrave,
+  searchSerper,
+  type FetchLike,
+} from "../../../src/lib/search-orchestrator/index.ts";
 // ─────────────────────────────────────────────────────────────────────────────
 // §1.3 web-search providers — Exa / Brave / Serper
 // ─────────────────────────────────────────────────────────────────────────────

@@ -62,9 +62,6 @@
       "path": "packages/search"
     },
     {
-      "path": "packages/search-orchestrator"
-    },
-    {
       "path": "packages/session-sync"
     },
     {

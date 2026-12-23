@@ -23,7 +23,6 @@ import {
   type ResearchRunResult,
 } from "@nexus/agent-core/agents";
 import { BM25Reranker } from "@nexus/search/reranker";
-import { searchBrave, searchExa, searchSearxNG, searchSerper } from "@nexus/search-orchestrator";
 import type { FastifyInstance } from "fastify";
 
 import { globalFlags } from "../lib/feature-flags/index.ts";
@@ -38,6 +37,12 @@ import {
   type ResearchFinding,
   type SourceReference,
 } from "../lib/researcher/index.ts";
+import {
+  searchBrave,
+  searchExa,
+  searchSearxNG,
+  searchSerper,
+} from "../lib/search-orchestrator/index.ts";
 import { publish } from "../lib/webhooks.ts";
 import { requireAuth } from "../middleware/auth.ts";
 
