@@ -46,6 +46,7 @@ export async function orgGovernanceRoutes(app: FastifyInstance): Promise<void> {
     const response = await orgReply(reply, () =>
       upsertPolicy(ownerOf(request), request.params.id, request.body ?? {}),
     );
+    if (reply.statusCode >= 400) return response;
     // A budget change moves the stop line for real spend, so it is evidence rather than a preference.
     void emitAuditEvent(
       {
@@ -65,6 +66,7 @@ export async function orgGovernanceRoutes(app: FastifyInstance): Promise<void> {
       deletePolicy(ownerOf(request), request.params.id);
       return { ok: true };
     });
+    if (reply.statusCode >= 400) return response;
     void emitAuditEvent(
       {
         entityType: "budget_policy",

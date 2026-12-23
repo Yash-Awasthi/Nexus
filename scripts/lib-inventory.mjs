@@ -70,7 +70,6 @@ export const DOMAINS = [
 
 /** Modules with no test that names them. May only shrink. */
 export const UNTESTED = [
-  "audit-emitter",
   "board-client",
   "oauth-drivers",
   "plugin-host",

@@ -11,6 +11,7 @@ import type { SQL } from "drizzle-orm";
 import { desc, gte, lte, and, eq } from "drizzle-orm";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 
+import { chainHash, legacyPayloadHash, payloadHash } from "../lib/audit-emitter.ts";
 import { requireAuthWithTier } from "../middleware/auth.ts";
 
 /**
@@ -80,7 +81,6 @@ export async function auditRoutes(app: FastifyInstance): Promise<void> {
       preHandler: requireAuditReader,
     },
     async (_request, reply) => {
-      const { createHash, createHmac } = await import("node:crypto");
       const { asc } = await import("drizzle-orm");
 
       const auditKey = process.env.NEXUS_AUDIT_KEY ?? "nexus-dev-audit-key";
@@ -96,21 +96,12 @@ export async function auditRoutes(app: FastifyInstance): Promise<void> {
       let firstBroken: number | undefined;
 
       for (const entry of rows) {
-        // This must hash exactly what audit-emitter's payloadHash hashed when it wrote the row:
-        // a null payload is JSON.stringify(null) ("null"), not an empty object, and Object.keys
-        // on null would throw and turn the whole verification into a 500.
-        const payload = entry.payload ?? null;
-        const serialized =
-          payload && typeof payload === "object"
-            ? JSON.stringify(payload, Object.keys(payload as object).sort())
-            : JSON.stringify(payload);
-        const payloadHash = createHash("sha256").update(serialized).digest("hex");
-
-        const expected = createHmac("sha256", auditKey)
-          .update(prevChainHash + payloadHash)
-          .digest("hex");
-
-        if (expected !== entry.chainHash) {
+        // Accepting the older hash weakens nothing: an entry's HMAC fixes which one it was written
+        // with, so a nested edit to a newer entry matches neither.
+        const intact = [payloadHash, legacyPayloadHash].some(
+          (hash) => chainHash(auditKey, prevChainHash, hash(entry.payload)) === entry.chainHash,
+        );
+        if (!intact) {
           firstBroken = entry.sequence;
           break;
         }

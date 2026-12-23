@@ -30,7 +30,6 @@ test("the real tree is fully mapped and has no unlisted module", () => {
     measured.untested.filter(
       (name) =>
         ![
-          "audit-emitter",
           "board-client",
           "oauth-drivers",
           "plugin-host",
@@ -82,8 +81,8 @@ test("`lib/foo` does not cover `lib/foo-bar`, which is a different module", () =
 });
 
 test("an allowlisted module that gains a test is drift the other way", () => {
-  const dir = lib("audit-emitter");
-  const measured = report(dir, { text: 'import a from "../src/lib/audit-emitter.ts";', names: [] });
+  const dir = lib("board-client");
+  const measured = report(dir, { text: 'import a from "../src/lib/board-client.ts";', names: [] });
   assert.deepEqual(measured.untested, [], "the module is covered now");
-  assert.deepEqual(measured.stale, ["audit-emitter"], "so the allowlist must lose it");
+  assert.deepEqual(measured.stale, ["board-client"], "so the allowlist must lose it");
 });
