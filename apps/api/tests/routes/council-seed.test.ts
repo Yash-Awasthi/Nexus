@@ -13,6 +13,8 @@ const DB = "pglite://:memory:council-seed-test";
 process.env.NEXUS_JWT_SECRET = SECRET;
 process.env.DATABASE_URL = DB;
 process.env.NEXUS_SECRETS_KEY = "ab".repeat(32);
+// Nothing answers here, so a developer's own Ollama cannot seat itself in these tests.
+process.env.OLLAMA_BASE_URL = "http://127.0.0.1:9";
 process.env.NEXUS_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "nexus-council-seed-"));
 
 const { buildServer } = await import("../../src/server.ts");
@@ -98,6 +100,35 @@ it("tells an account with no keys that no key backs its seeded members", async (
   const res = await app.inject({ method: "GET", url: "/api/settings/council", headers });
   const members = res.json<{ members: (Member & { keySource?: string })[] }>().members;
   expect(members.every((m) => m.mode === "api" && m.keySource === "none")).toBe(true);
+});
+
+it("offers a local account the models installed in Ollama, and a remote one none of them", async () => {
+  const headers = await newUser();
+  const real = globalThis.fetch;
+  globalThis.fetch = (async (input: Parameters<typeof fetch>[0], init?: RequestInit) =>
+    String(input instanceof Request ? input.url : input).endsWith("/api/tags")
+      ? new Response(JSON.stringify({ models: [{ name: "llama3.2:3b" }, { name: "nomic-embed" }] }))
+      : real(input, init)) as typeof fetch;
+  const members = async (extra: object) =>
+    (
+      await app.inject({
+        method: "GET",
+        url: "/api/settings/council",
+        headers: { ...headers, ...extra },
+      })
+    ).json<{ members: (Member & { label: string; keySource: string })[] }>().members;
+  try {
+    const local = await members({});
+    // The one chat model answers twice, so there are two answers to compare.
+    expect(local.map((m) => [m.label, m.model, m.keySource])).toEqual([
+      ["llama3.2 A", "llama3.2:3b", "local"],
+      ["llama3.2 B", "llama3.2:3b", "local"],
+    ]);
+    const remote = await members({ "x-forwarded-for": "203.0.113.9" });
+    expect(remote.map((m) => m.provider)).toEqual(["openai", "gemini", "anthropic"]);
+  } finally {
+    globalThis.fetch = real;
+  }
 });
 
 it("reports the key behind each member it saves", async () => {

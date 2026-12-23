@@ -46,6 +46,7 @@ import { screenForPrompt } from "../lib/injection-classifier.ts";
 import { cachedDriver } from "../lib/llm-cache-driver.ts";
 import type { PersistentStore } from "../lib/persistent-store.ts";
 import { recordCouncilRun } from "../lib/routing-data.ts";
+import { isLocalRequest } from "../lib/server-drivers.ts";
 import { requireAuthWithTier } from "../middleware/auth.ts";
 
 /** A council member the client asked to answer. */
@@ -63,6 +64,8 @@ interface ChatRoutesDeps {
     providers: string[],
   ): Promise<{ registry: DriverRegistry; sources: Map<string, string> }>;
   defaultCouncil(): ChatMember[];
+  /** Members the server's own keys can seat; only asked for when the request is local. */
+  serverCouncil(): Promise<ChatMember[]>;
   sse: {
     headers: Record<string, string>;
     write(raw: ServerResponse, ev: unknown): void;
@@ -134,8 +137,11 @@ export async function chatRoutes(app: FastifyInstance, deps: ChatRoutesDeps): Pr
       members.map((m) => m.provider),
     );
     // A browser that never chose a council asks for the UI's built-in members; when this server
-    // holds none of their keys, NEXUS_DEFAULT_COUNCIL answers instead of an error.
-    const fallback = members.some((m) => reg.get(m.provider)) ? [] : deps.defaultCouncil();
+    // holds none of their keys, NEXUS_DEFAULT_COUNCIL answers instead of an error, and on the user's
+    // own machine so does whatever model the server itself can reach.
+    let fallback = members.some((m) => reg.get(m.provider)) ? [] : deps.defaultCouncil();
+    if (!fallback.length && !members.some((m) => reg.get(m.provider)) && isLocalRequest(request))
+      fallback = await deps.serverCouncil();
     if (fallback.length) {
       members = fallback;
       ({ registry: reg, sources } = await deps.buildChatRegistry(
@@ -150,7 +156,7 @@ export async function chatRoutes(app: FastifyInstance, deps: ChatRoutesDeps): Pr
     if (fallback.length)
       deps.sse.write(raw, {
         type: "notice",
-        message: `None of the chosen members has a key here, so the server's default council answers (${fallback.map((m) => m.label).join(", ")}). Add your own keys under Settings → Provider Keys.`,
+        message: `None of the models you chose has an API key, so these answered instead: ${fallback.map((m) => m.label).join(", ")}. To use your own, add a key in Settings, under Models & keys.`,
       });
     if (request.body.live === true) {
       const { writerRef, readerRef } = createChannel();
@@ -203,7 +209,7 @@ export async function chatRoutes(app: FastifyInstance, deps: ChatRoutesDeps): Pr
       deps.sse.write(raw, {
         type: "error",
         message:
-          "No configured providers match the requested council members. Add a key for one of them under Settings → Provider Keys.",
+          "None of the models you chose has an API key. Add one in Settings, under Models & keys.",
       });
       raw.end();
       return;

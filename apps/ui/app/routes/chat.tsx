@@ -21,7 +21,7 @@ import {
   VolumeX,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router";
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
 
 import type { Route } from "./+types/chat";
 
@@ -195,6 +195,7 @@ export default function Chat() {
   const { id: routeId } = useParams();
   const navigate = useNavigate();
   const [search] = useSearchParams();
+  const location = useLocation();
 
   const [council, setCouncil] = useState<CouncilMember[]>(() => loadCouncilMembers());
   const [archetypes, setArchetypes] = useState<ArchetypeOption[]>([]);
@@ -203,7 +204,6 @@ export default function Chat() {
   const [groups, setGroups] = useState<MsgGroup[]>([]);
   const [streaming, setStreaming] = useState(false);
   const streamingRef = useRef(false);
-  // Home's ask box hands its question over as ?q=.
   const [input, setInput] = useState(() => search.get("q") ?? "");
   /** Prompts the host is holding because the API was unreachable, when it can hold any. */
   const [queued, setQueued] = useState(0);
@@ -247,6 +247,8 @@ export default function Chat() {
   const mention = useContextMention();
   const { copied, copy } = useCopy();
 
+  const askedRef = useRef(false);
+  const sendRef = useRef<(text?: string) => Promise<void>>(async () => undefined);
   const councilRef = useRef(council);
   councilRef.current = council;
   const threadIdRef = useRef(threadId);
@@ -271,7 +273,16 @@ export default function Chat() {
 
   // ── Load council, archetypes, preferences, threads ──────────────────────────
   useEffect(() => {
-    void syncCouncilFromServer().then(setCouncil);
+    void syncCouncilFromServer().then((members) => {
+      setCouncil(members);
+      // A question typed on Home. Sent after the sync, because the models come from that list, and
+      // cleared first, because the browser keeps this state across a reload.
+      const ask = (location.state as { ask?: string } | null)?.ask;
+      if (!ask || askedRef.current) return;
+      askedRef.current = true;
+      navigate("/chat", { replace: true, state: null });
+      void sendRef.current(ask);
+    });
     void fetch("/api/archetypes")
       .then((r) => (r.ok ? r.json() : { archetypes: [] }))
       .then((d: { archetypes?: ArchetypeOption[] }) => setArchetypes(d.archetypes ?? []))
@@ -412,68 +423,72 @@ export default function Chat() {
   }, []);
 
   // ── Actions ──────────────────────────────────────────────────────────────────
-  const send = useCallback(async () => {
-    const prompt = input.trim();
-    if (!prompt || streamingRef.current) return;
-    streamingRef.current = true;
-    setStreaming(true);
-    setInput("");
-    const sentMentions = mentions.map(({ type, value }) => ({ type, value }));
-    setMentions([]);
+  const send = useCallback(
+    async (text?: string) => {
+      const prompt = (text ?? input).trim();
+      if (!prompt || streamingRef.current) return;
+      streamingRef.current = true;
+      setStreaming(true);
+      setInput("");
+      const sentMentions = mentions.map(({ type, value }) => ({ type, value }));
+      setMentions([]);
 
-    let id = threadIdRef.current;
-    if (!id) {
-      const title = threadTitle(prompt);
-      id = await createThread(title);
-      threadIdRef.current = id;
-      setThreadId(id);
-      setThreads((prev) => [{ id, title, updated_at: Date.now() }, ...prev]);
-      navigate(`/chat/${id}`, { replace: true });
-    }
+      let id = threadIdRef.current;
+      if (!id) {
+        const title = threadTitle(prompt);
+        id = await createThread(title);
+        threadIdRef.current = id;
+        setThreadId(id);
+        setThreads((prev) => [{ id, title, updated_at: Date.now() }, ...prev]);
+        navigate(`/chat/${id}`, { replace: true });
+      }
 
-    const round = groups.length + 1;
-    setGroups((prev) => [
-      ...prev,
-      {
-        id: crypto.randomUUID(),
-        round,
-        prompt,
-        opinions: {},
-        verdict: "",
-        error: "",
-        done: false,
-      },
-    ]);
-    try {
-      await deliberate({
-        threadId: id,
-        message: prompt,
-        round,
-        preamble: applySTM("", activeSTM),
-        mentions: sentMentions,
-        ...(templateId ? { templateId } : {}),
-      });
-    } catch (err) {
-      const raw = err instanceof Error ? err.message : "The deliberation failed.";
-      streamingRef.current = false;
-      setStreaming(false);
-      // A connection failure is the one case where the text is worth keeping: the host has a file
-      // and a flush timer, so the prompt goes there instead of only into an error message.
-      const held = isNetworkFailure(raw) ? await queueOffline(prompt, id) : null;
-      if (held !== null) setQueued(held);
-      const msg =
-        held !== null
-          ? queuedInsteadOfFailed(held)
-          : /\b40[13]\b/.test(raw)
-            ? "Your session expired. Sign in again, then resend."
-            : raw;
-      setGroups((prev) =>
-        prev.length
-          ? [...prev.slice(0, -1), { ...prev[prev.length - 1], error: msg, done: true }]
-          : prev,
-      );
-    }
-  }, [input, mentions, groups.length, activeSTM, templateId, navigate]);
+      const round = groups.length + 1;
+      setGroups((prev) => [
+        ...prev,
+        {
+          id: crypto.randomUUID(),
+          round,
+          prompt,
+          opinions: {},
+          verdict: "",
+          error: "",
+          done: false,
+        },
+      ]);
+      try {
+        await deliberate({
+          threadId: id,
+          message: prompt,
+          round,
+          preamble: applySTM("", activeSTM),
+          mentions: sentMentions,
+          ...(templateId ? { templateId } : {}),
+        });
+      } catch (err) {
+        const raw = err instanceof Error ? err.message : "The deliberation failed.";
+        streamingRef.current = false;
+        setStreaming(false);
+        // A connection failure is the one case where the text is worth keeping: the host has a file
+        // and a flush timer, so the prompt goes there instead of only into an error message.
+        const held = isNetworkFailure(raw) ? await queueOffline(prompt, id) : null;
+        if (held !== null) setQueued(held);
+        const msg =
+          held !== null
+            ? queuedInsteadOfFailed(held)
+            : /\b40[13]\b/.test(raw)
+              ? "Your session expired. Sign in again, then resend."
+              : raw;
+        setGroups((prev) =>
+          prev.length
+            ? [...prev.slice(0, -1), { ...prev[prev.length - 1], error: msg, done: true }]
+            : prev,
+        );
+      }
+    },
+    [input, mentions, groups.length, activeSTM, templateId, navigate],
+  );
+  sendRef.current = send;
 
   const stop = () => {
     streamingRef.current = false;

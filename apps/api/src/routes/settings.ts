@@ -14,6 +14,12 @@ import type { FastifyInstance } from "fastify";
 
 import type { PersistentStore } from "../lib/persistent-store.ts";
 import { listUserDrivers, listUserModels } from "../lib/provider-keys.ts";
+import {
+  isLocalRequest,
+  providerName,
+  seatAtLeastTwo,
+  serverCouncil,
+} from "../lib/server-drivers.ts";
 import { requireAuthWithTier } from "../middleware/auth.ts";
 
 /** Bridge-owned stores, defaults and validation the settings routes read. */
@@ -136,27 +142,37 @@ export async function settingsRoutes(
     },
   ];
 
-  /** Up to three providers the caller saved keys for; the catalogue seed when there are none. */
-  const seedCouncil = async (userId: string | undefined) => {
+  /**
+   * Up to three providers the caller saved keys for. With none, a local install offers the models
+   * its own server can reach, and a hosted one the catalogue seed.
+   */
+  const seedCouncil = async (userId: string | undefined, local: boolean) => {
     const drivers = await listUserDrivers(userId).catch(() => []);
     const named = new Map(
       (await listUserModels(userId).catch(() => [])).map((r) => [r.provider, r.models]),
     );
-    const members = drivers.slice(0, 3).map(({ id, driver }) => ({
-      id: `key-${id}`,
-      label: id,
+    let seated = seatAtLeastTwo(
+      drivers.slice(0, 3).flatMap(({ id, driver }) => {
+        const model = named.get(id)?.[0] ?? driver.model;
+        return model ? [{ label: providerName(id), provider: id, model }] : [];
+      }),
+    );
+    if (seated.length === 0 && local) seated = await serverCouncil();
+    if (seated.length === 0) return _COUNCIL_SEED_MEMBERS;
+    return seated.map((m, i) => ({
+      ...m,
+      id: `seed-${m.provider}-${i}`,
       enabled: true,
       mode: "api",
-      provider: id,
-      model: named.get(id)?.[0] ?? driver.model,
     }));
-    return members.length > 0 ? members : _COUNCIL_SEED_MEMBERS;
   };
 
   app.get("/settings/council", { preHandler: requireAuthWithTier }, async (request, reply) => {
     const uid = userIdOf(request);
     const stored = deps.councilStore.get(uid);
-    const seed = stored ? _COUNCIL_SEED_MEMBERS : await seedCouncil(request.nexusUserId);
+    const seed = stored
+      ? _COUNCIL_SEED_MEMBERS
+      : await seedCouncil(request.nexusUserId, isLocalRequest(request));
     const body = stored?.members ?? { members: seed };
     // Strip any legacy secret fields that may have been persisted before the
     // server-side sanitizer existed — never serve them back.

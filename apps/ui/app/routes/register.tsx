@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 
 import type { Route } from "./+types/register";
 
@@ -10,6 +10,7 @@ import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { useAuth } from "~/context/AuthContext";
+import { nextPath, withNext } from "~/lib/next-path";
 
 export function meta(_: Route.MetaArgs) {
   return [{ title: "Create account · Nexus" }];
@@ -18,6 +19,7 @@ export function meta(_: Route.MetaArgs) {
 export default function RegisterPage() {
   const navigate = useNavigate();
   const { login } = useAuth();
+  const next = nextPath(useSearchParams()[0]);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -45,10 +47,8 @@ export default function RegisterPage() {
       }
       await login(email, password);
       void fetch("/api/v1/auth/send-verification", { method: "POST" }).catch(() => undefined);
-      // A new account goes through the first-run wizard once.
-      navigate(localStorage.getItem("nexus_setup_done") === "1" ? "/dashboard" : "/setup", {
-        replace: true,
-      });
+      // Asks for an API key, unless this account can already reach a model.
+      navigate(next ?? "/setup", { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Registration failed. Please try again.");
     } finally {
@@ -62,7 +62,7 @@ export default function RegisterPage() {
       subtitle={
         <>
           Already have one?{" "}
-          <Link to="/login" className="text-primary hover:underline">
+          <Link to={withNext("/login", next)} className="text-primary hover:underline">
             Sign in
           </Link>
         </>
@@ -115,7 +115,7 @@ export default function RegisterPage() {
           Create account
         </Button>
         <p className="text-center text-xs text-muted-foreground">
-          Free. Models run on your own provider keys.
+          Nexus is free. You pay your model providers directly.
         </p>
       </form>
     </AuthShell>

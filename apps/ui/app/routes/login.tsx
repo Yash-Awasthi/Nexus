@@ -11,6 +11,7 @@ import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { refreshSession, useAuth, type HostSession } from "~/context/AuthContext";
 import { hostCan, hostInvoke } from "~/lib/host";
+import { nextPath, withNext } from "~/lib/next-path";
 import { passkeysSupported, signInWithPasskey } from "~/lib/passkeys";
 import { getSessionToken, setSessionToken } from "~/lib/session-token";
 
@@ -45,8 +46,8 @@ export default function LoginPage() {
   const [passkeys, setPasskeys] = useState(false);
   useEffect(() => setPasskeys(passkeysSupported()), []);
 
-  const next = searchParams.get("next");
-  const destination = next?.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
+  const next = nextPath(searchParams);
+  const destination = next ?? "/dashboard";
 
   // Redirect if already authenticated
   useEffect(() => {
@@ -87,7 +88,7 @@ export default function LoginPage() {
     setIsLoading(true);
     try {
       await login(email, password, mfaCode ?? undefined);
-      navigate("/dashboard");
+      navigate(destination);
     } catch (err) {
       if ((err as { code?: string }).code === "mfa_required") setMfaCode("");
       else setError(err instanceof Error ? err.message : "Sign in failed. Please try again.");
@@ -130,7 +131,7 @@ export default function LoginPage() {
         username: session.user.email ?? "You",
         ...(session.user.email ? { email: session.user.email } : {}),
       });
-      navigate("/dashboard");
+      navigate(destination);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Sign in failed. Please try again.");
     }
@@ -142,7 +143,7 @@ export default function LoginPage() {
       subtitle={
         <>
           New here?{" "}
-          <Link to="/register" className="text-primary hover:underline">
+          <Link to={withNext("/register", next)} className="text-primary hover:underline">
             Create an account
           </Link>
         </>

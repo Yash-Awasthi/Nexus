@@ -532,7 +532,8 @@ export function InboxCard({ refreshKey, open }: { refreshKey: number; open?: boo
       .catch((e: Error) => setError(e.message))
       .finally(load);
   };
-  if (!inbox?.total) return null;
+  // When the item that failed was the last one, its reason still has to be readable.
+  if (!inbox || (!inbox.total && !error)) return null;
   return (
     <details className="rounded-lg border bg-card p-3 text-sm" data-testid="org-inbox" open={open}>
       <summary className="cursor-pointer font-medium">

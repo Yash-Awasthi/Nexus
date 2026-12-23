@@ -52,6 +52,6 @@ describe("deliberateForUser with only a custom endpoint", () => {
 
   it("still asks for a key when the caller has no connection at all", async () => {
     connections = [];
-    await expect(deliberateForUser("user-1", request)).rejects.toThrow(/No API key configured/);
+    await expect(deliberateForUser("user-1", request)).rejects.toThrow(/No model has an API key/);
   });
 });

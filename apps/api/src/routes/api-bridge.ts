@@ -19,20 +19,7 @@ import type { ServerResponse } from "node:http";
 import { ULTRAPLINIAN_MODELS } from "@nexus/council/gauntlet";
 import { db } from "@nexus/db";
 import { auditLog } from "@nexus/db/schema";
-import {
-  DriverRegistry,
-  AnthropicDriver,
-  GroqDriver,
-  OllamaDriver,
-  GeminiDriver,
-  DeepSeekDriver,
-  MistralDriver,
-  OpenRouterDriver,
-  OpenAIDriver,
-  type LlmDriver,
-  type LlmRole,
-  type LlmUsage,
-} from "@nexus/llm/drivers";
+import { DriverRegistry, type LlmDriver, type LlmRole, type LlmUsage } from "@nexus/llm/drivers";
 import { FixedEmbedder, MemoryManager, createBestEmbedder, type IEmbedder } from "@nexus/memory";
 import { desc } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
@@ -72,6 +59,7 @@ import {
 } from "../lib/search-orchestrator/index.ts";
 // Event emitters push completion/failure into the per-user notification store.
 // (The HTTP surface for the store lives in routes/notifications.ts.)
+import { serverCouncil, serverRegistry } from "../lib/server-drivers.ts";
 import { getCacheUserId, getUserDrivers } from "../lib/user-context.ts";
 
 import { requireAdminRole as requireAdminRoleBridge } from "./admin-users.ts";
@@ -124,42 +112,7 @@ function sseWrite(raw: ServerResponse, ev: unknown): void {
 
 // ── Lazy-init packages ────────────────────────────────────────────────────────
 
-let _registry: DriverRegistry | null = null;
-function getRegistry(): DriverRegistry {
-  if (_registry) return _registry;
-  const reg = new DriverRegistry();
-  const envDrivers: [string, string, (apiKey: string) => LlmDriver][] = [
-    ["OPENAI_API_KEY", "openai", (apiKey) => new OpenAIDriver({ apiKey })],
-    ["GROQ_API_KEY", "groq", (apiKey) => new GroqDriver({ apiKey })],
-    ["ANTHROPIC_API_KEY", "anthropic", (apiKey) => new AnthropicDriver({ apiKey })],
-    ["GEMINI_API_KEY", "gemini", (apiKey) => new GeminiDriver({ apiKey })],
-    ["DEEPSEEK_API_KEY", "deepseek", (apiKey) => new DeepSeekDriver({ apiKey })],
-    ["MISTRAL_API_KEY", "mistral", (apiKey) => new MistralDriver({ apiKey })],
-    ["OPENROUTER_API_KEY", "openrouter", (apiKey) => new OpenRouterDriver({ apiKey })],
-  ];
-  // <NAME>S lists more keys for the same provider; each is its own chain entry (groq#2, …),
-  // so a key that hits its rate limit is benched and the next key answers.
-  for (const [envVar, id, make] of envDrivers) {
-    const keys = [
-      ...new Set(
-        [process.env[envVar], ...(process.env[`${envVar}S`] ?? "").split(",")]
-          .map((k) => k?.trim())
-          .filter((k): k is string => !!k),
-      ),
-    ];
-    keys.forEach((key, i) => reg.register(make(key), i === 0 ? id : `${id}#${i + 1}`));
-  }
-  // Local Ollama — always registered, no API credits required. Used as the
-  // default when NEXUS_LLM_PROVIDER=ollama, and as the final fallback otherwise.
-  reg.register(
-    new OllamaDriver({
-      baseUrl: process.env.OLLAMA_BASE_URL,
-      model: process.env.NEXUS_DEFAULT_MODEL ?? "qwen2.5:7b",
-    }),
-  );
-  _registry = reg;
-  return reg;
-}
+const getRegistry = serverRegistry;
 
 /** Which key backs a chat member — surfaced to the UI as a per-member hint. */
 type MemberKeySource = "user" | "oauth" | "env" | "local" | "none";
@@ -707,6 +660,7 @@ export async function apiBridgeRoutes(app: FastifyInstance): Promise<void> {
   const chatDeps = {
     buildChatRegistry,
     defaultCouncil,
+    serverCouncil,
     sse: { headers: SSE_HEADERS, write: sseWrite, liveChannels },
     prefsStore: _prefsStore,
     prefsDefaults: _prefsDefaults,

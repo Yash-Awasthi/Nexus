@@ -112,7 +112,8 @@ export default function Home() {
   const name = user?.username ?? user?.email?.split("@")[0] ?? "";
   const ask = () => {
     const q = question.trim();
-    navigate(q ? `/chat?q=${encodeURIComponent(q)}` : "/chat");
+    // Chat sends it straight away; asking twice for one question is a step nobody needs.
+    navigate("/chat", q ? { state: { ask: q } } : undefined);
   };
 
   const seated = council.filter((m) => m.enabled);

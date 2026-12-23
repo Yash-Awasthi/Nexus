@@ -53,6 +53,7 @@ import { hostCan } from "~/lib/host";
 import { installAuthFetch } from "~/lib/install-auth-fetch";
 import { useLocalPlane } from "~/lib/local-plane";
 import { navGroups, type NavEntry } from "~/lib/nav";
+import { withNext } from "~/lib/next-path";
 import "./app.css";
 
 // Attach the session's token to same-origin /api/* calls made via raw fetch
@@ -283,7 +284,10 @@ export default function App() {
     const setupDone = localStorage.getItem("nexus_setup_done") === "1";
     // A host-owned session is signed in without a stored profile.
     const signedIn = hostCan("localAccount") || !!localStorage.getItem("nexus_user");
-    if (!signedIn) navigate(setupDone ? "/login" : "/register", { replace: true });
+    if (!signedIn)
+      navigate(withNext(setupDone ? "/login" : "/register", location.pathname + location.search), {
+        replace: true,
+      });
   }, [location.pathname]);
 
   if (isBarePath(location.pathname)) {

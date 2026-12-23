@@ -26,7 +26,7 @@ export const DOMAINS = [
     domain: "models",
     why: "talks to a model provider or routes between them",
     match:
-      /^(llm-|model-|provider-keys|prompt-cache|semantic-cache|routing-data|oauth-|chat-safety|citations|injection-classifier|moderation-score|models-seed|comparison)/,
+      /^(llm-|model-|provider-keys|server-drivers|prompt-cache|semantic-cache|routing-data|oauth-|chat-safety|citations|injection-classifier|moderation-score|models-seed|comparison)/,
   },
   {
     domain: "skills",

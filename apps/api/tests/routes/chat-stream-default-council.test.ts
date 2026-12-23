@@ -78,8 +78,12 @@ it("answers with the server's default council when none of the requested members
     .map((l) => JSON.parse(l.slice(6)) as { type: string; message?: string; label?: string });
 
   expect(events.find((e) => e.type === "error")?.message).toBeUndefined();
-  expect(events.some((e) => e.type === "notice" && /default council/i.test(e.message ?? ""))).toBe(
-    true,
-  );
+  expect(
+    events.some(
+      (e) =>
+        e.type === "notice" &&
+        /these answered instead: open-model-a, open-model-b/.test(e.message ?? ""),
+    ),
+  ).toBe(true);
   expect([...new Set(asked)].sort()).toEqual(["open-model-a", "open-model-b"]);
 });

@@ -195,64 +195,28 @@ export function saveCouncilMembers(members: CouncilMember[]) {
 }
 
 /**
- * Merge server members with local state. The server copy is the durable,
- * cross-browser source; the local copy (written by the in-chat Settings panel,
- * which only persists locally) wins per-member where it differs, and any
- * local-only members (e.g. custom URLs) are appended.
- */
-function mergeCouncilMembers(server: CouncilMember[], local: CouncilMember[]): CouncilMember[] {
-  const byId = new Map(local.map((m) => [m.id, m]));
-  const merged = server.map((m) => {
-    const localM = byId.get(m.id);
-    if (!localM) return m;
-    // keySource is server-computed metadata (which key backs this member) — a
-    // stale local copy must never clobber the server's current answer.
-    const { keySource: _serverAuthored, ...localRest } = localM;
-    void _serverAuthored;
-    return { ...m, ...localRest };
-  });
-  const serverIds = new Set(server.map((m) => m.id));
-  for (const m of local) {
-    if (!serverIds.has(m.id)) merged.push(m);
-  }
-  return merged;
-}
-
-/**
- * Load the server-persisted council config (per authenticated user) and merge
- * it with the local copy. Falls back to the local copy (or defaults) when the
- * server is unreachable. Returns the merged member list and persists it back
- * to localStorage so chat can read it synchronously.
+ * Load the account's models from the server and keep a copy for chat to read synchronously. The
+ * server's list wins: a model removed in one browser must not come back from another's copy.
+ * Offline, the copy (or the defaults) stands in.
  */
 export async function syncCouncilFromServer(): Promise<CouncilMember[]> {
-  // Only an EXPLICIT local config (the nexus_council key exists) counts as a
-  // local override — the implicit defaults must never clobber the user's real
-  // server config on a fresh browser.
-  const hasLocal = localStorage.getItem(COUNCIL_KEY) !== null;
-  const local = hasLocal ? loadCouncilMembers() : [];
   try {
     const res = await fetch("/api/settings/council", {
       headers: { Accept: "application/json" },
     });
     if (!res.ok) return loadCouncilMembers();
-    const data = (await res.json()) as {
-      members?: CouncilMember[];
-      seeded?: boolean;
-    };
+    const data = (await res.json()) as { members?: CouncilMember[] };
     if (!Array.isArray(data.members)) return loadCouncilMembers();
-    // For a fresh (seeded) user the server config is authoritative and clean —
-    // don't append leftover local-only members (e.g. a previous account's
-    // custom members lingering in a reused browser). Users with a real server
-    // config keep local-only members so in-chat edits survive.
-    const localForMerge = data.seeded
-      ? local.filter((m) => data.members!.some((s) => s.id === m.id))
-      : local;
-    const merged = hasLocal ? mergeCouncilMembers(data.members, localForMerge) : data.members;
-    saveCouncilMembers(merged);
-    return merged;
+    saveCouncilMembers(data.members);
+    return data.members;
   } catch {
     return loadCouncilMembers();
   }
+}
+
+/** Whether at least one switched-on model has a key (or runs locally), so a question gets an answer. */
+export function canAnswer(members: CouncilMember[]): boolean {
+  return members.some((m) => m.enabled && !!m.keySource && m.keySource !== "none");
 }
 
 export function newMember(): CouncilMember {

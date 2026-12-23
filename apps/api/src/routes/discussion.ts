@@ -34,6 +34,7 @@ import { ANON_OWNER, loadArchetypeStore, resolveCouncilMembers } from "../lib/ar
 import { ownerIdFor } from "../lib/owner.ts";
 import { PersistentStore } from "../lib/persistent-store.ts";
 import { buildUserDriverRegistry } from "../lib/provider-keys.ts";
+import { isLocalRequest, serverCouncil, serverRegistry } from "../lib/server-drivers.ts";
 import { publish } from "../lib/webhooks.ts";
 import { requireAuthWithTier } from "../middleware/auth.ts";
 
@@ -220,7 +221,22 @@ export async function discussionRoutes(app: FastifyInstance): Promise<void> {
       ];
       const { registry } = await buildUserDriverRegistry(request.nexusUserId, providers);
 
-      const available = requested.filter((p) => registry.get(p.provider));
+      // On the user's own machine the server's keys and Ollama count as theirs.
+      let speakers = requested;
+      if (isLocalRequest(request)) {
+        const server = serverRegistry();
+        if (!requested.some((p) => registry.get(p.provider) ?? server.get(p.provider)))
+          speakers = await serverCouncil();
+        for (const id of [...speakers.map((p) => p.provider), supervisorTarget.provider]) {
+          const driver = server.get(id);
+          if (driver && id !== "ollama" && !registry.get(id)) registry.register(driver, id);
+        }
+        const ollama = server.get("ollama");
+        if (ollama && speakers.some((p) => p.provider === "ollama") && !registry.get("ollama"))
+          registry.register(ollama, "ollama");
+      }
+
+      const available = speakers.filter((p) => registry.get(p.provider));
       // With no supervisor asked for, one the caller cannot reach falls back to
       // a participant's model rather than refusing the discussion.
       if (!body.supervisorModel && !registry.get(supervisorTarget.provider) && available[0]) {
@@ -230,8 +246,7 @@ export async function discussionRoutes(app: FastifyInstance): Promise<void> {
         return reply.code(400).send({
           error: "no_provider_key",
           message:
-            "No configured provider covers the requested participants and supervisor. " +
-            "Add a key under Settings → Provider Keys.",
+            "None of the models you chose has an API key. Add one in Settings, under Models & keys.",
         });
       }
 

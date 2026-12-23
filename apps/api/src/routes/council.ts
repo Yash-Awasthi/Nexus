@@ -33,6 +33,7 @@ import { emitCouncilTranscript } from "../lib/council-transcript.ts";
 import { FailoverDriver } from "../lib/llm-failover.ts";
 import { ownerScope } from "../lib/owner.ts";
 import { buildUserDriverRegistry, listUserDrivers } from "../lib/provider-keys.ts";
+import { isLocalRequest, serverCouncil, serverRegistry } from "../lib/server-drivers.ts";
 import { requireAuth, requireAuthWithTier, getTierFromRequest } from "../middleware/auth.ts";
 
 // ── Council config ─────────────────────────────────────────────────────────────
@@ -224,9 +225,13 @@ class NoCouncilKeyError extends Error {}
 /**
  * Build a CouncilService backed by the authenticated user's own provider keys.
  * Strict: if the user has no key for the active council model's provider, throws
- * NoCouncilKeyError (surfaced as 400) rather than falling back to an env key.
+ * NoCouncilKeyError (surfaced as 400) rather than falling back to an env key. The one exception is
+ * a request from the machine Nexus runs on (`local`), which may use the server's own keys.
  */
-async function buildCouncilServiceForUser(userId: string | undefined): Promise<CouncilService> {
+async function buildCouncilServiceForUser(
+  userId: string | undefined,
+  local = false,
+): Promise<CouncilService> {
   const { registry, missing } = await buildUserDriverRegistry(userId, COUNCIL_PROVIDERS);
   let effectiveModel = COUNCIL_MODEL;
   // COUNCIL_MODEL is validated against COUNCIL_DRIVER_ALIASES at module load, so
@@ -269,9 +274,20 @@ async function buildCouncilServiceForUser(userId: string | undefined): Promise<C
           onResult: persistCouncilResult,
         });
       }
+      if (local) {
+        const server = await serverCouncil();
+        const chain = server.flatMap((m) => {
+          const driver = serverRegistry().get(m.provider);
+          return driver ? [{ id: m.provider, driver, model: m.model }] : [];
+        });
+        if (chain.length > 0)
+          return new CouncilService({
+            llm: new OwnDriversTransport(new FailoverDriver(chain)),
+            onResult: persistCouncilResult,
+          });
+      }
       throw new NoCouncilKeyError(
-        `No API key configured for the council provider "${councilProvider}". ` +
-          `Add one under Settings → Provider Keys.`,
+        "No model has an API key. Add one in Settings, under Models & keys.",
       );
     }
   }
@@ -438,7 +454,7 @@ export async function councilRoutes(app: FastifyInstance): Promise<void> {
       };
       let svc: CouncilService;
       try {
-        svc = await buildCouncilServiceForUser(request.nexusUserId);
+        svc = await buildCouncilServiceForUser(request.nexusUserId, isLocalRequest(request));
       } catch (err) {
         if (err instanceof NoCouncilKeyError)
           return reply.code(400).send({ ok: false, error: err.message });
@@ -503,7 +519,7 @@ export async function councilRoutes(app: FastifyInstance): Promise<void> {
 
       let svc: CouncilService;
       try {
-        svc = await buildCouncilServiceForUser(request.nexusUserId);
+        svc = await buildCouncilServiceForUser(request.nexusUserId, isLocalRequest(request));
       } catch (err) {
         if (err instanceof NoCouncilKeyError)
           return reply.code(400).send({ ok: false, error: err.message });
@@ -667,7 +683,7 @@ export async function councilRoutes(app: FastifyInstance): Promise<void> {
 
       let svc: CouncilService;
       try {
-        svc = await buildCouncilServiceForUser(request.nexusUserId);
+        svc = await buildCouncilServiceForUser(request.nexusUserId, isLocalRequest(request));
       } catch (err) {
         if (err instanceof NoCouncilKeyError)
           return reply.code(400).send({ ok: false, error: err.message });
