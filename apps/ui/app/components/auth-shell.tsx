@@ -19,25 +19,20 @@ export function AuthShell({
 }) {
   return (
     <div className="grid min-h-svh bg-background lg:grid-cols-2">
-      <aside className="relative hidden flex-col justify-between overflow-hidden border-r bg-muted/40 p-10 lg:flex">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,var(--color-primary)_0%,transparent_55%)] opacity-15"
-        />
-        <Link to="/" className="relative flex items-center gap-2">
+      <aside className="hidden flex-col justify-between border-r bg-sidebar p-10 lg:flex">
+        <Link to="/" className="flex items-center gap-2">
           <NexusMark className="size-8" />
           <span className="text-lg font-semibold tracking-tight">Nexus</span>
         </Link>
-        <blockquote className="relative max-w-md space-y-3">
-          <p className="text-2xl leading-snug font-medium tracking-tight">
-            “A single model agrees with itself. A council shows you the strongest objection before
-            you commit.”
+        <div className="max-w-md space-y-3">
+          <p className="text-2xl leading-snug font-semibold tracking-tight">
+            Ask several AI models one question and get one final answer.
           </p>
           <p className="text-sm text-muted-foreground">
-            Several models, each speaking as an archetype, argue — and a chair writes the answer
-            that survived.
+            Nexus lets the models check each other, then tells you what they agree on and where they
+            disagree.
           </p>
-        </blockquote>
+        </div>
       </aside>
       <main className="flex items-center justify-center p-4 sm:p-8">
         <div className="w-full max-w-sm">

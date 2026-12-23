@@ -245,31 +245,25 @@ export default function Costs() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <Card>
               <CardContent className="pt-4">
-                <p className="text-xs text-muted-foreground uppercase tracking-wide">
-                  Month-to-Date
-                </p>
+                <p className="text-xs text-muted-foreground">Month-to-Date</p>
                 <p className="text-2xl font-bold text-success">{fmt(mtd)}</p>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="pt-4">
-                <p className="text-xs text-muted-foreground uppercase tracking-wide">
-                  Week-to-Date
-                </p>
+                <p className="text-xs text-muted-foreground">Week-to-Date</p>
                 <p className="text-2xl font-bold">{fmt(wtd)}</p>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="pt-4">
-                <p className="text-xs text-muted-foreground uppercase tracking-wide">
-                  Year-to-Date
-                </p>
+                <p className="text-xs text-muted-foreground">Year-to-Date</p>
                 <p className="text-2xl font-bold">{fmt(ytd)}</p>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="pt-4">
-                <p className="text-xs text-muted-foreground uppercase tracking-wide">Requests</p>
+                <p className="text-xs text-muted-foreground">Requests</p>
                 <p className="text-2xl font-bold">{(dashboard?.requests ?? 0).toLocaleString()}</p>
               </CardContent>
             </Card>
@@ -456,23 +450,19 @@ export default function Costs() {
                 <div className="grid sm:grid-cols-3 gap-3">
                   <Card>
                     <CardContent className="pt-4">
-                      <p className="text-xs text-muted-foreground uppercase tracking-wide">
-                        Total spend
-                      </p>
+                      <p className="text-xs text-muted-foreground">Total spend</p>
                       <p className="text-2xl font-bold text-success">{fmt(org.totalUsd)}</p>
                     </CardContent>
                   </Card>
                   <Card>
                     <CardContent className="pt-4">
-                      <p className="text-xs text-muted-foreground uppercase tracking-wide">Seats</p>
+                      <p className="text-xs text-muted-foreground">Seats</p>
                       <p className="text-2xl font-bold">{org.seats}</p>
                     </CardContent>
                   </Card>
                   <Card>
                     <CardContent className="pt-4">
-                      <p className="text-xs text-muted-foreground uppercase tracking-wide">
-                        Per seat
-                      </p>
+                      <p className="text-xs text-muted-foreground">Per seat</p>
                       <p className="text-2xl font-bold">{fmt(org.perSeatUsd)}</p>
                     </CardContent>
                   </Card>

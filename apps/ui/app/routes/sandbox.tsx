@@ -651,9 +651,7 @@ export default function Sandbox() {
             {/* Right: output */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <p className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
-                  Output
-                </p>
+                <p className="text-sm font-medium text-muted-foreground">Output</p>
                 {result && (
                   <div className="flex items-center gap-2">
                     {source && (
@@ -893,9 +891,7 @@ export default function Sandbox() {
           {/* Right: past sessions */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                Runs this visit
-              </p>
+              <p className="text-xs font-medium text-muted-foreground">Runs this visit</p>
             </div>
             {agentSessions.length === 0 ? (
               <p className="text-xs text-muted-foreground text-center py-4">No sessions yet</p>

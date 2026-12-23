@@ -29,7 +29,7 @@ export default function NotFound() {
         <Compass className="size-7 text-muted-foreground" aria-hidden="true" />
       </div>
       <div className="space-y-2">
-        <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">404</p>
+        <p className="text-xs font-medium text-muted-foreground">404</p>
         <h1 className="text-2xl font-semibold tracking-tight">This page does not exist</h1>
         <p className="text-sm text-muted-foreground">
           Nothing is mapped to{" "}

@@ -91,7 +91,7 @@ function RunBars({ days }: { days: Overview["days"] }) {
     return <p className="text-sm text-muted-foreground">No runs in the last 14 days.</p>;
   return (
     <figure className="space-y-1">
-      <figcaption className="text-xs font-semibold uppercase text-muted-foreground">
+      <figcaption className="text-xs font-semibold text-muted-foreground">
         Runs, last 14 days
       </figcaption>
       <div className="flex h-24 items-end gap-0.5" aria-hidden>
@@ -266,7 +266,7 @@ export function OverviewPanel({
           ["Tasks done", o.tasks.done ?? 0],
         ].map(([label, v]) => (
           <div key={label} className="rounded-lg border bg-card p-3">
-            <p className="text-2xs uppercase text-muted-foreground">{label}</p>
+            <p className="text-2xs text-muted-foreground">{label}</p>
             <p className="font-mono text-xl">{v}</p>
           </div>
         ))}
@@ -275,7 +275,7 @@ export function OverviewPanel({
       <div className="grid gap-4 sm:grid-cols-2">
         <RunBars days={o.days} />
         <div className="space-y-2">
-          <p className="flex items-center gap-2 text-xs font-semibold uppercase text-muted-foreground">
+          <p className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
             <Wallet className="size-4" aria-hidden /> Spend
           </p>
           <dl className="grid grid-cols-3 gap-2 font-mono text-sm">
@@ -541,7 +541,7 @@ export function InboxCard({ refreshKey, open }: { refreshKey: number; open?: boo
       <div className="mt-2 space-y-2">
         {inbox.companies.map((c) => (
           <div key={c.companyId}>
-            <p className="text-xs font-semibold uppercase text-muted-foreground">{c.name}</p>
+            <p className="text-xs font-semibold text-muted-foreground">{c.name}</p>
             <ul className="space-y-2">
               {c.items.map((i) => (
                 <li key={i.text} className="rounded border p-2" data-testid="inbox-item">

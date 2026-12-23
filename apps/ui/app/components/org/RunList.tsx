@@ -96,7 +96,7 @@ function RunSheet({
             )}
             {run.outcome && (
               <div className="rounded-lg border bg-muted/30 p-3">
-                <p className="text-xs font-semibold uppercase text-muted-foreground">Outcome</p>
+                <p className="text-xs font-semibold text-muted-foreground">Outcome</p>
                 <p>
                   {run.outcome.status ?? "no status"}
                   {run.outcome.summary ? ` — ${run.outcome.summary}` : ""}
@@ -111,7 +111,7 @@ function RunSheet({
             {manage && run.replayable && !LIVE.has(run.status) && <ReplayBox runId={run.id} />}
             {run.steps.length > 0 && (
               <div>
-                <p className="text-xs font-semibold uppercase text-muted-foreground">Model calls</p>
+                <p className="text-xs font-semibold text-muted-foreground">Model calls</p>
                 <ul
                   className="mt-1 divide-y rounded-lg border font-mono text-xs"
                   aria-label="Model calls"
@@ -133,7 +133,7 @@ function RunSheet({
               </div>
             )}
             <div>
-              <p className="text-xs font-semibold uppercase text-muted-foreground">Log</p>
+              <p className="text-xs font-semibold text-muted-foreground">Log</p>
               <ol
                 className="mt-1 max-h-96 space-y-1 overflow-y-auto rounded-lg border bg-muted/20 p-2 font-mono text-xs"
                 aria-label="Run log"
@@ -188,7 +188,7 @@ function ReplayBox({ runId }: { runId: string }) {
 
   return (
     <div className="space-y-2 rounded-lg border p-3">
-      <p className="text-xs font-semibold uppercase text-muted-foreground">Replay</p>
+      <p className="text-xs font-semibold text-muted-foreground">Replay</p>
       <div className="flex gap-2">
         <Input
           aria-label="Model to replay on"
@@ -339,7 +339,7 @@ export function TaskReplayBox({ taskId }: { taskId: string }) {
 
   return (
     <div className="space-y-2 rounded-lg border p-3" data-testid="task-replay">
-      <p className="text-xs font-semibold uppercase text-muted-foreground">Replay the whole task</p>
+      <p className="text-xs font-semibold text-muted-foreground">Replay the whole task</p>
       <div className="flex gap-2">
         <Input
           aria-label="Model to replay the task on"

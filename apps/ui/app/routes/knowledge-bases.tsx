@@ -283,7 +283,7 @@ function KBDetail({
                 )}
               </div>
               <span className="text-xs text-muted-foreground shrink-0">{doc.size}</span>
-              <Badge variant="outline" className="text-3xs uppercase shrink-0">
+              <Badge variant="outline" className="text-3xs shrink-0">
                 {doc.type}
               </Badge>
               <Button

@@ -196,7 +196,7 @@ export default function LoginPage() {
                 maxLength={11}
                 value={mfaCode}
                 onChange={(e) => setMfaCode(e.target.value.replace(/[^0-9A-Za-z-]/g, ""))}
-                className="h-10 font-mono tracking-widest"
+                className="h-10 font-mono"
                 autoFocus
                 required
               />

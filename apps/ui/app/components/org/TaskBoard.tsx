@@ -287,7 +287,7 @@ export function TaskBoard({
               className="w-[80vw] shrink-0 snap-start rounded-xl bg-muted/40 p-2 sm:w-64 lg:w-auto lg:min-w-40 lg:flex-1"
               data-testid={`column-${col.status}`}
             >
-              <h3 className="flex items-center justify-between px-1 pb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <h3 className="flex items-center justify-between px-1 pb-2 text-xs font-semibold text-muted-foreground">
                 {col.label}
                 <span className="font-mono">{items.length}</span>
               </h3>
@@ -346,7 +346,7 @@ export function TaskBoard({
         {(detail, reload) => (
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold uppercase text-muted-foreground">Runs</p>
+              <p className="text-xs font-semibold text-muted-foreground">Runs</p>
               {manage &&
                 detail.task.assigneeAgentId &&
                 !detail.task.checkoutRunId &&

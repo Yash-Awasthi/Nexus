@@ -1,11 +1,11 @@
 {
-  "name": "Nexus — Multi-Agent AI Council",
+  "name": "Nexus",
   "short_name": "Nexus",
-  "description": "Production-grade multi-agent AI orchestration platform",
+  "description": "Ask several AI models one question and get one final answer.",
   "start_url": "/dashboard",
   "display": "standalone",
-  "background_color": "#09090b",
-  "theme_color": "#09090b",
+  "background_color": "#ffffff",
+  "theme_color": "#17694a",
   "orientation": "any",
   "icons": [
     {
@@ -24,18 +24,28 @@
   "screenshots": [],
   "shortcuts": [
     {
-      "name": "New Chat",
-      "short_name": "Chat",
-      "description": "Start a new council deliberation",
+      "name": "New question",
+      "short_name": "Ask",
+      "description": "Ask several models a question",
       "url": "/chat",
-      "icons": [{ "src": "/favicon.svg", "sizes": "any" }]
+      "icons": [
+        {
+          "src": "/favicon.svg",
+          "sizes": "any"
+        }
+      ]
     },
     {
       "name": "Workflows",
       "short_name": "Workflows",
       "description": "Open the workflow builder",
       "url": "/workflows",
-      "icons": [{ "src": "/favicon.svg", "sizes": "any" }]
+      "icons": [
+        {
+          "src": "/favicon.svg",
+          "sizes": "any"
+        }
+      ]
     }
   ]
 }

@@ -17,7 +17,7 @@ import {
   CircleCheck,
   CircleX,
   Clock,
-  Sparkles,
+  Minimize2,
   Save,
   RefreshCw,
 } from "lucide-react";
@@ -1221,7 +1221,7 @@ export default function SkillsPage() {
                 setCompressError(null);
               }}
             >
-              <Sparkles className="size-4" />
+              <Minimize2 className="size-4" />
               Compress for Task ({mergeSelected.size})
             </Button>
             <Button size="sm" className="gap-2" onClick={() => setAddOpen(true)}>
@@ -1509,7 +1509,7 @@ export default function SkillsPage() {
         <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Sparkles className="size-4" />
+              <Minimize2 className="size-4" />
               Compress {mergeSelected.size} Skills for a Task
             </DialogTitle>
             <DialogDescription className="text-xs">
@@ -1572,7 +1572,7 @@ export default function SkillsPage() {
                     </>
                   ) : (
                     <>
-                      <Sparkles className="size-4" />
+                      <Minimize2 className="size-4" />
                       Compress
                     </>
                   )}

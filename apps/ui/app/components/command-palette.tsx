@@ -358,7 +358,7 @@ export function CommandPalette() {
               return (
                 <div key={command.id}>
                   {showsGroup && (
-                    <p className="px-3 pt-2 pb-1 text-2xs font-medium tracking-wide text-muted-foreground uppercase">
+                    <p className="px-3 pt-2 pb-1 text-2xs font-medium text-muted-foreground">
                       {groupLabel}
                     </p>
                   )}

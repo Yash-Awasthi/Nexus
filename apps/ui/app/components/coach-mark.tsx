@@ -36,9 +36,9 @@ export function CoachMark({ page }: { page: string }) {
     <div
       role="note"
       aria-label={mark.title}
-      className="flex gap-3 rounded-lg border border-dashed bg-muted/40 p-3 text-sm print:hidden"
+      className="flex gap-3 rounded-lg border bg-muted p-3 text-sm print:hidden"
     >
-      <Lightbulb className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
+      <Lightbulb className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       <div className="min-w-0 space-y-1">
         <p className="font-medium">{mark.title}</p>
         <p className="text-muted-foreground">{mark.body}</p>

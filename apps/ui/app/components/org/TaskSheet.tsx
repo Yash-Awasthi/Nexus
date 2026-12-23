@@ -126,7 +126,7 @@ export function TaskSheet({
 
             {(detail.why.tasks.length > 0 || detail.why.goals.length > 0) && (
               <div className="rounded-lg border bg-muted/30 p-3" aria-label="Why this task exists">
-                <p className="mb-1 text-xs font-semibold uppercase text-muted-foreground">Why</p>
+                <p className="mb-1 text-xs font-semibold text-muted-foreground">Why</p>
                 <ul className="space-y-0.5 text-xs">
                   {detail.why.tasks.map((p) => (
                     <li key={p.id}>
@@ -225,7 +225,7 @@ export function TaskSheet({
 
             {detail.openBlockers.length > 0 && (
               <div>
-                <p className="text-xs font-semibold uppercase text-muted-foreground">Waiting on</p>
+                <p className="text-xs font-semibold text-muted-foreground">Waiting on</p>
                 <ul className="mt-1 space-y-1">
                   {detail.openBlockers.map((b) => (
                     <li key={b.id}>
@@ -241,7 +241,7 @@ export function TaskSheet({
 
             {detail.subtasks.length > 0 && (
               <div>
-                <p className="text-xs font-semibold uppercase text-muted-foreground">
+                <p className="text-xs font-semibold text-muted-foreground">
                   Subtasks {detail.subtasks.filter((s) => s.status === "done").length}/
                   {detail.subtasks.length}
                 </p>
@@ -283,7 +283,7 @@ export function TaskSheet({
             )}
 
             <div>
-              <p className="text-xs font-semibold uppercase text-muted-foreground">Thread</p>
+              <p className="text-xs font-semibold text-muted-foreground">Thread</p>
               <ol className="mt-2 space-y-2" aria-label="Comments">
                 {detail.comments.map((c) => (
                   <li key={c.id} className="rounded-lg border p-2">
@@ -352,9 +352,7 @@ function DiscussBox({
     setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
   return (
     <fieldset className="rounded-lg border p-3">
-      <legend className="px-1 text-xs font-semibold uppercase text-muted-foreground">
-        Discuss
-      </legend>
+      <legend className="px-1 text-xs font-semibold text-muted-foreground">Discuss</legend>
       <div className="flex flex-wrap gap-3">
         {agents.map((a) => (
           <label key={a.id} className="flex items-center gap-1 text-sm">

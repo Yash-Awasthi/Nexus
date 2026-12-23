@@ -297,7 +297,7 @@ export default function McpServersPage() {
                   <div className="min-w-0 space-y-0.5">
                     <CardTitle className="flex items-center gap-2 text-base">
                       <span className="truncate">{s.name}</span>
-                      <Badge variant="outline" className="shrink-0 uppercase">
+                      <Badge variant="outline" className="shrink-0">
                         {s.transportType}
                       </Badge>
                       {s.status && (
@@ -390,7 +390,7 @@ export default function McpServersPage() {
                 </SelectTrigger>
                 <SelectContent>
                   {TRANSPORTS.map((t) => (
-                    <SelectItem key={t} value={t} className="uppercase">
+                    <SelectItem key={t} value={t} className="">
                       {t}
                     </SelectItem>
                   ))}

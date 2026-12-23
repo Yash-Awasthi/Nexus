@@ -67,17 +67,17 @@ export function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className={cn("rounded-xl border bg-card", className)}>
+    <section className={className}>
       {(title || actions) && (
-        <div className="flex flex-wrap items-start justify-between gap-2 border-b px-4 py-3 sm:px-5">
+        <div className="flex flex-wrap items-start justify-between gap-2 border-b pb-2">
           <div className="space-y-0.5">
-            {title && <h2 className="text-sm font-semibold">{title}</h2>}
-            {description && <p className="text-xs text-muted-foreground">{description}</p>}
+            {title && <h2 className="text-base font-semibold">{title}</h2>}
+            {description && <p className="text-sm text-muted-foreground">{description}</p>}
           </div>
           {actions && <div className="flex items-center gap-2">{actions}</div>}
         </div>
       )}
-      <div className="px-4 py-3 sm:px-5">{children}</div>
+      <div className="py-3">{children}</div>
     </section>
   );
 }
@@ -100,7 +100,7 @@ export function SettingRow({
         <label htmlFor={htmlFor} className="text-sm font-medium">
           {label}
         </label>
-        {description && <p className="text-xs text-muted-foreground">{description}</p>}
+        {description && <p className="text-sm text-muted-foreground">{description}</p>}
       </div>
       <div className="shrink-0">{children}</div>
     </div>
@@ -123,15 +123,11 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center rounded-xl border border-dashed px-6 py-12 text-center",
+        "flex flex-col items-center rounded-xl border px-6 py-10 text-center",
         className,
       )}
     >
-      {Icon && (
-        <div className="mb-3 flex size-10 items-center justify-center rounded-full bg-muted">
-          <Icon className="size-5 text-muted-foreground" />
-        </div>
-      )}
+      {Icon && <Icon className="mb-3 size-5 text-muted-foreground" aria-hidden="true" />}
       <p className="text-sm font-medium">{title}</p>
       {description && <p className="mt-1 max-w-sm text-sm text-muted-foreground">{description}</p>}
       {action && <div className="mt-4">{action}</div>}

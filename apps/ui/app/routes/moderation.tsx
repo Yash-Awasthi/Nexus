@@ -178,9 +178,7 @@ function CheckTab() {
 
             {result.scores && Object.keys(result.scores).length > 0 && (
               <div className="space-y-2">
-                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                  Category Scores
-                </p>
+                <p className="text-xs font-medium text-muted-foreground">Category Scores</p>
                 {Object.entries(result.scores).map(([cat, score]) => (
                   <CategoryScore
                     key={cat}

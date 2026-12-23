@@ -13,7 +13,6 @@ import {
   Radio,
   Settings2,
   SlidersHorizontal,
-  Sparkles,
   Square,
   Trash2,
   TriangleAlert,
@@ -1130,7 +1129,7 @@ function Round({
       {labels.length > 0 && (
         <>
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+            <span className="text-xs font-medium text-muted-foreground">
               Round {group.round} · {labels.length} perspectives
             </span>
             {group.liveUrl && (
@@ -1184,7 +1183,6 @@ function Round({
       {(group.verdict || live) && (
         <div className="rounded-xl border border-primary/30 bg-primary/5 p-4 sm:p-5">
           <div className="mb-2 flex flex-wrap items-center gap-1">
-            <Sparkles className="size-4 text-primary" />
             <span className="mr-auto text-sm font-semibold">Synthesis</span>
             {group.verdict && (
               <>
@@ -1316,7 +1314,7 @@ function MemberCard({
             {opinionParts(text).map((part, i) => (
               <div key={i} className="space-y-2">
                 {i > 0 && (
-                  <p className="flex items-center gap-2 text-2xs font-medium tracking-wide text-muted-foreground uppercase">
+                  <p className="flex items-center gap-2 text-2xs font-medium text-muted-foreground">
                     <span className="h-px flex-1 bg-border" /> After reading the others
                     <span className="h-px flex-1 bg-border" />
                   </p>
@@ -1324,9 +1322,7 @@ function MemberCard({
                 {part.body && <Markdown text={part.body} />}
                 {part.final && (
                   <div className="rounded-lg border-l-2 border-primary bg-primary/5 px-3 py-2">
-                    <p className="text-2xs font-medium tracking-wide text-primary uppercase">
-                      Final position
-                    </p>
+                    <p className="text-2xs font-medium text-primary">Final position</p>
                     <Markdown text={part.final} />
                   </div>
                 )}

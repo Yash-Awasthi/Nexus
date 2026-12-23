@@ -368,9 +368,7 @@ function RuntimeFields({
 
   return (
     <fieldset className="grid gap-2 rounded-lg border p-3">
-      <legend className="px-1 text-xs font-semibold uppercase text-muted-foreground">
-        Runtime
-      </legend>
+      <legend className="px-1 text-xs font-semibold text-muted-foreground">Runtime</legend>
       <select
         aria-label="Runtime"
         className={selectClass}
@@ -523,9 +521,7 @@ function HeartbeatFields({
   const mode = value.cron ? "cron" : "interval";
   return (
     <fieldset className="grid gap-2 rounded-lg border p-3">
-      <legend className="px-1 text-xs font-semibold uppercase text-muted-foreground">
-        Heartbeat
-      </legend>
+      <legend className="px-1 text-xs font-semibold text-muted-foreground">Heartbeat</legend>
       <label className="flex items-center justify-between gap-3 text-sm">
         <span>Wake when a task is assigned or commented on</span>
         <Switch

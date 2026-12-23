@@ -47,7 +47,7 @@ export function ProjectInstructions({ projectId }: ProjectInstructionsProps) {
           style={{
             fontSize: 11,
             color: "var(--muted-foreground)",
-            textTransform: "uppercase",
+            textTransform: "",
             letterSpacing: "1px",
           }}
         >

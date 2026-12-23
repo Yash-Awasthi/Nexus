@@ -192,9 +192,7 @@ export default function WorkspacesPage() {
             </ul>
             {invitations.length > 0 && (
               <div className="space-y-1">
-                <p className="text-xs font-semibold uppercase text-muted-foreground">
-                  Pending invitations
-                </p>
+                <p className="text-xs font-semibold text-muted-foreground">Pending invitations</p>
                 <ul aria-label="Pending invitations" className="space-y-1 text-sm">
                   {invitations.map((i) => (
                     <li key={i.id} className="flex items-center justify-between gap-2">

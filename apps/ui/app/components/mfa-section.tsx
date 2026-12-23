@@ -103,7 +103,7 @@ export function MfaSection() {
           maxLength={6}
           value={code}
           onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-          className="w-32 font-mono tracking-widest"
+          className="w-32 font-mono"
         />
       </div>
       <Button type="submit" size="sm" disabled={busy || code.length !== 6}>

@@ -66,7 +66,7 @@ function ModelScorecard({ agentId, onSwitched }: { agentId: string; onSwitched: 
       .catch((e: Error) => setError(e.message));
   return (
     <div className="space-y-2" data-testid="model-scorecard">
-      <p className="text-xs font-semibold uppercase text-muted-foreground">Models</p>
+      <p className="text-xs font-semibold text-muted-foreground">Models</p>
       <div className="overflow-x-auto">
         <table className="w-full text-xs">
           <thead className="text-left text-muted-foreground">
@@ -168,7 +168,7 @@ function ConfigHistory({ agent, onRestored }: { agent: Agent; onRestored: () => 
       .catch((e: Error) => setError(e.message));
   return (
     <div className="space-y-2" data-testid="config-history">
-      <p className="text-xs font-semibold uppercase text-muted-foreground">Config history</p>
+      <p className="text-xs font-semibold text-muted-foreground">Config history</p>
       <ul className="space-y-1">
         {revs.slice(0, 10).map((r) => {
           const changed = Object.keys(r.config).filter(
@@ -293,7 +293,7 @@ export function AgentSheet({
                     ["Runs", `${rec.succeeded}/${rec.runs}`],
                   ].map(([label, v]) => (
                     <div key={label} className="rounded-lg border bg-card p-2">
-                      <p className="text-3xs uppercase text-muted-foreground">{label}</p>
+                      <p className="text-3xs text-muted-foreground">{label}</p>
                       <p className="font-mono">{v}</p>
                     </div>
                   ))}
@@ -341,7 +341,7 @@ export function AgentSheet({
             )}
             <ConfigHistory agent={agent} onRestored={() => onChanged?.()} />
             <div>
-              <p className="mb-1 text-xs font-semibold uppercase text-muted-foreground">Runs</p>
+              <p className="mb-1 text-xs font-semibold text-muted-foreground">Runs</p>
               <RunList
                 companyId={companyId}
                 agents={agents}

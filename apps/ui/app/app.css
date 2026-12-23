@@ -77,107 +77,106 @@
 }
 
 :root {
-  /* Light: cool neutral surfaces, one indigo accent */
-  --background: oklch(0.992 0.002 265);
-  --foreground: oklch(0.21 0.012 265);
+  /* Light: white page, neutral greys, one green accent for actions and status. */
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.235 0.008 165);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.21 0.012 265);
+  --card-foreground: oklch(0.235 0.008 165);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.21 0.012 265);
-  --primary: oklch(0.52 0.2 268);
-  --primary-foreground: oklch(0.99 0.005 268);
-  --secondary: oklch(0.96 0.004 265);
-  --secondary-foreground: oklch(0.25 0.012 265);
-  --muted: oklch(0.96 0.004 265);
-  --muted-foreground: oklch(0.5 0.014 265);
-  --accent: oklch(0.95 0.012 268);
-  --accent-foreground: oklch(0.25 0.03 268);
-  --destructive: oklch(0.58 0.22 25);
+  --popover-foreground: oklch(0.235 0.008 165);
+  --primary: oklch(0.465 0.09 163);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.958 0.004 165);
+  --secondary-foreground: oklch(0.28 0.008 165);
+  --muted: oklch(0.965 0.003 165);
+  --muted-foreground: oklch(0.485 0.012 165);
+  --accent: oklch(0.95 0.013 165);
+  --accent-foreground: oklch(0.235 0.008 165);
+  --destructive: oklch(0.53 0.19 27);
   /* Tinted banner surfaces: a destructive or success message needs a background that is
      recognisably itself without becoming the text colour. */
   --destructive-surface: oklch(0.96 0.03 25);
   --success-surface: oklch(0.96 0.03 155);
   --warning-surface: oklch(0.97 0.03 85);
-  --success: oklch(0.52 0.14 155);
-  --warning: oklch(0.55 0.15 70);
-  --border: oklch(0.91 0.005 265);
-  --input: oklch(0.89 0.006 265);
-  --ring: oklch(0.52 0.2 268);
-  --chart-1: oklch(0.52 0.2 268);
-  --chart-2: oklch(0.62 0.14 200);
-  --chart-3: oklch(0.66 0.15 150);
-  --chart-4: oklch(0.72 0.15 70);
-  --chart-5: oklch(0.6 0.2 20);
+  --success: oklch(0.49 0.11 155);
+  --warning: oklch(0.52 0.11 70);
+  --border: oklch(0.905 0.006 165);
+  --input: oklch(0.82 0.008 165);
+  --ring: oklch(0.465 0.09 163);
+  --chart-1: oklch(0.465 0.09 163);
+  --chart-2: oklch(0.58 0.1 235);
+  --chart-3: oklch(0.64 0.12 110);
+  --chart-4: oklch(0.7 0.13 70);
+  --chart-5: oklch(0.58 0.15 25);
   /*
-   * Categorical hues: the identity colours for entity types, provider glyphs and landing-scene
-   * speakers. They exist as tokens because the alternative is a literal in a component, which is
-   * exactly what the token rule forbids — and because a category colour must not change when the
-   * theme does. Same hue in both themes, tuned lightness for each.
+   * Categorical hues: the identity colours for entity types and provider glyphs. They exist as tokens
+   * because the alternative is a literal in a component, which is exactly what the token rule forbids.
+   * Same hue in both themes, tuned lightness for each. None is violet, so none reads as an accent.
    */
-  --cat-1: oklch(0.55 0.18 275);
-  --cat-2: oklch(0.68 0.12 210);
-  --cat-3: oklch(0.68 0.14 155);
-  --cat-4: oklch(0.62 0.2 300);
-  --cat-5: oklch(0.66 0.18 355);
-  --cat-6: oklch(0.72 0.15 85);
-  --cat-7: oklch(0.6 0.16 25);
-  --cat-8: oklch(0.58 0.03 265);
+  --cat-1: oklch(0.54 0.12 245);
+  --cat-2: oklch(0.6 0.1 205);
+  --cat-3: oklch(0.58 0.12 155);
+  --cat-4: oklch(0.6 0.12 110);
+  --cat-5: oklch(0.6 0.14 350);
+  --cat-6: oklch(0.66 0.13 80);
+  --cat-7: oklch(0.58 0.14 30);
+  --cat-8: oklch(0.56 0.01 160);
   --radius: 0.5rem;
-  --sidebar: oklch(0.975 0.003 265);
-  --sidebar-foreground: oklch(0.3 0.012 265);
-  --sidebar-primary: oklch(0.52 0.2 268);
-  --sidebar-primary-foreground: oklch(0.99 0.005 268);
-  --sidebar-accent: oklch(0.935 0.006 265);
-  --sidebar-accent-foreground: oklch(0.18 0.012 265);
-  --sidebar-border: oklch(0.91 0.005 265);
-  --sidebar-ring: oklch(0.52 0.2 268);
+  --sidebar: oklch(0.977 0.003 165);
+  --sidebar-foreground: oklch(0.42 0.012 165);
+  --sidebar-primary: oklch(0.465 0.09 163);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.94 0.014 165);
+  --sidebar-accent-foreground: oklch(0.235 0.008 165);
+  --sidebar-border: oklch(0.905 0.006 165);
+  --sidebar-ring: oklch(0.465 0.09 163);
 }
 
 .dark {
-  --background: oklch(0.155 0.006 265);
-  --foreground: oklch(0.95 0.004 265);
-  --card: oklch(0.185 0.007 265);
-  --card-foreground: oklch(0.95 0.004 265);
-  --popover: oklch(0.2 0.008 265);
-  --popover-foreground: oklch(0.95 0.004 265);
-  --primary: oklch(0.68 0.16 270);
-  --primary-foreground: oklch(0.16 0.02 270);
-  --secondary: oklch(0.23 0.008 265);
-  --secondary-foreground: oklch(0.93 0.004 265);
-  --muted: oklch(0.22 0.007 265);
-  --muted-foreground: oklch(0.66 0.012 265);
-  --accent: oklch(0.25 0.02 270);
-  --accent-foreground: oklch(0.93 0.01 270);
-  --destructive: oklch(0.68 0.19 22);
-  --destructive-surface: oklch(0.28 0.06 22);
-  --success-surface: oklch(0.28 0.05 155);
-  --warning-surface: oklch(0.3 0.06 80);
-  --success: oklch(0.72 0.15 155);
-  --warning: oklch(0.8 0.14 75);
-  --border: oklch(0.27 0.007 265);
-  --input: oklch(0.3 0.008 265);
-  --ring: oklch(0.68 0.16 270);
-  --chart-1: oklch(0.68 0.16 270);
-  --chart-2: oklch(0.72 0.12 200);
-  --chart-3: oklch(0.74 0.14 150);
-  --chart-4: oklch(0.8 0.14 75);
-  --chart-5: oklch(0.7 0.18 20);
-  --cat-1: oklch(0.7 0.16 275);
-  --cat-2: oklch(0.78 0.11 205);
-  --cat-3: oklch(0.8 0.13 155);
-  --cat-4: oklch(0.74 0.18 300);
-  --cat-5: oklch(0.76 0.15 355);
-  --cat-6: oklch(0.84 0.14 85);
-  --cat-7: oklch(0.72 0.15 25);
-  --cat-8: oklch(0.68 0.025 265);
-  --sidebar: oklch(0.135 0.006 265);
-  --sidebar-foreground: oklch(0.8 0.008 265);
-  --sidebar-primary: oklch(0.68 0.16 270);
-  --sidebar-primary-foreground: oklch(0.16 0.02 270);
-  --sidebar-accent: oklch(0.21 0.008 265);
-  --sidebar-accent-foreground: oklch(0.97 0.004 265);
-  --sidebar-border: oklch(0.23 0.007 265);
-  --sidebar-ring: oklch(0.68 0.16 270);
+  --background: oklch(0.195 0.005 165);
+  --foreground: oklch(0.935 0.005 165);
+  --card: oklch(0.225 0.006 165);
+  --card-foreground: oklch(0.935 0.005 165);
+  --popover: oklch(0.24 0.007 165);
+  --popover-foreground: oklch(0.935 0.005 165);
+  --primary: oklch(0.74 0.105 163);
+  --primary-foreground: oklch(0.21 0.03 163);
+  --secondary: oklch(0.275 0.008 165);
+  --secondary-foreground: oklch(0.92 0.005 165);
+  --muted: oklch(0.25 0.007 165);
+  --muted-foreground: oklch(0.71 0.012 165);
+  --accent: oklch(0.285 0.022 165);
+  --accent-foreground: oklch(0.935 0.005 165);
+  --destructive: oklch(0.71 0.16 25);
+  --destructive-surface: oklch(0.3 0.06 25);
+  --success-surface: oklch(0.3 0.04 160);
+  --warning-surface: oklch(0.31 0.05 80);
+  --success: oklch(0.75 0.12 155);
+  --warning: oklch(0.8 0.12 78);
+  --border: oklch(0.31 0.008 165);
+  --input: oklch(0.42 0.01 165);
+  --ring: oklch(0.74 0.105 163);
+  --chart-1: oklch(0.74 0.105 163);
+  --chart-2: oklch(0.72 0.1 235);
+  --chart-3: oklch(0.77 0.12 110);
+  --chart-4: oklch(0.8 0.12 75);
+  --chart-5: oklch(0.7 0.14 25);
+  --cat-1: oklch(0.72 0.1 245);
+  --cat-2: oklch(0.77 0.09 205);
+  --cat-3: oklch(0.77 0.11 155);
+  --cat-4: oklch(0.77 0.12 110);
+  --cat-5: oklch(0.75 0.12 350);
+  --cat-6: oklch(0.82 0.12 80);
+  --cat-7: oklch(0.73 0.13 30);
+  --cat-8: oklch(0.7 0.01 160);
+  --sidebar: oklch(0.215 0.005 165);
+  --sidebar-foreground: oklch(0.76 0.01 165);
+  --sidebar-primary: oklch(0.74 0.105 163);
+  --sidebar-primary-foreground: oklch(0.21 0.03 163);
+  --sidebar-accent: oklch(0.285 0.022 165);
+  --sidebar-accent-foreground: oklch(0.945 0.005 165);
+  --sidebar-border: oklch(0.31 0.008 165);
+  --sidebar-ring: oklch(0.74 0.105 163);
 }
 
 @theme inline {
@@ -185,14 +184,15 @@
   --font-display: "Instrument Serif", ui-serif, Georgia, serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
   /*
-   * The small end of the type scale. These exist because the UI needs labels smaller than 12px
+   * The small end of the type scale. These exist because dense tables and charts need labels below body size
    * and `text-[10px]` is a literal; with named steps the sizes are decided once, and the token
    * check can refuse the next arbitrary one. No line-height is set, matching the utilities they
    * replace — a line-height here would silently reflow every label.
    */
-  --text-4xs: 0.5625rem;
-  --text-3xs: 0.625rem;
-  --text-2xs: 0.6875rem;
+  --text-4xs: 0.6875rem;
+  --text-3xs: 0.6875rem;
+  --text-2xs: 0.75rem;
+  --text-xs: 0.8125rem;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -209,6 +209,8 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-success: var(--success);
+  --color-destructive-surface: var(--destructive-surface);
+  --color-success-surface: var(--success-surface);
   --color-warning-surface: var(--warning-surface);
   --color-warning: var(--warning);
   --color-border: var(--border);
@@ -230,10 +232,10 @@
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
-  --radius-3xl: calc(var(--radius) + 12px);
-  --radius-4xl: calc(var(--radius) + 16px);
+  --radius-xl: var(--radius);
+  --radius-2xl: calc(var(--radius) + 2px);
+  --radius-3xl: calc(var(--radius) + 4px);
+  --radius-4xl: calc(var(--radius) + 6px);
 
   @keyframes accordion-down {
     from {

@@ -129,14 +129,14 @@ export default function AdminFeedback() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <Card>
               <CardContent className="pt-4">
-                <p className="text-xs text-muted-foreground uppercase tracking-wide">Total</p>
+                <p className="text-xs text-muted-foreground">Total</p>
                 <p className="text-3xl font-bold">{(stats.totalFeedback ?? 0).toLocaleString()}</p>
                 <p className="text-xs text-muted-foreground mt-1">responses rated</p>
               </CardContent>
             </Card>
             <Card className="border-success/30">
               <CardContent className="pt-4">
-                <p className="text-xs text-muted-foreground uppercase tracking-wide flex items-center gap-1">
+                <p className="text-xs text-muted-foreground flex items-center gap-1">
                   <ThumbsUp className="w-3 h-3" />
                   Positive
                 </p>
@@ -150,7 +150,7 @@ export default function AdminFeedback() {
             </Card>
             <Card className="border-destructive/30">
               <CardContent className="pt-4">
-                <p className="text-xs text-muted-foreground uppercase tracking-wide flex items-center gap-1">
+                <p className="text-xs text-muted-foreground flex items-center gap-1">
                   <ThumbsDown className="w-3 h-3" />
                   Negative
                 </p>
@@ -164,7 +164,7 @@ export default function AdminFeedback() {
             </Card>
             <Card>
               <CardContent className="pt-4">
-                <p className="text-xs text-muted-foreground uppercase tracking-wide flex items-center gap-1">
+                <p className="text-xs text-muted-foreground flex items-center gap-1">
                   <TrendingUp className="w-3 h-3" />
                   Positive Rate
                 </p>

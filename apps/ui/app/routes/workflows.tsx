@@ -188,9 +188,7 @@ function NodePalette({ onAddNode }: { onAddNode: (type: string) => void }) {
   return (
     <div className="w-full md:w-56 max-h-56 md:max-h-none overflow-y-auto border-b md:border-b-0 md:border-r border-border flex flex-col bg-background shrink-0">
       <div className="p-3 border-b border-border">
-        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-          Node Palette
-        </p>
+        <p className="text-xs font-semibold text-muted-foreground">Node Palette</p>
         <p className="text-3xs text-muted-foreground mt-0.5">Drag or click to add</p>
       </div>
       <div className="flex-1 overflow-y-auto p-2 space-y-1.5">
@@ -406,9 +404,7 @@ function PropertiesPanel({
     return (
       <div className="w-full md:w-64 border-t md:border-t-0 md:border-l border-border flex flex-col bg-background shrink-0">
         <div className="p-3 border-b border-border">
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-            Properties
-          </p>
+          <p className="text-xs font-semibold text-muted-foreground">Properties</p>
         </div>
         <div className="flex-1 flex items-center justify-center p-4">
           <p className="text-xs text-muted-foreground text-center">
@@ -438,9 +434,7 @@ function PropertiesPanel({
   return (
     <div className="w-full md:w-64 border-t md:border-t-0 md:border-l border-border flex flex-col bg-background shrink-0">
       <div className="p-3 border-b border-border">
-        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-          Properties
-        </p>
+        <p className="text-xs font-semibold text-muted-foreground">Properties</p>
       </div>
       <div className="flex-1 overflow-y-auto p-3 space-y-4">
         <div className="flex items-center gap-2.5">
