@@ -36,6 +36,8 @@ RUN rm /etc/nginx/conf.d/default.conf
 # envsubst over /etc/nginx/templates/*.template at startup, writing the result
 # to /etc/nginx/conf.d/. Only env vars that are actually set are substituted,
 # so nginx's own $host / $remote_addr are left intact.
+# Fills NGINX_LOCAL_RESOLVERS from /etc/resolv.conf.
+ENV NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1
 COPY apps/ui/nginx.conf /etc/nginx/templates/nexus-ui.conf.template
 
 # Copy built SPA
