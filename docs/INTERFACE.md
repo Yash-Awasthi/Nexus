@@ -1,4 +1,4 @@
-<!-- verified: 2de8e2d 2026-12-24 -->
+<!-- verified: 5404f0d 2026-12-24 -->
 
 # Interface craft
 
