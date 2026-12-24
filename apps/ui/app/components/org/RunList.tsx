@@ -76,7 +76,7 @@ function RunSheet({
               </div>
               {run.coalescedCount > 0 && (
                 <p className="text-xs text-muted-foreground">
-                  {run.coalescedCount} later wakes folded into this run
+                  {run.coalescedCount} later requests handled in this run
                 </p>
               )}
             </SheetHeader>
@@ -103,7 +103,7 @@ function RunSheet({
                 </p>
                 {run.outcome.subtasks.length > 0 && (
                   <p className="text-xs text-muted-foreground">
-                    {run.outcome.subtasks.length} tasks created or assigned
+                    {run.outcome.subtasks.length} tasks created or given out
                   </p>
                 )}
               </div>
@@ -191,13 +191,13 @@ function ReplayBox({ runId }: { runId: string }) {
       <p className="text-xs font-semibold text-muted-foreground">Replay</p>
       <div className="flex gap-2">
         <Input
-          aria-label="Model to replay on"
+          aria-label="Model to try it on"
           placeholder="provider/model, e.g. mistral/mistral-small-latest"
           value={model}
           onChange={(e) => setModel(e.target.value)}
         />
         <Button size="sm" disabled={!model.trim() || busy} onClick={() => void replay()}>
-          {busy ? "Asking…" : "Replay"}
+          {busy ? "Asking…" : "Try again on this model"}
         </Button>
       </div>
       {error && <p className="text-destructive">{error}</p>}
@@ -209,7 +209,7 @@ function ReplayBox({ runId }: { runId: string }) {
           </p>
           <ol
             className="max-h-96 overflow-y-auto rounded-lg border bg-muted/20 p-2 font-mono text-xs"
-            aria-label="Answer diff"
+            aria-label="What changed in the answer"
           >
             {result.diff.map((d, i) => (
               <li key={i} className={`whitespace-pre-wrap break-words ${DIFF_TONE[d.op]}`}>
@@ -264,7 +264,7 @@ export function RunList({
   if (runs.length === 0)
     return (
       <p className="text-sm text-muted-foreground">
-        {compact ? "No runs yet." : "No runs yet. Wake an agent from the org chart or a task."}
+        {compact ? "No runs yet." : "No runs yet. Start an agent from the org chart or a task."}
       </p>
     );
   return (
@@ -339,22 +339,24 @@ export function TaskReplayBox({ taskId }: { taskId: string }) {
 
   return (
     <div className="space-y-2 rounded-lg border p-3" data-testid="task-replay">
-      <p className="text-xs font-semibold text-muted-foreground">Replay the whole task</p>
+      <p className="text-xs font-semibold text-muted-foreground">
+        Try the whole task on another model
+      </p>
       <div className="flex gap-2">
         <Input
-          aria-label="Model to replay the task on"
-          placeholder="provider/model"
+          aria-label="Model to try the task on"
+          placeholder="For example: mistral/mistral-small-latest"
           value={model}
           onChange={(e) => setModel(e.target.value)}
         />
         <Button size="sm" disabled={!model.trim() || busy} onClick={() => void replay()}>
-          {busy ? "Replaying…" : "Replay all runs"}
+          {busy ? "Trying…" : "Try all runs again"}
         </Button>
       </div>
       {error && <p className="text-sm text-destructive">{error}</p>}
       {result && (
         <div className="space-y-1 text-xs">
-          <table className="w-full" aria-label="Task replay">
+          <table className="w-full" aria-label="Results on the other model">
             <thead className="text-muted-foreground">
               <tr>
                 <th className="text-left font-normal">Run</th>
@@ -379,7 +381,7 @@ export function TaskReplayBox({ taskId }: { taskId: string }) {
           </table>
           <p>
             Total {usd(result.totals.originalCostUsd)} originally,{" "}
-            {usd(result.totals.replayCostUsd)} on the replay.
+            {usd(result.totals.replayCostUsd)} on the other model.
           </p>
           {result.stopped && <p className="text-warning">Stopped early: {result.stopped}</p>}
         </div>

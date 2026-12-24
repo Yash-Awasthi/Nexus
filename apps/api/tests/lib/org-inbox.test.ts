@@ -62,7 +62,7 @@ describe("org inbox digest", () => {
     expect(await inbox.sendInboxDigests(later)).toEqual(["alice"]);
     expect(await inbox.sendInboxDigests(new Date(later.getTime() + HOUR))).toEqual([]);
     const { notifications } = await notes.listNotifications("alice");
-    expect(notifications.filter((n) => n.title.startsWith("Your company inbox"))).toHaveLength(1);
+    expect(notifications.filter((n) => n.title.startsWith("Your AI teams"))).toHaveLength(1);
     expect(notifications[0]!.message).toContain(pr.identifier);
     expect(notifications[0]!.link).toBe(`/org?c=${c.id}&inbox=open`);
 

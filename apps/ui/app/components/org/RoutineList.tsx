@@ -25,7 +25,7 @@ interface Routine {
 }
 
 const PRESETS: [string, string][] = [
-  ["", "Manual or webhook only"],
+  ["", "Only when started by hand or by a webhook"],
   ["0 9 * * 1-5", "Weekdays at 09:00"],
   ["0 9 * * *", "Every day at 09:00"],
   ["0 * * * *", "Every hour"],
@@ -84,7 +84,7 @@ export function RoutineList({
     <section className="space-y-3">
       <div className="flex items-center justify-between">
         <p className="text-sm text-muted-foreground">
-          Recurring work. Each firing files a task for its agent and wakes it.
+          Work that repeats. Each time, the agent gets a new task and starts on it.
         </p>
         <Button size="sm" onClick={() => setCreating((v) => !v)}>
           <Plus className="size-4" /> New routine
@@ -112,7 +112,7 @@ export function RoutineList({
               id="routine-title"
               value={draft.title}
               onChange={(e) => setDraft({ ...draft, title: e.target.value })}
-              placeholder="Weekly competitor digest"
+              placeholder="Weekly summary of competitors"
             />
           </div>
           <div className="grid gap-1.5">
@@ -159,20 +159,20 @@ export function RoutineList({
                     {l}
                   </option>
                 ))}
-                <option value="custom">Custom cron…</option>
+                <option value="custom">Custom schedule (cron)…</option>
               </select>
             </div>
           </div>
           {!PRESETS.some(([v]) => v === draft.cron) && (
             <Input
-              aria-label="Cron expression"
+              aria-label="Schedule (cron)"
               className="font-mono"
               value={draft.cron}
               onChange={(e) => setDraft({ ...draft, cron: e.target.value })}
             />
           )}
           <label className="flex items-center justify-between gap-3 text-sm">
-            <span>Skip a firing while the previous task is still open</span>
+            <span>Skip a time when the last task is still open</span>
             <Switch
               aria-label="Skip while active"
               checked={draft.concurrency === "skip_if_active"}
@@ -232,7 +232,7 @@ export function RoutineList({
                     {r.nextRunAt ? ` · next ${new Date(r.nextRunAt).toLocaleString()}` : ""}
                   </p>
                   <p className="text-2xs text-muted-foreground">
-                    Last fired {timeAgo(r.lastFiredAt)}
+                    Last run {timeAgo(r.lastFiredAt)}
                     {r.history[0] ? ` (${r.history[0].result.replace("_", " ")})` : ""}
                   </p>
                 </div>

@@ -107,12 +107,12 @@ export default function McpServersPage() {
     setError("");
     try {
       const res = await authFetch("/api/v1/mcp/servers");
-      if (res.status === 401) throw new Error("Please sign in to manage MCP servers.");
-      if (!res.ok) throw new Error(`Failed to load servers (${res.status})`);
+      if (res.status === 401) throw new Error("Sign in to see your connected tools.");
+      if (!res.ok) throw new Error(`The list could not be loaded (${res.status}). Try again.`);
       const data = (await res.json()) as { servers: McpServer[] };
       setServers(data.servers ?? []);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load servers");
+      setError(err instanceof Error ? err.message : "The list could not be loaded. Try again.");
     } finally {
       setLoading(false);
     }
@@ -194,16 +194,18 @@ export default function McpServersPage() {
             body: JSON.stringify(body),
           });
       if (res.status === 503)
-        throw new Error("Server encryption is not configured. Contact admin.");
+        throw new Error(
+          "This server cannot store keys yet. Ask the person who runs it to set an encryption key.",
+        );
       if (!res.ok) {
         const b = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(b.error ?? `Failed to save server (${res.status})`);
+        throw new Error(b.error ?? `The tool could not be saved (${res.status}). Try again.`);
       }
       setSuccess(editingId ? `Updated ${name.trim()}.` : `Added ${name.trim()}.`);
       setDialogOpen(false);
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save server");
+      setError(err instanceof Error ? err.message : "The tool could not be saved. Try again.");
     } finally {
       setSaving(false);
     }
@@ -213,10 +215,10 @@ export default function McpServersPage() {
     setError("");
     try {
       const res = await authFetch(`/api/v1/mcp/servers/${id}`, { method: "DELETE" });
-      if (!res.ok) throw new Error(`Failed to delete server (${res.status})`);
+      if (!res.ok) throw new Error(`The tool could not be removed (${res.status}). Try again.`);
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to delete server");
+      setError(err instanceof Error ? err.message : "The tool could not be removed. Try again.");
     }
   };
 
@@ -248,7 +250,10 @@ export default function McpServersPage() {
     } catch (err) {
       setTestResults((r) => ({
         ...r,
-        [id]: { ok: false, message: err instanceof Error ? err.message : "Test failed" },
+        [id]: {
+          ok: false,
+          message: err instanceof Error ? err.message : "The test did not work. Try again.",
+        },
       }));
     } finally {
       setTesting((t) => ({ ...t, [id]: false }));
@@ -258,17 +263,21 @@ export default function McpServersPage() {
   return (
     <Page width="narrow">
       <PageHeader
-        title="MCP servers"
-        description="Model Context Protocol servers whose tools your agents can call. Keys are encrypted at rest."
+        title="Connected tools (MCP)"
+        description="Tools from other programs that your agents can use. Keys are stored encrypted."
         actions={
           <Button onClick={openCreate}>
-            <Plus /> Add server
+            <Plus /> Connect a tool
           </Button>
         }
       />
 
       {error && (
-        <PageError title="Could not load MCP servers" message={error} onRetry={() => void load()} />
+        <PageError
+          title="Your connected tools could not be loaded"
+          message={error}
+          onRetry={() => void load()}
+        />
       )}
       {success && (
         <div className="flex items-start gap-2 rounded-md border border-success/30 bg-success/10 p-3 text-sm text-success">
@@ -284,7 +293,7 @@ export default function McpServersPage() {
       ) : servers.length === 0 ? (
         <Card>
           <CardContent className="py-10 text-center text-sm text-muted-foreground">
-            No MCP servers yet. Add one to expose its tools to your agents.
+            No tools connected yet. Add one, and your agents can use it.
           </CardContent>
         </Card>
       ) : (
@@ -324,7 +333,7 @@ export default function McpServersPage() {
                                 ? ` (${result.tools.slice(0, 5).join(", ")}${result.tools.length > 5 ? "…" : ""})`
                                 : ""
                             }`
-                          : `Failed: ${result.message ?? "connection error"}`}
+                          : `Not connected: ${result.message ?? "the address did not answer"}`}
                       </p>
                     )}
                   </div>
@@ -370,14 +379,14 @@ export default function McpServersPage() {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{editingId ? "Edit MCP server" : "Add MCP server"}</DialogTitle>
+            <DialogTitle>{editingId ? "Edit connected tool" : "Connect a tool"}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-1.5">
               <Label htmlFor="mcp-name">Name</Label>
               <Input
                 id="mcp-name"
-                placeholder="e.g. github-tools"
+                placeholder="For example: github"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
               />
@@ -410,8 +419,7 @@ export default function McpServersPage() {
               />
               {transportType === "stdio" && (
                 <p className="text-xs text-muted-foreground">
-                  The executable to start. stdio servers run on this machine and are only available
-                  in the desktop app.
+                  The program to start on this machine. Desktop app only.
                 </p>
               )}
             </div>
@@ -456,7 +464,7 @@ export default function McpServersPage() {
               <Label htmlFor="mcp-desc">Description (optional)</Label>
               <Textarea
                 id="mcp-desc"
-                placeholder="What this server provides…"
+                placeholder="What is it for?"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 rows={2}
@@ -469,7 +477,7 @@ export default function McpServersPage() {
             </Button>
             <Button onClick={save} disabled={saving || !canSave}>
               {saving ? <Loader2 className="mr-2 size-4 animate-spin" /> : null}
-              {editingId ? "Save changes" : "Add server"}
+              {editingId ? "Save changes" : "Connect a tool"}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -164,22 +164,22 @@ export function AgentDialog({
               />
             </div>
             <div className="grid gap-1.5">
-              <Label htmlFor="agent-role">Role</Label>
+              <Label htmlFor="agent-role">Job</Label>
               <Input
                 id="agent-role"
                 value={text("role")}
                 onChange={(e) => set({ role: e.target.value })}
-                placeholder="ceo, engineer…"
+                placeholder="lead, engineer…"
               />
             </div>
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor="agent-title">Title</Label>
+            <Label htmlFor="agent-title">Job title</Label>
             <Input
               id="agent-title"
               value={text("title")}
               onChange={(e) => set({ title: e.target.value })}
-              placeholder="Chief Executive Officer"
+              placeholder="Support lead"
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
@@ -191,7 +191,7 @@ export function AgentDialog({
                 value={text("reportsTo")}
                 onChange={(e) => set({ reportsTo: e.target.value || null })}
               >
-                <option value="">Nobody (top of the org)</option>
+                <option value="">Nobody (leads the team)</option>
                 {managers.map((m) => (
                   <option key={m.id} value={m.id}>
                     {m.name} · {m.role}
@@ -200,7 +200,7 @@ export function AgentDialog({
               </select>
             </div>
             <div className="grid gap-1.5">
-              <Label htmlFor="agent-archetype">Persona</Label>
+              <Label htmlFor="agent-archetype">Role</Label>
               <select
                 id="agent-archetype"
                 className={selectClass}
@@ -222,7 +222,7 @@ export function AgentDialog({
               id="agent-model"
               value={text("model")}
               onChange={(e) => set({ model: e.target.value })}
-              placeholder="Leave blank for your default (e.g. groq/openai/gpt-oss-120b)"
+              placeholder="Leave blank to use your default"
             />
           </div>
           {(draft.adapterType ?? "nexus") === "nexus" && (
@@ -241,7 +241,7 @@ export function AgentDialog({
                     },
                   })
                 }
-                placeholder="Optional cheaper model for questions and triage"
+                placeholder="Optional: a cheaper model for simple questions"
               />
             </div>
           )}
@@ -252,7 +252,7 @@ export function AgentDialog({
               rows={2}
               value={text("capabilities")}
               onChange={(e) => set({ capabilities: e.target.value })}
-              placeholder="What this agent is good at; peers read this when delegating."
+              placeholder="What this agent is good at. Other agents read this when they hand over work."
             />
           </div>
           <div className="grid gap-1.5">
@@ -262,7 +262,7 @@ export function AgentDialog({
               rows={3}
               value={text("instructions")}
               onChange={(e) => set({ instructions: e.target.value })}
-              placeholder="How this agent should work on each run."
+              placeholder="How this agent should work."
             />
           </div>
           <PickList
@@ -303,8 +303,7 @@ export function AgentDialog({
                 }
               />
               <p className="text-xs text-muted-foreground">
-                Passed to the process as environment variables at run time, never stored with the
-                agent.
+                Given to the agent only while it runs.
                 {secretNames.length
                   ? ` Yours: ${secretNames.join(", ")}.`
                   : " Add secrets under Settings first."}
@@ -368,9 +367,9 @@ function RuntimeFields({
 
   return (
     <fieldset className="grid gap-2 rounded-lg border p-3">
-      <legend className="px-1 text-xs font-semibold text-muted-foreground">Runtime</legend>
+      <legend className="px-1 text-xs font-semibold text-muted-foreground">Runs with</legend>
       <select
-        aria-label="Runtime"
+        aria-label="Runs with"
         className={selectClass}
         value={adapterType}
         onChange={(e) => onChange(e.target.value as AdapterType, {})}
@@ -394,15 +393,15 @@ function RuntimeFields({
       {adapterType === "claude_code" && (
         <div className="grid grid-cols-2 gap-2">
           <select
-            aria-label="Permission mode"
+            aria-label="What it may do without asking"
             className={selectClass}
             value={cfg("permissionMode") || "default"}
             onChange={(e) => put({ permissionMode: e.target.value })}
           >
-            <option value="default">Ask for tools (safe)</option>
+            <option value="default">Ask before using tools (safest)</option>
             <option value="plan">Plan only (read-only)</option>
-            <option value="acceptEdits">Accept file edits</option>
-            <option value="bypassPermissions">Bypass all prompts</option>
+            <option value="acceptEdits">Edit files without asking</option>
+            <option value="bypassPermissions">Never ask (dangerous)</option>
           </select>
           <Input
             aria-label="Max turns"
@@ -415,14 +414,16 @@ function RuntimeFields({
       )}
       {adapterType === "codex" && (
         <select
-          aria-label="Sandbox"
+          aria-label="What it may change"
           className={selectClass}
           value={cfg("sandbox") || "read-only"}
           onChange={(e) => put({ sandbox: e.target.value })}
         >
-          <option value="read-only">Read-only sandbox</option>
-          <option value="workspace-write">Can write its workspace</option>
-          <option value="danger-full-access">Full access (dangerous)</option>
+          <option value="read-only">Can read files only</option>
+          <option value="workspace-write">Can change files in its own folder</option>
+          <option value="danger-full-access">
+            Can change anything on this machine (dangerous)
+          </option>
         </select>
       )}
       {adapterType === "shell" && (
@@ -447,7 +448,7 @@ function RuntimeFields({
       {adapterType === "http" && (
         <>
           <Input
-            aria-label="Webhook URL"
+            aria-label="Web address"
             placeholder="https://agents.example.com/run"
             value={cfg("url")}
             onChange={(e) => put({ url: e.target.value })}
@@ -469,13 +470,13 @@ function RuntimeFields({
                 put({ headers: JSON.parse(e.target.value) as unknown });
                 setHeadersError(null);
               } catch {
-                setHeadersError("Headers must be a JSON object.");
+                setHeadersError("Write the headers as a JSON object.");
               }
             }}
           />
           {headersError && <p className="text-xs text-destructive">{headersError}</p>}
           <p className="text-xs text-muted-foreground">
-            A value of <code>secret:NAME</code> is filled from your secret store at run time.
+            A value of <code>secret:NAME</code> is replaced with your saved secret when it runs.
           </p>
         </>
       )}
@@ -503,7 +504,9 @@ function RuntimeFields({
               .catch(() => undefined)
           }
         >
-          {forgot === null ? "Forget allowed commands" : `Forgot ${forgot} allowed command(s)`}
+          {forgot === null
+            ? "Ask again for commands it was allowed"
+            : `Forgot ${forgot} allowed command(s)`}
         </button>
       )}
     </fieldset>
@@ -521,11 +524,11 @@ function HeartbeatFields({
   const mode = value.cron ? "cron" : "interval";
   return (
     <fieldset className="grid gap-2 rounded-lg border p-3">
-      <legend className="px-1 text-xs font-semibold text-muted-foreground">Heartbeat</legend>
+      <legend className="px-1 text-xs font-semibold text-muted-foreground">When it works</legend>
       <label className="flex items-center justify-between gap-3 text-sm">
-        <span>Wake when a task is assigned or commented on</span>
+        <span>Start when it gets a task or a comment</span>
         <Switch
-          aria-label="Wake on assignment"
+          aria-label="Start when it gets a task"
           checked={value.wakeOnAssign}
           onCheckedChange={(wakeOnAssign) => onChange({ ...value, wakeOnAssign })}
         />
@@ -533,7 +536,7 @@ function HeartbeatFields({
       <label className="flex items-center justify-between gap-3 text-sm">
         <span>Check in on a schedule</span>
         <Switch
-          aria-label="Scheduled heartbeat"
+          aria-label="Check in on a schedule"
           checked={value.enabled}
           onCheckedChange={(enabled) => onChange({ ...value, enabled })}
         />
@@ -549,11 +552,11 @@ function HeartbeatFields({
             }
           >
             <option value="interval">Every N minutes</option>
-            <option value="cron">Cron expression</option>
+            <option value="cron">Schedule (cron)</option>
           </select>
           {mode === "interval" ? (
             <Input
-              aria-label="Minutes between heartbeats"
+              aria-label="Minutes between check-ins"
               inputMode="numeric"
               value={String(Math.round(value.intervalSec / 60))}
               onChange={(e) =>
@@ -562,7 +565,7 @@ function HeartbeatFields({
             />
           ) : (
             <Input
-              aria-label="Cron expression"
+              aria-label="Schedule (cron)"
               className="font-mono"
               value={value.cron ?? ""}
               onChange={(e) => onChange({ ...value, cron: e.target.value })}
@@ -572,8 +575,7 @@ function HeartbeatFields({
       )}
       {value.enabled && (
         <p className="text-xs text-muted-foreground">
-          With nothing assigned, a check-in costs nothing unless its team has work waiting (a stale
-          review, a blocked task, a budget near its limit); then it files itself a review task.
+          A check-in costs nothing when there is nothing to do.
         </p>
       )}
     </fieldset>

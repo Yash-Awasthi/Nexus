@@ -51,9 +51,9 @@ export default function AdminFeedback() {
     try {
       const r = await fetch("/api/feedback/stats");
       if (r.ok) setStats((await r.json()) as FeedbackStats);
-      else setErr("Failed to load stats");
+      else setErr("The ratings could not be loaded. Try again.");
     } catch {
-      setErr("Could not reach server");
+      setErr("The server could not be reached. Try again.");
     }
     setLoading(false);
   }, []);
@@ -67,7 +67,7 @@ export default function AdminFeedback() {
     try {
       const r = await fetch("/api/feedback/export");
       if (!r.ok) {
-        setErr("Export failed");
+        setErr("The file could not be created. Try again.");
         return;
       }
       const blob = await r.blob();
@@ -88,7 +88,7 @@ export default function AdminFeedback() {
     return (
       <div className="p-6 flex items-center justify-center h-64 text-muted-foreground">
         <Loader2 className="w-5 h-5 animate-spin mr-2" />
-        Loading feedback stats…
+        Loading…
       </div>
     );
   }
@@ -97,7 +97,7 @@ export default function AdminFeedback() {
     <Page width="default">
       <PageHeader
         title="Feedback"
-        description="Thumbs up and down people give council answers, across every account."
+        description="How people rated the answers they got, across every account."
         actions={
           <>
             <Button variant="ghost" size="icon-sm" onClick={loadStats} aria-label="Refresh">
@@ -105,7 +105,7 @@ export default function AdminFeedback() {
             </Button>
             <Button variant="outline" size="sm" onClick={exportCSV} disabled={exporting}>
               {exporting ? <Loader2 className="animate-spin" /> : <Download />}
-              Export CSV
+              Download CSV
             </Button>
           </>
         }
@@ -117,9 +117,9 @@ export default function AdminFeedback() {
         <Card>
           <CardContent className="pt-8 pb-8 text-center">
             <BarChart2 className="w-12 h-12 mx-auto mb-3 text-muted-foreground opacity-40" />
-            <p className="text-muted-foreground">No feedback data yet</p>
+            <p className="text-muted-foreground">No ratings yet</p>
             <p className="text-xs text-muted-foreground mt-1">
-              Users can give thumbs up/down on AI responses to generate data
+              They appear when someone presses thumbs up or down under an answer.
             </p>
           </CardContent>
         </Card>
@@ -131,7 +131,7 @@ export default function AdminFeedback() {
               <CardContent className="pt-4">
                 <p className="text-xs text-muted-foreground">Total</p>
                 <p className="text-3xl font-bold">{(stats.totalFeedback ?? 0).toLocaleString()}</p>
-                <p className="text-xs text-muted-foreground mt-1">responses rated</p>
+                <p className="text-xs text-muted-foreground mt-1">answers rated</p>
               </CardContent>
             </Card>
             <Card className="border-success/30">
@@ -166,7 +166,7 @@ export default function AdminFeedback() {
               <CardContent className="pt-4">
                 <p className="text-xs text-muted-foreground flex items-center gap-1">
                   <TrendingUp className="w-3 h-3" />
-                  Positive Rate
+                  Good answers
                 </p>
                 <p
                   className={`text-3xl font-bold ${stats.positiveRate >= 0.7 ? "text-success" : stats.positiveRate >= 0.5 ? "text-warning" : "text-destructive"}`}
@@ -175,7 +175,7 @@ export default function AdminFeedback() {
                 </p>
                 {stats.avgScore !== undefined && (
                   <p className="text-xs text-muted-foreground mt-1">
-                    avg score {stats.avgScore.toFixed(2)}
+                    average score {stats.avgScore.toFixed(2)}
                   </p>
                 )}
               </CardContent>
@@ -211,7 +211,7 @@ export default function AdminFeedback() {
               <CardHeader className="pb-2">
                 <CardTitle className="text-base flex items-center gap-2">
                   <AlertTriangle className="w-4 h-4 text-warning" />
-                  Quality Issues Reported
+                  Problems people reported
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -246,7 +246,7 @@ export default function AdminFeedback() {
           {stats.recentTrend && stats.recentTrend.length > 0 && (
             <Card>
               <CardHeader className="pb-2">
-                <CardTitle className="text-base">7-Day Trend</CardTitle>
+                <CardTitle className="text-base">Last 7 days</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="flex items-end gap-1 h-20">

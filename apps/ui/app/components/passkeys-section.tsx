@@ -105,7 +105,7 @@ export function PasskeysSection() {
               id="passkey-name"
               value={name}
               maxLength={64}
-              placeholder="e.g. Work laptop"
+              placeholder="For example: Work laptop"
               onChange={(e) => setName(e.target.value)}
               className="w-56"
             />

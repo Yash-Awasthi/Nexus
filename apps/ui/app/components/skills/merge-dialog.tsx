@@ -69,16 +69,16 @@ export function MergeDialog({
         `Merged ${ids.length} skills into “${res.skill.name}” — ` +
           `~${res.report.estimatedTokensSaved.toLocaleString()} tokens saved` +
           (res.report.polished
-            ? ` (AI-polished${res.report.polishServedBy ? ` via ${res.report.polishServedBy}` : ""})`
+            ? ` (tidied${res.report.polishServedBy ? ` via ${res.report.polishServedBy}` : ""})`
             : res.report.polishError
-              ? " (AI polish failed — deterministic merge kept)"
+              ? " (tidying did not work, so the code is joined as it was)"
               : "") +
           ` (${res.report.inputTokens.toLocaleString()} → ${res.report.outputTokens.toLocaleString()})`,
       );
       setMergeOpen(false);
       setMergeForm({ name: "", description: "", deleteOriginals: true, polish: false });
     } catch (e) {
-      onError(e instanceof Error ? e.message : "Failed to merge skills");
+      onError(e instanceof Error ? e.message : "The skills could not be merged. Try again.");
     } finally {
       setMergeLoading(false);
     }
@@ -90,11 +90,10 @@ export function MergeDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <GitMerge className="size-4" />
-            Merge {mergeSelected.size} Skills
+            Merge {mergeSelected.size} skills
           </DialogTitle>
           <DialogDescription className="text-xs">
-            Compress the selected skills into one. Shared imports are deduped and each source
-            becomes a section — you can optionally have the AI polish the combined body.
+            Joins the chosen skills into one.
           </DialogDescription>
         </DialogHeader>
 
@@ -103,7 +102,7 @@ export function MergeDialog({
             <Label htmlFor="mg-name">New skill name</Label>
             <Input
               id="mg-name"
-              placeholder={`Merged Skill (${mergeSelected.size})`}
+              placeholder={`Merged skill (${mergeSelected.size})`}
               value={mergeForm.name}
               onChange={(e) => setMergeForm((f) => ({ ...f, name: e.target.value }))}
             />
@@ -126,7 +125,7 @@ export function MergeDialog({
               checked={mergeForm.deleteOriginals}
               onChange={(e) => setMergeForm((f) => ({ ...f, deleteOriginals: e.target.checked }))}
             />
-            Remove originals after merging (recommended — this is what saves tokens)
+            Delete the original skills after merging
           </label>
 
           <label className="flex items-center gap-2 text-sm cursor-pointer">
@@ -136,7 +135,7 @@ export function MergeDialog({
               checked={mergeForm.polish}
               onChange={(e) => setMergeForm((f) => ({ ...f, polish: e.target.checked }))}
             />
-            AI-polish the merged code (uses LLM tokens)
+            Tidy the result with a model (costs a little)
           </label>
         </div>
 
@@ -148,12 +147,12 @@ export function MergeDialog({
             {mergeLoading ? (
               <>
                 <Loader2 className="size-4 animate-spin" />
-                Merging...
+                Merging…
               </>
             ) : (
               <>
                 <GitMerge className="size-4" />
-                Merge Skills
+                Merge skills
               </>
             )}
           </Button>

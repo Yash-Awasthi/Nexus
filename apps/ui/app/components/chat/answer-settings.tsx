@@ -23,15 +23,15 @@ export function AnswerSettingsMenu({ settings }: { settings: AnswerSettings }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" aria-label="Deliberation settings">
+        <Button variant="ghost" size="sm" aria-label="How they answer">
           <Settings2 /> {templates.find((t) => t.id === templateId)?.name ?? modeLabel}
-          {debate ? " · debate" : ""}
+          {debate ? " · 2 rounds" : ""}
           {activeSTM.length ? ` · ${activeSTM.length} style` : ""}
-          {blind ? " · blind" : ""}
+          {blind ? " · names hidden" : ""}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" side="top" className="w-72">
-        <DropdownMenuLabel>How the council reasons</DropdownMenuLabel>
+        <DropdownMenuLabel>How they answer</DropdownMenuLabel>
         <DropdownMenuRadioGroup value={mode} onValueChange={setMode}>
           {MODES.map((m) => (
             <DropdownMenuRadioItem key={m.id} value={m.id} className="items-start">
@@ -45,7 +45,7 @@ export function AnswerSettingsMenu({ settings }: { settings: AnswerSettings }) {
         {templates.length > 0 && (
           <>
             <DropdownMenuSeparator />
-            <DropdownMenuLabel>Council template</DropdownMenuLabel>
+            <DropdownMenuLabel>Ready-made setup</DropdownMenuLabel>
             <DropdownMenuRadioGroup value={templateId} onValueChange={setTemplateId}>
               <DropdownMenuRadioItem value="">None</DropdownMenuRadioItem>
               {templates.map((t) => (
@@ -58,10 +58,10 @@ export function AnswerSettingsMenu({ settings }: { settings: AnswerSettings }) {
         )}
         <DropdownMenuSeparator />
         <DropdownMenuCheckboxItem checked={debate} onCheckedChange={setDebate}>
-          Debate round — members read each other and refine
+          Let models read each other&apos;s answers, then improve
         </DropdownMenuCheckboxItem>
         <DropdownMenuCheckboxItem checked={blind} onCheckedChange={toggleBlind}>
-          Blind review — hide who said what until you reveal
+          Hide model names until you ask to see them
         </DropdownMenuCheckboxItem>
         <DropdownMenuSeparator />
         <DropdownMenuLabel>Answer style</DropdownMenuLabel>

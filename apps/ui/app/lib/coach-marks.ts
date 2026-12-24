@@ -37,37 +37,37 @@ export interface CoachMark {
 export const COACH_MARKS: CoachMark[] = [
   {
     page: "/knowledge",
-    title: "Your knowledge bases live here",
-    body: "Upload documents once and every council answer can cite them. Start with the file you would hand a new colleague.",
+    title: "Add your documents once",
+    body: "Every answer can then use and cite them. Start with the file you would hand a new colleague.",
     action: "Upload a document",
   },
   {
     page: "/workflows",
-    title: "Workflows are steps, not scripts",
-    body: "Each node is one step: a model call, a condition or a pass-through. Press Run to see every step's output in the trace.",
+    title: "A workflow repeats the same steps",
+    body: "Each step can ask a model, make a choice or run code. Press Run to see what every step produced.",
     action: "Create a workflow",
   },
   {
     page: "/templates",
-    title: "Start from something that already works",
-    body: "Every template is built into this server and readable before you create it. Make a copy, then edit it — the original stays untouched.",
+    title: "Start from a working example",
+    body: "Read what a template does before you use it. You get your own copy to change.",
   },
   {
     page: "/knowledge-graph",
-    title: "The graph is assembled, not stored",
-    body: "Sync a knowledge base to extract entities and the relationships between them. Nothing is sent anywhere until you press Sync.",
-    action: "Sync a base",
+    title: "See how things in your documents connect",
+    body: "Choose a knowledge base, and your default model finds the people, places and products in it and how they relate.",
+    action: "Choose a knowledge base",
   },
   {
     page: "/costs",
-    title: "Cost is per call, not per account",
-    body: "Every row is one request with its model, tokens and price. The total at the top is the sum of the rows you can see.",
+    title: "What this page adds up",
+    body: "Every call to a model, priced from the provider's published prices.",
   },
   {
     page: "/sandbox",
-    title: "Code runs in its own box",
-    body: "The sandbox has no network unless an admin allowed it, and no access to your files. Results are readable only by you.",
-    action: "Run something",
+    title: "Code runs apart from your files",
+    body: "It cannot read your files, and has no internet unless an admin allowed it. Only you see the results.",
+    action: "Try it",
   },
 ];
 

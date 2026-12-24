@@ -47,7 +47,7 @@ function ChainCard({ title, hint, entries }: { title: string; hint: string; entr
       <CardContent>
         {entries.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            None yet. Save a provider key under Settings.
+            None yet. Add an API key in Settings, under Models & keys.
           </p>
         ) : (
           <ol className="space-y-2">
@@ -84,7 +84,7 @@ export default function Gateway() {
       setData(await apiFetch<Chain>("/api/v1/gateway/chain"));
       setError("");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not load the gateway");
+      setError(e instanceof Error ? e.message : "The model order could not be loaded");
     }
   }, []);
 
@@ -100,11 +100,11 @@ export default function Gateway() {
   return (
     <Page width="default">
       <PageHeader
-        title="Gateway"
+        title="Backup model order"
         description={
           <>
-            Calls try each provider in order and move on when one fails or is rate-limited. Use
-            model <code>nexus/free</code> on /v1 to stay on free models.
+            When a model fails or is busy, the next one in this list answers. Apps that use the API
+            can ask for <code>nexus/free</code> to use only free models.
           </>
         }
         actions={
@@ -117,22 +117,22 @@ export default function Gateway() {
       {data && (
         <>
           <ChainCard
-            title="Failover chain"
-            hint="Your saved keys first, then the server's."
+            title="Order"
+            hint="Your own API keys first, then the server's."
             entries={data.chain}
           />
           <ChainCard
-            title="Free chain"
-            hint="Every :free model your keys reach, then local models."
+            title="Free models"
+            hint="Free models your keys can use, then models on this machine."
             entries={data.free}
           />
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Response cache</CardTitle>
+              <CardTitle className="text-base">Saved answers</CardTitle>
             </CardHeader>
             <CardContent className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
               <div>
-                <div className="text-muted-foreground">Hits</div>
+                <div className="text-muted-foreground">Reused</div>
                 <div className="text-lg font-semibold">{cache!.hits}</div>
               </div>
               <div>

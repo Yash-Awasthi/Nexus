@@ -29,6 +29,12 @@ interface FeatureFlag {
   overridden: boolean;
 }
 
+const NAMES: Record<string, string> = {
+  "drive.exec": "Shell commands",
+  "council.max_debate_rounds": "Most rounds per answer",
+  "search.web": "Web search",
+};
+
 export default function AdminFeatureFlags() {
   const [flags, setFlags] = useState<FeatureFlag[]>([]);
   const [loading, setLoading] = useState(true);
@@ -41,7 +47,7 @@ export default function AdminFeatureFlags() {
       setFlags((await apiFetch<{ flags: FeatureFlag[] }>("/api/v1/feature-flags")).flags);
       setErr("");
     } catch (e) {
-      setErr(e instanceof Error ? e.message : "Could not load flags");
+      setErr(e instanceof Error ? e.message : "The switches could not be loaded. Try again.");
     }
     setLoading(false);
   }, []);
@@ -59,7 +65,7 @@ export default function AdminFeatureFlags() {
       else await apiFetch(url, { method: "PATCH", json: { value } });
       setFlags((await apiFetch<{ flags: FeatureFlag[] }>("/api/v1/feature-flags")).flags);
     } catch (e) {
-      setErr(e instanceof Error ? e.message : "Save failed");
+      setErr(e instanceof Error ? e.message : "The change could not be saved. Try again.");
     }
     setSaving(null);
   }, []);
@@ -67,8 +73,8 @@ export default function AdminFeatureFlags() {
   return (
     <Page width="default">
       <PageHeader
-        title="Feature flags"
-        description="Instance-wide switches. Each one changes what the named feature does, for every account, without a restart."
+        title="Feature switches"
+        description="Turn features on or off for every account. Changes apply at once."
         actions={
           <Button variant="ghost" size="icon-sm" onClick={loadFlags} aria-label="Refresh">
             <RefreshCw className={loading ? "animate-spin" : ""} />
@@ -81,7 +87,7 @@ export default function AdminFeatureFlags() {
       {loading && flags.length === 0 ? (
         <div className="flex items-center justify-center py-12 text-muted-foreground">
           <Loader2 className="mr-2 size-5 animate-spin" />
-          Loading flags…
+          Loading…
         </div>
       ) : (
         <div className="space-y-3">
@@ -90,14 +96,19 @@ export default function AdminFeatureFlags() {
               <CardContent className="flex flex-wrap items-start gap-4 py-4">
                 <div className="min-w-0 flex-1 basis-56">
                   <div className="flex flex-wrap items-center gap-2">
-                    <code className="font-mono text-sm font-medium break-all">{flag.key}</code>
+                    <p className="font-medium">{NAMES[flag.key] ?? flag.key}</p>
                     {flag.overridden && <Badge variant="secondary">changed</Badge>}
                   </div>
                   {flag.description && (
                     <p className="mt-1 text-xs text-muted-foreground">{flag.description}</p>
                   )}
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Default: <code>{String(flag.default)}</code>
+                    Normally{" "}
+                    {flag.default === true
+                      ? "on"
+                      : flag.default === false
+                        ? "off"
+                        : String(flag.default)}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -106,7 +117,7 @@ export default function AdminFeatureFlags() {
                       checked={flag.value === true}
                       disabled={saving === flag.key}
                       onCheckedChange={(on) => save(flag.key, on)}
-                      aria-label={flag.key}
+                      aria-label={NAMES[flag.key] ?? flag.key}
                     />
                   ) : (
                     <FlagInput flag={flag} disabled={saving === flag.key} onSave={save} />
@@ -117,7 +128,7 @@ export default function AdminFeatureFlags() {
                       size="icon-sm"
                       disabled={saving === flag.key}
                       onClick={() => save(flag.key, null)}
-                      aria-label={`Reset ${flag.key}`}
+                      aria-label={`Reset ${NAMES[flag.key] ?? flag.key}`}
                     >
                       <RotateCcw />
                     </Button>
@@ -158,7 +169,7 @@ function FlagInput({
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
         className="w-24"
-        aria-label={flag.key}
+        aria-label={NAMES[flag.key] ?? flag.key}
       />
       <Button size="sm" type="submit" disabled={disabled || !valid || draft === String(flag.value)}>
         Save

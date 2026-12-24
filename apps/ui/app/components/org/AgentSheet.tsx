@@ -72,8 +72,8 @@ function ModelScorecard({ agentId, onSwitched }: { agentId: string; onSwitched: 
           <thead className="text-left text-muted-foreground">
             <tr>
               <th className="pr-2 font-normal">Model</th>
-              <th className="pr-2 font-normal">Runs · done</th>
-              <th className="pr-2 font-normal">Replays · agree</th>
+              <th className="pr-2 font-normal">Runs, done</th>
+              <th className="pr-2 font-normal">Retries, same result</th>
               <th className="font-normal">Per call</th>
             </tr>
           </thead>
@@ -96,8 +96,7 @@ function ModelScorecard({ agentId, onSwitched }: { agentId: string; onSwitched: 
       {moved && (
         <div className="rounded-lg border p-2 text-xs" data-testid="auto-switch">
           <p>
-            The scorecard moved this agent here from <span className="font-mono">{moved.from}</span>
-            .
+            Moved here automatically from <span className="font-mono">{moved.from}</span>.
           </p>
           {manage && moved.from && (
             <Button
@@ -129,7 +128,7 @@ function ModelScorecard({ agentId, onSwitched }: { agentId: string; onSwitched: 
         </div>
       ) : (
         <p className="text-xs text-muted-foreground">
-          Replay this agent's tasks on another model to see whether a cheaper one would do.
+          Try this agent's past tasks on another model to see whether a cheaper one would do.
         </p>
       )}
       {error && (
@@ -168,7 +167,7 @@ function ConfigHistory({ agent, onRestored }: { agent: Agent; onRestored: () => 
       .catch((e: Error) => setError(e.message));
   return (
     <div className="space-y-2" data-testid="config-history">
-      <p className="text-xs font-semibold text-muted-foreground">Config history</p>
+      <p className="text-xs font-semibold text-muted-foreground">Earlier settings</p>
       <ul className="space-y-1">
         {revs.slice(0, 10).map((r) => {
           const changed = Object.keys(r.config).filter(
@@ -309,8 +308,8 @@ export function AgentSheet({
                     data-testid="agent-review"
                   >
                     <p className="font-medium">
-                      Council review: {rec.review.verdict} ({Math.round(rec.review.consensus * 100)}
-                      % agreement, {timeAgo(rec.review.at)})
+                      Models' review: {rec.review.verdict} ({Math.round(rec.review.consensus * 100)}
+                      % agree, {timeAgo(rec.review.at)})
                     </p>
                     <p>{rec.review.summary}</p>
                     {rec.review.votes.map((v, i) => (
@@ -329,7 +328,7 @@ export function AgentSheet({
                     onClick={review}
                   >
                     <Gavel className="size-4" />{" "}
-                    {busy ? "The council is reviewing…" : "Ask the council to review this agent"}
+                    {busy ? "Asking the models…" : "Ask the models to review this agent"}
                   </Button>
                 )}
               </>

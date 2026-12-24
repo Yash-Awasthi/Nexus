@@ -19,9 +19,9 @@ test("an OpenAI-compatible endpoint saves under its own name, and Ollama needs n
   await page.goto("/provider-keys");
   await page.getByRole("button", { name: "Add key" }).first().click();
   await page.getByRole("combobox").first().click();
-  await page.getByRole("option", { name: "OpenAI-compatible endpoint" }).click();
+  await page.getByRole("option", { name: "Another OpenAI-compatible server" }).click();
   await page.getByLabel("Name (agents use name/model)").fill("e2e-endpoint");
-  await page.getByLabel("Base URL").fill("https://api.example.com/v1");
+  await page.getByLabel("Server address").fill("https://api.example.com/v1");
   await page.getByLabel("Default model").fill("vendor/model");
   await page.getByLabel("API key (optional)").fill("e2e-endpoint-key-0000");
   await page.getByRole("button", { name: "Save" }).click();
@@ -36,7 +36,7 @@ test("an OpenAI-compatible endpoint saves under its own name, and Ollama needs n
   await page.getByRole("button", { name: "Add key" }).first().click();
   await page.getByRole("combobox").first().click();
   await page.getByRole("option", { name: "Ollama (on this computer)" }).click();
-  await expect(page.getByLabel("Base URL")).toHaveValue("http://localhost:11434/v1");
+  await expect(page.getByLabel("Server address")).toHaveValue("http://localhost:11434/v1");
   await page.getByRole("button", { name: "Save" }).click();
   if (!local) {
     await expect(page.getByRole("dialog").getByRole("alert")).toBeVisible();

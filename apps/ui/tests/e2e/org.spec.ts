@@ -13,13 +13,13 @@ async function newCompany(api: Api, body: Record<string, unknown>): Promise<stri
 test("creates a company and nests a report under its manager", async ({ page }) => {
   const name = unique("PW Co");
   await page.goto("/org");
-  await page.getByRole("heading", { name: "Companies" }).waitFor();
+  await page.getByRole("heading", { name: "AI teams" }).waitFor();
   await page
-    .getByRole("button", { name: /New company|Create your first company/ })
+    .getByRole("button", { name: /New AI team|Create your first AI team/ })
     .first()
     .click();
   await page.getByLabel("Name").fill(name);
-  await page.getByLabel("Mission").fill("Make playwright happy");
+  await page.getByLabel("Goal").fill("Make playwright happy");
   await page.getByRole("button", { name: "Create" }).click();
   await page.getByTestId("company-name").filter({ hasText: name }).waitFor();
   for (const [n, role, boss] of [
@@ -84,8 +84,8 @@ test("schedules a heartbeat and fires a routine", async ({ page, api }) => {
   const ag = await api.post<{ id: string }>(`/api/org/companies/${cid}/agents`, { name: "Clock" });
   await page.goto(`/org?c=${cid}&tab=org`);
   await page.getByRole("button", { name: "Edit Clock" }).click();
-  await page.getByLabel("Scheduled heartbeat").click();
-  await page.getByLabel("Minutes between heartbeats").fill("15");
+  await page.getByLabel("Check in on a schedule").click();
+  await page.getByLabel("Minutes between check-ins").fill("15");
   await page.getByRole("button", { name: "Save" }).click();
   await page.getByRole("dialog").waitFor({ state: "detached" });
   const agent = await api.get<{ heartbeat: { enabled: boolean; intervalSec: number } }>(
@@ -129,7 +129,7 @@ test("the overview sends you to a waiting hire and clears after approval", async
   const cid = await newCompany(api, { name: unique("PW Overview"), requireHireApproval: true });
   await api.post(`/api/org/companies/${cid}/agents`, { name: "Newbie" });
   await page.goto(`/org?c=${cid}`);
-  await page.getByLabel("Your companies").waitFor();
+  await page.getByLabel("Your teams").waitFor();
   await page.getByTestId("need-card").filter({ hasText: "Decisions waiting" }).click();
   await page
     .getByTestId("approval-card")
@@ -142,9 +142,9 @@ test("the overview sends you to a waiting hire and clears after approval", async
 
 test("starts from a template, exports it and imports the copy", async ({ page }) => {
   await page.goto("/org");
-  await page.getByRole("heading", { name: "Companies" }).waitFor();
+  await page.getByRole("heading", { name: "AI teams" }).waitFor();
   await page
-    .getByRole("button", { name: /New company|Create your first company/ })
+    .getByRole("button", { name: /New AI team|Create your first AI team/ })
     .first()
     .click();
   await page.locator("#company-from").selectOption({ label: "Template: Software team" });
@@ -162,9 +162,9 @@ test("starts from a template, exports it and imports the copy", async ({ page })
   const bundle = JSON.parse(fs.readFileSync(file, "utf8")) as { format: string; agents: unknown[] };
   expect(bundle.format).toBe("nexus-company/1");
   expect(bundle.agents).toHaveLength(3);
-  await page.getByRole("button", { name: "New company" }).click();
+  await page.getByRole("button", { name: "New AI team" }).click();
   await page.locator("#company-name").fill(`${name} copy`);
-  await page.getByLabel("Import company file").setInputFiles(file);
+  await page.getByLabel("Import team file").setInputFiles(file);
   await page
     .getByTestId("company-name")
     .filter({ hasText: `${name} copy` })
@@ -181,7 +181,7 @@ test("a shell agent runs once its command is allowed", async ({ page, api }) => 
   await page.goto(`/org?c=${cid}&tab=org`);
   await page.getByRole("button", { name: "Hire agent" }).click();
   await page.locator("#agent-name").fill("Echo");
-  await page.getByLabel("Runtime").selectOption({ label: "Shell command" });
+  await page.getByLabel("Runs with").selectOption({ label: "Shell command" });
   await page.getByLabel("Command").fill(process.execPath);
   await page.getByLabel("Arguments, one per line").fill(`-e\n${ECHO_AGENT}`);
   await page.getByRole("button", { name: "Hire", exact: true }).click();
@@ -302,14 +302,12 @@ test("a council verdict in chat goes to a company as a task", async ({ page, api
     }),
   );
   await page.goto("/chat");
-  await page.getByLabel("Message the council").fill("How often should a bakery post?");
-  await page.getByLabel("Message the council").press("Enter");
+  await page.getByLabel("Your question").fill("How often should a bakery post?");
+  await page.getByLabel("Your question").press("Enter");
   // The chat runs a second debate round, which remounts the button; retry until the picker holds.
   await expect(async () => {
-    await page.getByRole("button", { name: "Send to a company" }).click({ timeout: 2_000 });
-    await page
-      .getByLabel("Send the verdict to a company")
-      .selectOption({ label: name }, { timeout: 2_000 });
+    await page.getByRole("button", { name: "Give to an AI team" }).click({ timeout: 2_000 });
+    await page.getByLabel("Choose an AI team").selectOption({ label: name }, { timeout: 2_000 });
   }).toPass({ timeout: 30_000 });
   await page.getByTestId("verdict-filed").waitFor();
   const tasks = await api.get<{ tasks: { title: string; description: string }[] }>(
@@ -417,7 +415,7 @@ test("an agent can name a cheaper model for quick work", async ({ page, api }) =
 test("a company can have the council check finished work", async ({ page, api }) => {
   const cid = await newCompany(api, { name: unique("PW Gate") });
   await page.goto(`/org?c=${cid}&tab=approvals`);
-  await page.getByRole("switch", { name: "Council checks finished work" }).click();
+  await page.getByRole("switch", { name: "Models check finished work" }).click();
   await expect
     .poll(
       async () =>
@@ -479,9 +477,11 @@ test("a task can be replayed whole on another model", async ({ page, api }) => {
   await page.goto(`/org?c=${cid}&tab=tasks`);
   await page.getByTestId("task-card").filter({ hasText: "Replay me" }).click();
   const box = page.getByTestId("task-replay");
-  await box.getByLabel("Model to replay the task on").fill("groq/openai/gpt-oss-20b");
-  await box.getByRole("button", { name: "Replay all runs" }).click();
-  await expect(box.getByRole("table", { name: "Task replay" })).toContainText("(differs)");
+  await box.getByLabel("Model to try the task on").fill("groq/openai/gpt-oss-20b");
+  await box.getByRole("button", { name: "Try all runs again" }).click();
+  await expect(box.getByRole("table", { name: "Results on the other model" })).toContainText(
+    "(differs)",
+  );
   expect(asked!.model).toBe("groq/openai/gpt-oss-20b");
 });
 
@@ -506,7 +506,7 @@ test("a discussion can take turns in order", async ({ page, api }) => {
   const box = page.getByRole("group", { name: "Discuss" });
   await box.getByLabel("Ann").check();
   await box.getByLabel("Ben").check();
-  await box.getByLabel(/Take turns in order/).check();
+  await box.getByLabel(/Speak in turn/).check();
   await box.getByRole("button", { name: "Start discussion" }).click();
   await expect.poll(() => sent?.inOrder).toBe(true);
   expect(sent!.fileOutcome).toBe(true);
@@ -516,7 +516,7 @@ test("a discussion can take turns in order", async ({ page, api }) => {
 test("a company can let replays run while paused", async ({ page, api }) => {
   const cid = await newCompany(api, { name: unique("PW Replay") });
   await page.goto(`/org?c=${cid}&tab=approvals`);
-  await page.getByRole("switch", { name: "Replays run while paused" }).click();
+  await page.getByRole("switch", { name: "Allow trying other models while paused" }).click();
   await expect
     .poll(
       async () =>

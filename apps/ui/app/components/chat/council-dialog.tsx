@@ -140,10 +140,9 @@ export function CouncilDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Council</DialogTitle>
+          <DialogTitle>Models</DialogTitle>
           <DialogDescription>
-            Who sits on the council, which model each one runs and which archetype it speaks as.
-            Keys live under{" "}
+            Choose which models answer, and the role each one takes. API keys are in{" "}
             <Link to="/provider-keys" className="text-primary hover:underline">
               Models &amp; keys
             </Link>
@@ -168,7 +167,7 @@ export function CouncilDialog({
                 <Input
                   value={m.label}
                   onChange={(e) => update(m.id, { label: e.target.value })}
-                  aria-label="Member name"
+                  aria-label="Name"
                   className="h-8 max-w-48 font-medium"
                 />
                 {m.keySource === "none" && (
@@ -180,7 +179,7 @@ export function CouncilDialog({
                   <Switch
                     checked={m.enabled}
                     onCheckedChange={(v) => update(m.id, { enabled: v })}
-                    aria-label={`${m.label} seated`}
+                    aria-label={`${m.label} answers questions`}
                   />
                   <Button
                     variant="ghost"
@@ -193,13 +192,13 @@ export function CouncilDialog({
                 </div>
               </div>
               <div className="mt-3 grid gap-2 sm:grid-cols-3">
-                <Field label="Archetype">
+                <Field label="Role">
                   <select
                     value={m.archetypeId ?? ""}
                     onChange={(e) => update(m.id, { archetypeId: e.target.value || undefined })}
                     className="h-8 w-full rounded-md border border-input bg-background px-2 text-sm"
                   >
-                    <option value="">Auto — fits the question</option>
+                    <option value="">Picked for each question</option>
                     {archetypes.map((a) => (
                       <option key={a.id} value={a.id}>
                         {a.name}
@@ -240,7 +239,7 @@ export function CouncilDialog({
                   />
                 </Field>
                 {(m.provider === "ollama" || m.provider === "custom") && (
-                  <Field label="Base URL" className="sm:col-span-3">
+                  <Field label="Server address" className="sm:col-span-3">
                     <Input
                       value={m.baseUrl}
                       onChange={(e) => update(m.id, { baseUrl: e.target.value })}
@@ -262,14 +261,14 @@ export function CouncilDialog({
           className="w-full border-dashed"
           onClick={() => setDraft((prev) => [...prev, newMember()])}
         >
-          <Plus /> Add member
+          <Plus /> Add a model
         </Button>
 
         {accounts.length > 0 && (
           <div className="space-y-2 border-t pt-4">
             <p className="text-sm font-medium">Linked accounts</p>
             <p className="text-xs text-muted-foreground">
-              Stream through a cloud account instead of an API key.
+              Use a cloud account instead of an API key.
             </p>
             {accounts.map((a) => (
               <div key={a.id} className="flex items-center gap-2 rounded-lg border px-3 py-2">
@@ -291,7 +290,7 @@ export function CouncilDialog({
 
         {Object.keys(checks).length > 0 && (
           <p className="text-sm text-muted-foreground" role="status">
-            Saved. The flagged members will fail until you fix them.
+            Saved. The models marked above will not answer until you fix them.
           </p>
         )}
 
@@ -300,7 +299,7 @@ export function CouncilDialog({
             {Object.keys(checks).length > 0 ? "Close" : "Cancel"}
           </Button>
           <Button onClick={() => void save()} disabled={saving}>
-            Save council
+            Save models
           </Button>
         </DialogFooter>
       </DialogContent>

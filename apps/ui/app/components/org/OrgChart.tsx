@@ -84,7 +84,7 @@ function Node({ node, depth, actions }: { node: OrgNode; depth: number; actions:
           <Button
             size="icon"
             variant="ghost"
-            aria-label={`Terminate ${a.name}`}
+            aria-label={`Remove ${a.name}`}
             onClick={() => actions.onStatus(a, "terminate")}
           >
             <Skull className="size-4" />
@@ -107,7 +107,7 @@ export function OrgChart({ roots, actions }: { roots: OrgNode[]; actions: AgentA
   if (roots.length === 0)
     return (
       <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-        No agents yet. Hire a CEO first, then build the team under it.
+        No agents yet. Hire one to lead the team first.
       </p>
     );
   return (

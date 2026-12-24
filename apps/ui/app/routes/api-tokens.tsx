@@ -56,16 +56,16 @@ interface PAToken {
 // The enforced scope areas (lib/pat-scopes.ts in the API owns these — a scope
 // restricts a token to one product area; empty selection = full access).
 const AVAILABLE_SCOPES: { name: string; hint: string }[] = [
-  { name: "chat", hint: "Chat sessions and streaming" },
-  { name: "memory", hint: "Memory read/write" },
-  { name: "council", hint: "Council deliberations and checkpoints" },
-  { name: "sandbox", hint: "Sandbox execution" },
+  { name: "chat", hint: "Ask questions and read answers" },
+  { name: "memory", hint: "Read and change memories" },
+  { name: "council", hint: "Ask several models" },
+  { name: "sandbox", hint: "Run code" },
   { name: "research", hint: "Deep research" },
-  { name: "search", hint: "Search and answers; all the embeddable widget needs" },
-  { name: "ab", hint: "A/B arena" },
-  { name: "threads", hint: "Conversation threads" },
-  { name: "tokens", hint: "Manage API tokens" },
-  { name: "auth", hint: "Identity endpoints" },
+  { name: "search", hint: "Search and answers (enough for the website widget)" },
+  { name: "ab", hint: "Compare two models" },
+  { name: "threads", hint: "Past questions" },
+  { name: "tokens", hint: "Create and revoke tokens" },
+  { name: "auth", hint: "Read account details" },
 ];
 
 const TIER_COLORS: Record<string, string> = {
@@ -136,7 +136,7 @@ export default function APITokens() {
 
   const createToken = useCallback(async () => {
     if (!newToken.label.trim()) {
-      setErr("Label is required");
+      setErr("Give the token a name.");
       return;
     }
     setCreating(true);
@@ -153,7 +153,7 @@ export default function APITokens() {
       });
       if (!r.ok) {
         const d = (await r.json().catch(() => ({}))) as { message?: string; error?: string };
-        setErr(d.message ?? d.error ?? "Creation failed");
+        setErr(d.message ?? d.error ?? "The token could not be created. Try again.");
         return;
       }
       const d = (await r.json()) as { token?: string };
@@ -162,7 +162,7 @@ export default function APITokens() {
       setNewToken({ label: "", scopes: [], expiresInDays: "" });
       loadTokens();
     } catch {
-      setErr("Creation failed");
+      setErr("The token could not be created. Try again.");
     } finally {
       setCreating(false);
     }
@@ -196,7 +196,7 @@ export default function APITokens() {
     <Page width="narrow">
       <PageHeader
         title="API tokens"
-        description="Personal access tokens for scripts, CI and any OpenAI-compatible client."
+        description="Let your own scripts and apps use Nexus as you."
         actions={
           <>
             <Button variant="ghost" size="icon-sm" onClick={loadTokens} aria-label="Refresh">
@@ -217,7 +217,7 @@ export default function APITokens() {
               <CheckCircle className="w-5 h-5 text-success shrink-0 mt-0.5" />
               <div className="flex-1">
                 <p className="text-sm font-semibold text-success">
-                  Token created — copy it now. You won't see it again.
+                  Token created. Copy it now; it is not shown again.
                 </p>
                 <div className="flex items-center gap-2 mt-2">
                   <code className="flex-1 bg-background rounded p-2 text-xs font-mono select-all border break-all">
@@ -255,7 +255,7 @@ export default function APITokens() {
       {loading ? (
         <div className="flex items-center justify-center py-12 text-muted-foreground">
           <Loader2 className="w-5 h-5 animate-spin mr-2" />
-          Loading tokens…
+          Loading…
         </div>
       ) : tokens.length === 0 ? (
         <Card>
@@ -264,12 +264,12 @@ export default function APITokens() {
             <div>
               <p className="font-medium">No tokens yet</p>
               <p className="text-sm text-muted-foreground mt-1">
-                Create a token to authenticate API requests from scripts and integrations
+                Create one to use Nexus from a script or another app.
               </p>
             </div>
             <Button onClick={() => setShowCreate(true)}>
               <Plus className="w-4 h-4 mr-2" />
-              Create first token
+              Create a token
             </Button>
           </CardContent>
         </Card>
@@ -370,9 +370,9 @@ export default function APITokens() {
       {/* Usage example */}
       <Card className="bg-muted/30">
         <CardContent className="pt-4 pb-4">
-          <p className="text-xs font-medium mb-2">OpenAI-compatible API</p>
+          <p className="text-xs font-medium mb-2">Use it with an OpenAI client</p>
           <p className="text-xs text-muted-foreground mb-2">
-            Any OpenAI client works: set its base URL to{" "}
+            Set the client's base URL to{" "}
             <code className="font-mono break-all">{window.location.origin}/v1</code> and its API key
             to a token. Models are named provider/model — list them at /v1/models.
           </p>
@@ -389,20 +389,20 @@ export default function APITokens() {
       <Dialog open={showCreate} onOpenChange={setShowCreate}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Create API Token</DialogTitle>
+            <DialogTitle>Create a token</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-1">
-              <label className="text-sm font-medium">Label *</label>
+              <label className="text-sm font-medium">Name</label>
               <Input
-                placeholder="e.g. CI pipeline, VS Code extension"
+                placeholder="For example: my backup script"
                 value={newToken.label}
                 onChange={(e) => setNewToken((t) => ({ ...t, label: e.target.value }))}
               />
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium">Scopes</label>
+              <label className="text-sm font-medium">What it can do</label>
               <div className="grid grid-cols-2 gap-1 max-h-40 overflow-y-auto">
                 {AVAILABLE_SCOPES.map((scope) => (
                   <label
@@ -420,17 +420,14 @@ export default function APITokens() {
                   </label>
                 ))}
               </div>
-              <p className="text-xs text-muted-foreground">
-                Leave empty for full access. Selected scopes restrict this token to those areas
-                only.
-              </p>
+              <p className="text-xs text-muted-foreground">Choose none to allow everything.</p>
             </div>
 
             <div className="space-y-1">
-              <label className="text-sm font-medium">Expires in (days)</label>
+              <label className="text-sm font-medium">Stops working after (days)</label>
               <Input
                 type="number"
-                placeholder="Leave blank = no expiry"
+                placeholder="Leave blank to keep it until you revoke it"
                 value={newToken.expiresInDays}
                 onChange={(e) => setNewToken((t) => ({ ...t, expiresInDays: e.target.value }))}
                 min={1}

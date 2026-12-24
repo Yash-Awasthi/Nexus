@@ -256,22 +256,26 @@ export const ADAPTERS: { id: AdapterType; label: string; hint: string }[] = [
   {
     id: "nexus",
     label: "Nexus (built in)",
-    hint: "Runs on your provider keys with failover, skills and memory.",
+    hint: "Runs on your API keys, with backup models, skills and memory.",
   },
   {
     id: "claude_code",
     label: "Claude Code",
-    hint: "Starts the local claude CLI in the agent's workspace.",
+    hint: "Starts Claude Code on this machine, in the agent's folder.",
   },
-  { id: "codex", label: "Codex", hint: "Starts the local codex CLI." },
-  { id: "gemini", label: "Gemini CLI", hint: "Starts the local gemini CLI." },
-  { id: "opencode", label: "OpenCode", hint: "Starts the local opencode CLI." },
+  { id: "codex", label: "Codex", hint: "Starts Codex on this machine." },
+  { id: "gemini", label: "Gemini CLI", hint: "Starts Gemini CLI on this machine." },
+  { id: "opencode", label: "OpenCode", hint: "Starts OpenCode on this machine." },
   {
     id: "shell",
     label: "Shell command",
-    hint: "Runs a command you choose; output becomes the result.",
+    hint: "Runs a command you choose. What it prints is the result.",
   },
-  { id: "http", label: "HTTP webhook", hint: "POSTs the task to a URL and records the reply." },
+  {
+    id: "http",
+    label: "HTTP webhook",
+    hint: "Sends the task to a web address and records the reply.",
+  },
 ];
 
 /** A call to the org API (/api/org/*); failures throw an ApiError. */

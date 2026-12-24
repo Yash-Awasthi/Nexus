@@ -10,17 +10,17 @@ import { Label } from "~/components/ui/label";
 const PHASE_LABELS: Record<string, string> = {
   started: "Started",
   thinking: "Thinking",
-  acting: "Acting",
-  spawning: "Spawning",
+  acting: "Working",
+  spawning: "Starting helpers",
   reviewing: "Reviewing",
   improving: "Improving",
   completed: "Completed",
-  failed: "Failed",
-  aborted: "Aborted",
+  failed: "Did not finish",
+  aborted: "Stopped",
 };
 
 /** Live view of a skill-execution mission: phases, review verdict, output.
- *  `onContinue` renders a "Continue with Memory" action on terminal runs — it
+ *  `onContinue` renders a "Continue from here" action on terminal runs — it
  *  re-runs the mission with the prior run's execution memory attached. */
 export function MissionProgress({
   mission,
@@ -59,19 +59,18 @@ export function MissionProgress({
               className="text-3xs"
             >
               {mission.lastReview.unparsed
-                ? "review inconclusive — no structured verdict"
-                : `review ${mission.lastReview.score}/100 — ${mission.lastReview.verdict}`}
+                ? "the check gave no clear answer"
+                : `checked: ${mission.lastReview.score}/100, ${mission.lastReview.verdict === "accept" ? "passed" : "not passed"}`}
             </Badge>
           )}
           {mission.memoryFrom && (
             <Badge variant="secondary" className="text-3xs">
-              continuing from {mission.memoryFrom.missionId.slice(-8)} —{" "}
-              {mission.memoryFrom.outcome}
+              continues {mission.memoryFrom.missionId.slice(-8)} — {mission.memoryFrom.outcome}
             </Badge>
           )}
         </div>
         <span className="text-3xs text-muted-foreground shrink-0">
-          iter {mission.iteration + 1}/{mission.maxIterations} · {mission.actingSteps} steps ·{" "}
+          try {mission.iteration + 1} of {mission.maxIterations} · {mission.actingSteps} steps ·{" "}
           {(mission.usage?.totalTokens ?? 0).toLocaleString()} tokens
         </span>
       </div>
@@ -106,10 +105,10 @@ export function MissionProgress({
         </p>
       )}
 
-      {/* Final output */}
+      {/* Result */}
       {mission.finalContent && (
         <div className="space-y-1.5">
-          <Label className="text-xs">Final output</Label>
+          <Label className="text-xs">Result</Label>
           <pre className="max-h-48 overflow-y-auto rounded-md bg-muted p-3 text-xs leading-relaxed whitespace-pre-wrap">
             {mission.finalContent}
           </pre>
@@ -120,13 +119,13 @@ export function MissionProgress({
         {!running && onContinue && (
           <Button onClick={onContinue} className="gap-2">
             <RefreshCw className="size-3" />
-            Continue with Memory
+            Continue from here
           </Button>
         )}
         {!running && (
           <Button variant="outline" onClick={onReset} className="gap-2">
             <Play className="size-3" />
-            Run Again
+            Run again
           </Button>
         )}
         <Button variant="outline" onClick={onReset}>

@@ -33,7 +33,7 @@ class ChartsErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySta
     return { hasError: true, error };
   }
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error("Analytics charts failed to load:", error, errorInfo);
+    console.error("The charts failed to load:", error, errorInfo);
   }
   render() {
     if (this.state.hasError) {
@@ -44,7 +44,7 @@ class ChartsErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySta
               <div className="flex flex-col items-center gap-3 text-center">
                 <AlertTriangle className="size-8 text-warning" />
                 <div>
-                  <p className="text-sm font-medium">Charts failed to load</p>
+                  <p className="text-sm font-medium">The charts could not be loaded</p>
                   <p className="text-xs text-muted-foreground mt-1">{this.state.error?.message}</p>
                 </div>
                 <button
@@ -93,9 +93,9 @@ interface Overview {
 
 const DEFAULT_STATS: StatCard[] = [
   { label: "Accounts", value: "—", icon: Users, color: "text-primary" },
-  { label: "Model requests", value: "—", icon: MessageSquare, color: "text-success" },
+  { label: "Requests", value: "—", icon: MessageSquare, color: "text-success" },
   { label: "Tokens used", value: "—", icon: Coins, color: "text-warning" },
-  { label: "Model spend", value: "—", icon: DollarSign, color: "text-primary" },
+  { label: "Cost", value: "—", icon: DollarSign, color: "text-primary" },
 ];
 
 const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
@@ -146,7 +146,7 @@ export default function AdminAnalyticsPage() {
     <Page width="wide">
       <PageHeader
         title="Analytics"
-        description="Calls, tokens, cost and latency across every account on this server."
+        description="How much this server's models are used, across every account."
       />
 
       {failed ? (
@@ -156,7 +156,7 @@ export default function AdminAnalyticsPage() {
             <div>
               <p className="text-sm font-medium">Could not load analytics</p>
               <p className="text-xs text-muted-foreground mt-1">
-                The overview request failed, so nothing below is a measurement.
+                The numbers below are missing, not zero.
               </p>
             </div>
           </CardContent>
@@ -165,10 +165,9 @@ export default function AdminAnalyticsPage() {
         <Card data-testid="analytics-empty">
           <CardContent className="flex flex-col items-center gap-2 py-10 text-center">
             <MessageSquare className="size-8 text-muted-foreground" />
-            <p className="text-sm font-medium">No model traffic recorded yet</p>
+            <p className="text-sm font-medium">No model has been used yet</p>
             <p className="text-xs text-muted-foreground max-w-md">
-              These numbers count requests through the gateway on this server. They stay dashes
-              until the first call lands — an empty server is not a measured zero.
+              Numbers appear here after the first question.
             </p>
           </CardContent>
         </Card>
@@ -203,7 +202,7 @@ export default function AdminAnalyticsPage() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <Card>
                 <CardHeader>
-                  <CardTitle>Daily Conversations</CardTitle>
+                  <CardTitle>Requests per day</CardTitle>
                   <CardDescription>Last 7 days</CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -212,8 +211,8 @@ export default function AdminAnalyticsPage() {
               </Card>
               <Card>
                 <CardHeader>
-                  <CardTitle>Provider Usage</CardTitle>
-                  <CardDescription>Request distribution across providers</CardDescription>
+                  <CardTitle>Use by provider</CardTitle>
+                  <CardDescription>Share of requests</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="h-[200px] bg-muted/30 rounded animate-pulse" />
@@ -222,7 +221,7 @@ export default function AdminAnalyticsPage() {
             </div>
             <Card>
               <CardHeader>
-                <CardTitle>Requests &amp; Costs Over Time</CardTitle>
+                <CardTitle>Requests and cost over time</CardTitle>
                 <CardDescription>Last 30 days</CardDescription>
               </CardHeader>
               <CardContent>

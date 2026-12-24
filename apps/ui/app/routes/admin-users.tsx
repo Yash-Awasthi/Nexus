@@ -30,7 +30,6 @@ interface User {
   email: string;
   role: string;
   status: string;
-  lastActive: string;
   initials: string;
 }
 
@@ -64,7 +63,6 @@ function toViewUser(u: ApiUser): User {
         : u.active
           ? "active"
           : "deleted",
-    lastActive: "—",
     initials: initials || "?",
   };
 }
@@ -89,8 +87,10 @@ export default function AdminUsersPage() {
           const body = (await r.json().catch(() => ({}))) as { message?: string; error?: string };
           setErr(
             r.status === 403
-              ? "Admin access required — this page is restricted to platform administrators."
-              : (body.message ?? body.error ?? `Failed to load users (${r.status})`),
+              ? "Only admins can see this page."
+              : (body.message ??
+                  body.error ??
+                  `The list could not be loaded (${r.status}). Try again.`),
           );
           return;
         }
@@ -123,8 +123,8 @@ export default function AdminUsersPage() {
       setUsers(prev); // roll back the optimistic change
       setErr(
         r && r.status === 403
-          ? "Admin access required."
-          : `Role update failed${r ? ` (${r.status})` : " — network error"}.`,
+          ? "Only admins can change roles."
+          : `The role was not changed${r ? ` (${r.status})` : ""}. Try again.`,
       );
     }
   };
@@ -141,7 +141,7 @@ export default function AdminUsersPage() {
         <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search users..."
+          placeholder="Search people"
           className="pl-8"
         />
       </div>
@@ -159,7 +159,7 @@ export default function AdminUsersPage() {
               <Loader2 className="size-5 animate-spin text-muted-foreground" />
             </div>
           ) : users.length === 0 && !err ? (
-            <p className="text-center text-muted-foreground py-12 text-sm">No users found.</p>
+            <p className="text-center text-muted-foreground py-12 text-sm">Nobody here yet.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full">
@@ -169,19 +169,13 @@ export default function AdminUsersPage() {
                       User
                     </th>
                     <th className="text-left text-xs font-medium text-muted-foreground px-4 py-3">
-                      Email
-                    </th>
-                    <th className="text-left text-xs font-medium text-muted-foreground px-4 py-3">
                       Role
                     </th>
                     <th className="text-left text-xs font-medium text-muted-foreground px-4 py-3">
                       Status
                     </th>
                     <th className="text-left text-xs font-medium text-muted-foreground px-4 py-3">
-                      Last Active
-                    </th>
-                    <th className="text-left text-xs font-medium text-muted-foreground px-4 py-3">
-                      Sessions
+                      Signed-in devices
                     </th>
                   </tr>
                 </thead>
@@ -193,13 +187,17 @@ export default function AdminUsersPage() {
                           <Avatar className="size-7">
                             <AvatarFallback className="text-3xs">{user.initials}</AvatarFallback>
                           </Avatar>
-                          <span className="text-sm font-medium">{user.name}</span>
+                          <span className="min-w-0">
+                            <span className="block truncate text-sm font-medium">{user.name}</span>
+                            <span className="block truncate text-sm text-muted-foreground">
+                              {user.email}
+                            </span>
+                          </span>
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-sm text-muted-foreground">{user.email}</td>
                       <td className="px-4 py-3">
                         <Select value={user.role} onValueChange={(v) => updateRole(user.id, v)}>
-                          <SelectTrigger className="w-28 h-6">
+                          <SelectTrigger className="w-32" aria-label={`Role of ${user.name}`}>
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -221,10 +219,9 @@ export default function AdminUsersPage() {
                           {user.status}
                         </Badge>
                       </td>
-                      <td className="px-4 py-3 text-xs text-muted-foreground">{user.lastActive}</td>
                       <td className="px-4 py-3">
                         <Button variant="outline" size="sm" onClick={() => setSessionsOf(user)}>
-                          Devices
+                          Show devices
                         </Button>
                       </td>
                     </tr>

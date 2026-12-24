@@ -78,20 +78,23 @@ export function ThreadOptions({
     });
     if (res.ok) setDomain(id);
     else
-      setError(((await res.json()) as { error?: string }).error ?? "Could not apply the domain.");
+      setError(
+        ((await res.json()) as { error?: string }).error ??
+          "The focus could not be saved. Try again.",
+      );
   };
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="w-full overflow-y-auto sm:max-w-md">
         <SheetHeader>
-          <SheetTitle>Steer this deliberation</SheetTitle>
+          <SheetTitle>Focus and limits</SheetTitle>
         </SheetHeader>
         <div className="space-y-8 px-4 pb-6">
           <section className="space-y-2">
-            <h3 className="text-sm font-medium">Domain focus</h3>
+            <h3 className="text-sm font-medium">Focus</h3>
             <p className="text-xs text-muted-foreground">
-              Every member answers through this lens for the rest of the thread.
+              Every model answers with this subject in mind for the rest of this conversation.
             </p>
             <select
               value={domain ?? ""}
@@ -109,10 +112,10 @@ export function ThreadOptions({
           </section>
 
           <section className="space-y-2">
-            <h3 className="text-sm font-medium">Ruled out</h3>
+            <h3 className="text-sm font-medium">Never suggest</h3>
             <p className="text-xs text-muted-foreground">
-              Things the council must not suggest in this thread, like “no paid tools” or “don’t
-              change the database”.
+              Things the models must leave out of this conversation, like “paid tools” or “changing
+              the database”.
             </p>
             <form
               className="flex gap-2"
@@ -124,15 +127,15 @@ export function ThreadOptions({
               <Input
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
-                placeholder="Don’t recommend…"
-                aria-label="New rule"
+                placeholder="For example: paid tools"
+                aria-label="Never suggest"
               />
               <Button type="submit" variant="secondary" disabled={!draft.trim()}>
                 Add
               </Button>
             </form>
             {rules.length === 0 ? (
-              <p className="py-2 text-xs text-muted-foreground">No rules yet.</p>
+              <p className="py-2 text-xs text-muted-foreground">Nothing is ruled out yet.</p>
             ) : (
               <ul className="divide-y rounded-lg border">
                 {rules.map((r) => (

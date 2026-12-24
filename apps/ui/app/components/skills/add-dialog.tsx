@@ -66,7 +66,7 @@ export function AddSkillDialog({
       setAddOpen(false);
       setAddForm({ name: "", description: "", language: "", tags: "", code: "" });
     } catch (e) {
-      onError(e instanceof Error ? e.message : "Failed to create skill");
+      onError(e instanceof Error ? e.message : "The skill could not be saved. Try again.");
     } finally {
       setAddLoading(false);
     }
@@ -78,7 +78,7 @@ export function AddSkillDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Plus className="size-4" />
-            Add Skill
+            Add skill
           </DialogTitle>
         </DialogHeader>
 
@@ -87,7 +87,7 @@ export function AddSkillDialog({
             <Label htmlFor="sk-name">Name</Label>
             <Input
               id="sk-name"
-              placeholder="My Skill"
+              placeholder="Word count"
               value={addForm.name}
               onChange={(e) => setAddForm((f) => ({ ...f, name: e.target.value }))}
             />
@@ -110,7 +110,7 @@ export function AddSkillDialog({
               onValueChange={(v) => setAddForm((f) => ({ ...f, language: v as Skill["language"] }))}
             >
               <SelectTrigger id="sk-language">
-                <SelectValue placeholder="Select language..." />
+                <SelectValue placeholder="Choose a language" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="Python">Python</SelectItem>
@@ -124,7 +124,7 @@ export function AddSkillDialog({
             <Label htmlFor="sk-tags">Tags</Label>
             <Input
               id="sk-tags"
-              placeholder="e.g. data, api, transform (comma-separated)"
+              placeholder="For example: data, reports"
               value={addForm.tags}
               onChange={(e) => setAddForm((f) => ({ ...f, tags: e.target.value }))}
             />
@@ -154,12 +154,12 @@ export function AddSkillDialog({
             {addLoading ? (
               <>
                 <Loader2 className="size-4 animate-spin" />
-                Adding...
+                Adding…
               </>
             ) : (
               <>
                 <Plus className="size-4" />
-                Add Skill
+                Add skill
               </>
             )}
           </Button>

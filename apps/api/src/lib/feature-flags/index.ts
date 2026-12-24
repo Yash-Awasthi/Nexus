@@ -604,19 +604,19 @@ export function registerPlatformFlags(registry: FeatureFlagRegistry): void {
     key: "drive.exec",
     type: "boolean",
     default: true,
-    description: "Let users run shell commands in their drive sandbox.",
+    description: "Let people run shell commands in their own drive, apart from the server's files.",
   });
   registry.define({
     key: "council.max_debate_rounds",
     type: "number",
     default: 4,
-    description: "Most debate rounds a council may run, whatever a request asks for (1-4).",
+    description: "How many times models may read each other's answers and improve (1 to 4).",
   });
   registry.define({
     key: "search.web",
     type: "boolean",
     default: true,
-    description: "Allow web search in chat mentions, deep research and the researcher.",
+    description: "Let questions and research search the web.",
   });
 }
 

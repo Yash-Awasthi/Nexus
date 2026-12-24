@@ -34,24 +34,26 @@ export default function KnowledgePage() {
   const ActivePage = active.Page;
 
   return (
-    <div className="flex flex-col gap-4">
-      <CoachMark page="/knowledge" />
-      <Tabs
-        value={active.id}
-        onValueChange={(value) => {
-          const next = new URLSearchParams(params);
-          next.set("tab", value);
-          setParams(next, { replace: true });
-        }}
-      >
-        <TabsList aria-label="Knowledge sections">
-          {TABS.map((tab) => (
-            <TabsTrigger key={tab.id} value={tab.id}>
-              {tab.label}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
+    <div>
+      <div className="mx-auto w-full max-w-7xl space-y-4 px-4 pt-4 sm:px-6">
+        <CoachMark page="/knowledge" />
+        <Tabs
+          value={active.id}
+          onValueChange={(value) => {
+            const next = new URLSearchParams(params);
+            next.set("tab", value);
+            setParams(next, { replace: true });
+          }}
+        >
+          <TabsList aria-label="Knowledge sections">
+            {TABS.map((tab) => (
+              <TabsTrigger key={tab.id} value={tab.id}>
+                {tab.label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+      </div>
       <ActivePage />
     </div>
   );

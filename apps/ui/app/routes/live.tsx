@@ -52,13 +52,13 @@ export default function LivePage() {
   return (
     <Page width="default">
       <PageHeader
-        title="Live council"
+        title="Answer in progress"
         description={
           state === "done"
             ? "This answer has finished."
             : state === "live"
-              ? "Streaming now."
-              : "Waiting for the council…"
+              ? "Being written now."
+              : "Waiting for the first words…"
         }
         actions={
           state === "live" ? (
@@ -68,7 +68,9 @@ export default function LivePage() {
           ) : null
         }
       />
-      {!key && <p className="text-sm text-destructive">This link is missing its key.</p>}
+      {!key && (
+        <p className="text-sm text-destructive">This link is incomplete. Ask for it again.</p>
+      )}
       {Object.entries(opinions).map(([label, text]) => (
         <Card key={label}>
           <CardHeader>
@@ -82,7 +84,7 @@ export default function LivePage() {
       {verdict && (
         <Card className="border-primary/30">
           <CardHeader>
-            <CardTitle className="text-sm">Verdict</CardTitle>
+            <CardTitle className="text-sm">Final answer</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-sm whitespace-pre-wrap break-words">{verdict}</p>

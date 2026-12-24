@@ -73,9 +73,10 @@ export async function archetypesRoutes(app: FastifyInstance): Promise<void> {
     const result = updateArchetype(ownerOf(request), request.params.id, pickInput(request.body));
     if (result === "not_found") return reply.code(404).send({ error: "not_found" });
     if (result === "readonly")
-      return reply
-        .code(403)
-        .send({ error: "readonly", message: "Built-in archetypes cannot be edited." });
+      return reply.code(403).send({
+        error: "readonly",
+        message: "Built-in roles cannot be changed. Save a copy to make your own version.",
+      });
     return reply.send(result);
   };
 
@@ -88,7 +89,7 @@ export async function archetypesRoutes(app: FastifyInstance): Promise<void> {
     if (result === "readonly")
       return reply
         .code(403)
-        .send({ error: "readonly", message: "Built-in archetypes cannot be deleted." });
+        .send({ error: "readonly", message: "Built-in roles cannot be deleted." });
     return reply.send({ ok: true });
   });
 }

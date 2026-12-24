@@ -125,6 +125,32 @@ function reset() {
   judgePrompts.length = 0;
 }
 
+describe("POST /api/chat/stream storage", () => {
+  it("stores the answer in the thread when the page gives it an id", async () => {
+    reset();
+    script["model-a"] = ["FINAL: Keep it."];
+    script["model-b"] = ["FINAL: Keep it."];
+    const id = "stored-by-server";
+    await app.inject({ method: "POST", url: "/api/threads", payload: { id, title: "Q" } });
+    await app.inject({
+      method: "POST",
+      url: "/api/chat/stream",
+      payload: {
+        message: "Is the answer kept?",
+        members: MEMBERS,
+        round: 1,
+        rounds: 1,
+        threadId: id,
+        answerId: "ans",
+      },
+    });
+    const res = await app.inject({ method: "GET", url: `/api/threads/${id}/messages` });
+    const body = res.json<{ answering: boolean; messages: { id: string }[] }>();
+    expect(body.answering).toBe(false);
+    expect(body.messages.map((m) => m.id)).toEqual(["ans_Alpha", "ans_Beta", "ans_v"]);
+  });
+});
+
 describe("POST /api/chat/stream council membership", () => {
   it("gives every member an archetype persona from the registry", async () => {
     reset();

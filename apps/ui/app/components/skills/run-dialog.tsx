@@ -110,7 +110,7 @@ export function RunSkillDialog({
       let record = await start();
       if (record.approvalId) {
         const what = runShell
-          ? "This runs the skill's code and lets the mission run shell commands on this machine for this one run."
+          ? "This runs the skill's code and lets it run shell commands on this machine, this one time."
           : "This runs the skill's code on this machine.";
         if (!window.confirm(`${what} Allow it once?`)) return;
         await apiFetch(`/api/v1/exec/approvals/${record.approvalId}/approve`, { method: "POST" });
@@ -118,7 +118,7 @@ export function RunSkillDialog({
       }
       setRunMission(record);
     } catch (e) {
-      setRunError(e instanceof Error ? e.message : "Failed to start skill run");
+      setRunError(e instanceof Error ? e.message : "The skill could not be started. Try again.");
     } finally {
       setRunLoading(false);
     }
@@ -139,21 +139,18 @@ export function RunSkillDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Play className="size-4" />
-            {runComposite
-              ? `Run Mission: ${runComposite.name}`
-              : `Run Skill${runSkill ? `: ${runSkill.name}` : ""}`}
+            {runComposite ? `Run ${runComposite.name}` : `Run ${runSkill?.name ?? "skill"}`}
           </DialogTitle>
           <DialogDescription className="text-xs">
-            Executes the {runComposite ? "composite's" : "skill's"} code in the sandbox through the
-            mission harness — plan, run, inspect output, recover from failures, and verify. You can
-            watch it live below.
+            A model runs the code, checks what it prints, and tries again if it fails. You can watch
+            it here.
           </DialogDescription>
         </DialogHeader>
 
         {!runMission ? (
           <div className="space-y-4 py-2">
             <div className="space-y-1.5">
-              <Label htmlFor="rn-goal">Goal (optional)</Label>
+              <Label htmlFor="rn-goal">What should it do? (optional)</Label>
               <Textarea
                 id="rn-goal"
                 placeholder={`Execute ${runComposite ? `composite "${runComposite.name}"` : `skill "${runSkill?.name ?? ""}"`} end-to-end and verify its output`}
@@ -169,7 +166,7 @@ export function RunSkillDialog({
                 checked={runTerse}
                 onChange={(e) => setRunTerse(e.target.checked)}
               />
-              Terse output (fewer output tokens)
+              Keep the answer short
             </label>
             <label className="flex items-center gap-2 text-sm cursor-pointer">
               <input
@@ -178,7 +175,7 @@ export function RunSkillDialog({
                 checked={runShell}
                 onChange={(e) => setRunShell(e.target.checked)}
               />
-              Allow shell commands for this mission (asks once before it starts)
+              Allow shell commands (you are asked once before it starts)
             </label>
             {runError && (
               <p className="text-xs text-destructive">
@@ -200,12 +197,12 @@ export function RunSkillDialog({
                 {runLoading ? (
                   <>
                     <Loader2 className="size-4 animate-spin" />
-                    Starting...
+                    Starting…
                   </>
                 ) : (
                   <>
                     <Play className="size-4" />
-                    {runComposite ? "Run Mission" : "Run Skill"}
+                    Run
                   </>
                 )}
               </Button>

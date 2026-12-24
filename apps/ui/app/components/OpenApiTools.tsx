@@ -47,7 +47,7 @@ export function OpenApiTools() {
       try {
         spec = JSON.parse(text);
       } catch {
-        setError("Give a spec URL, or paste the spec as JSON.");
+        setError("Give the address of the description, or paste it as JSON.");
         setBusy(false);
         return;
       }
@@ -83,11 +83,10 @@ export function OpenApiTools() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
-          <FileCode className="size-4" /> REST APIs as MCP tools
+          <FileCode className="size-4" /> Connect a web API
         </CardTitle>
         <CardDescription>
-          Save an OpenAPI spec and its operations become tools at an MCP endpoint, usable in agent
-          runs and any MCP client.
+          Give the API's OpenAPI description, and your agents can call it.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -121,7 +120,7 @@ export function OpenApiTools() {
             <Input id="oa-name" value={name} onChange={(e) => setName(e.target.value)} />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="oa-spec">Spec URL or JSON</Label>
+            <Label htmlFor="oa-spec">OpenAPI address or JSON</Label>
             <Textarea
               id="oa-spec"
               rows={3}
@@ -131,7 +130,7 @@ export function OpenApiTools() {
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="oa-base">Base URL (when the spec names none)</Label>
+            <Label htmlFor="oa-base">Server address (only if the description has none)</Label>
             <Input id="oa-base" value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} />
           </div>
           <div className="space-y-1.5">

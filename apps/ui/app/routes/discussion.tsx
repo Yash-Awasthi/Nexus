@@ -30,8 +30,8 @@ import { deliberationDoc } from "~/lib/printable";
 
 export function meta(_: Route.MetaArgs) {
   return [
-    { title: "Nexus - Discussion" },
-    { name: "description", content: "Council discussion with participants on independent clocks" },
+    { title: "Group discussion · Nexus" },
+    { name: "description", content: "Models talk a topic through and write down what they settle" },
   ];
 }
 
@@ -54,11 +54,11 @@ interface Outcome {
 
 /** Why a run ended, in the words a reader needs rather than the wire value. */
 const REASON_TEXT: Record<string, string> = {
-  settled: "the supervisor judged the discussion resolved",
-  "contribution-cap": "the contribution limit was reached",
-  "time-cap": "the time limit was reached",
-  "token-cap": "the token limit was reached",
-  "participants-failed": "no participant could answer",
+  settled: "they had settled it",
+  "contribution-cap": "they reached the message limit",
+  "time-cap": "time ran out",
+  "token-cap": "they reached the length limit",
+  "participants-failed": "none of the models could answer",
 };
 
 const CONTRIBUTION_CHOICES = [6, 12, 18, 24];
@@ -130,7 +130,7 @@ export default function Discussion() {
 
       if (!res.ok || !res.body) {
         const detail = (await res.json().catch(() => null)) as { message?: string } | null;
-        throw new Error(detail?.message ?? `Discussion failed: ${res.status}`);
+        throw new Error(detail?.message ?? `The discussion stopped (${res.status}). Try again.`);
       }
 
       const reader = res.body.getReader();
@@ -151,7 +151,8 @@ export default function Discussion() {
           const payload = JSON.parse(data) as Record<string, unknown>;
           if (event === "entry") setEntries((prev) => [...prev, payload as unknown as LedgerEntry]);
           else if (event === "done") setOutcome(payload as unknown as Outcome);
-          else if (event === "error") setError(String(payload.message ?? "Discussion failed"));
+          else if (event === "error")
+            setError(String(payload.message ?? "The discussion stopped. Try again."));
           else if (event === "member_error")
             setError((prev) => {
               const line = `${String(payload.label)}: ${String(payload.message)}`;
@@ -161,7 +162,7 @@ export default function Discussion() {
       }
     } catch (err) {
       if (!(err instanceof DOMException && err.name === "AbortError")) {
-        setError(err instanceof Error ? err.message : "Discussion failed");
+        setError(err instanceof Error ? err.message : "The discussion stopped. Try again.");
       }
     } finally {
       if (abortRef.current === abort) abortRef.current = null;
@@ -172,13 +173,13 @@ export default function Discussion() {
   return (
     <Page width="default">
       <PageHeader
-        title="Discussion"
+        title="Group discussion"
         description={
           <>
-            A round-free council: members post when they have something to add, and a supervisor
-            keeps one running record. For a structured debate with a synthesis, use the{" "}
+            Models talk a topic through, speaking when they have something to add, while one keeps
+            notes. For one final answer, use{" "}
             <Link to="/chat" className="text-primary hover:underline">
-              council
+              Chat
             </Link>
             .
           </>
@@ -201,14 +202,14 @@ export default function Discussion() {
           <Textarea
             value={topic}
             onChange={(e) => setTopic(e.target.value)}
-            placeholder="What should the council discuss?"
+            placeholder="What should they discuss?"
             rows={3}
             disabled={running}
           />
 
           <div className="flex items-center gap-3 flex-wrap">
             <div className="flex items-center gap-1.5">
-              <span className="text-xs text-muted-foreground">Contribution limit</span>
+              <span className="text-xs text-muted-foreground">Messages at most</span>
               {CONTRIBUTION_CHOICES.map((n) => (
                 <button
                   key={n}
@@ -247,17 +248,17 @@ export default function Discussion() {
           <div className="flex items-center gap-2 flex-wrap text-xs text-muted-foreground">
             {members.length === 0 ? (
               <span className="flex items-center gap-1.5">
-                No council members enabled.
+                No model is switched on.
                 <Link
                   to="/settings"
                   className="inline-flex items-center gap-1 underline underline-offset-4"
                 >
-                  <SettingsIcon className="size-3" /> Configure the council
+                  <SettingsIcon className="size-3" /> Choose models
                 </Link>
               </span>
             ) : (
               <>
-                <span>Participants:</span>
+                <span>Taking part:</span>
                 {members.map((m) => (
                   <Badge key={m.id ?? m.label} variant="outline" className="text-3xs">
                     {m.label}
@@ -277,7 +278,7 @@ export default function Discussion() {
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between pb-3">
-          <CardTitle className="text-sm font-semibold">Ledger</CardTitle>
+          <CardTitle className="text-sm font-semibold">Discussion log</CardTitle>
           {running && (
             <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <Loader2 className="size-3 animate-spin" /> running
@@ -287,8 +288,7 @@ export default function Discussion() {
         <CardContent className="space-y-3">
           {entries.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              Nothing yet. Every contribution lands here with its own line number, and the
-              supervisor&apos;s record is folded in as the discussion moves.
+              Messages and notes appear here as they talk.
             </p>
           ) : (
             entries.map((entry) => (
@@ -331,7 +331,7 @@ export default function Discussion() {
             {outcome.digest ? (
               <Markdown text={outcome.digest} />
             ) : (
-              <p className="text-muted-foreground">The supervisor produced no record.</p>
+              <p className="text-muted-foreground">No notes were written.</p>
             )}
           </CardContent>
         </Card>

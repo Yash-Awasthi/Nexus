@@ -96,7 +96,7 @@ export async function sendInboxDigests(at = new Date(), only?: string): Promise<
     sent.set(ownerId, { id: ownerId, day: today });
     await createNotification(ownerId, {
       type: "org",
-      title: `Your company inbox: ${digest.total} item${digest.total === 1 ? "" : "s"} waiting`,
+      title: `Your AI teams: ${digest.total} item${digest.total === 1 ? "" : "s"} waiting`,
       message: digest.companies
         .map((c) => `${c.name}\n${c.items.map((i) => `- ${i.text}`).join("\n")}`)
         .join("\n\n"),

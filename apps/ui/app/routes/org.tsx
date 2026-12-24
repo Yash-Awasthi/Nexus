@@ -43,9 +43,10 @@ import {
   CompanyCan,
 } from "~/lib/org";
 import { companyReportDoc } from "~/lib/printable";
+import { cn } from "~/lib/utils";
 
 export function meta() {
-  return [{ title: "Company — Nexus" }];
+  return [{ title: "AI teams · Nexus" }];
 }
 
 interface Template {
@@ -119,7 +120,7 @@ function NewCompanyDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>New company</DialogTitle>
+          <DialogTitle>New AI team</DialogTitle>
         </DialogHeader>
         <div className="grid gap-3">
           <div className="grid gap-1.5">
@@ -130,7 +131,7 @@ function NewCompanyDialog({
               value={from}
               onChange={(e) => setFrom(e.target.value)}
             >
-              <option value="blank">A blank company</option>
+              <option value="blank">An empty team</option>
               {templates.map((t) => (
                 <option key={t.id} value={t.id}>
                   Template: {t.name}
@@ -149,37 +150,37 @@ function NewCompanyDialog({
               id="company-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder={template?.name ?? "Acme Labs"}
+              placeholder={template?.name ?? "Customer support"}
             />
           </div>
           {from === "blank" && (
             <>
               <div className="grid gap-1.5">
-                <Label htmlFor="company-mission">Mission</Label>
+                <Label htmlFor="company-mission">Goal</Label>
                 <Textarea
                   id="company-mission"
                   rows={3}
                   value={mission}
                   onChange={(e) => setMission(e.target.value)}
-                  placeholder="Build the #1 note-taking app. Every task traces back to this."
+                  placeholder="For example: answer every customer within a day"
                 />
               </div>
               <label className="flex items-center justify-between gap-3 text-sm">
-                <span>Require approval before a new agent can run</span>
+                <span>Ask me before a new agent can start</span>
                 <Switch
                   checked={strict}
                   onCheckedChange={setStrict}
-                  aria-label="Require hire approval"
+                  aria-label="Approve new agents"
                 />
               </label>
             </>
           )}
           <label className="text-xs text-muted-foreground">
-            Or import an exported company:{" "}
+            Or import a team file:{" "}
             <input
               type="file"
               accept="application/json,.json"
-              aria-label="Import company file"
+              aria-label="Import team file"
               className="text-xs"
               onChange={(e) => {
                 const f = e.target.files?.[0];
@@ -345,10 +346,10 @@ export default function OrgPage() {
   return (
     <div className="mx-auto w-full max-w-6xl space-y-5 px-4 py-6 sm:px-6 sm:py-8">
       <header className="flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-semibold">Companies</h1>
+        <h1 className="text-2xl font-semibold">AI teams</h1>
         {companies.length > 0 && (
           <select
-            aria-label="Select company"
+            aria-label="Choose a team"
             className={`${selectClass} ml-auto w-auto min-w-40`}
             value={companyId ?? ""}
             onChange={(e) => select({ c: e.target.value })}
@@ -366,7 +367,7 @@ export default function OrgPage() {
           className={companies.length ? "" : "ml-auto"}
           onClick={() => setNewCompany(true)}
         >
-          <Plus className="size-4" /> New company
+          <Plus className="size-4" /> New AI team
         </Button>
       </header>
 
@@ -381,13 +382,13 @@ export default function OrgPage() {
 
       {!company ? (
         <div className="rounded-xl border border-dashed p-8 text-center">
-          <p className="font-medium">Run a company of agents</p>
+          <p className="font-medium">Give a goal to a team of AI agents</p>
           <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
-            Give it a mission, hire a CEO and a team, set budgets, and let them work through tasks
-            on a schedule while you approve what matters.
+            Say what you want done, hire agents, and set a spending limit. They work through tasks
+            while you approve what matters.
           </p>
           <Button className="mt-4" onClick={() => setNewCompany(true)}>
-            <Plus className="size-4" /> Create your first company
+            <Plus className="size-4" /> Create your first AI team
           </Button>
         </div>
       ) : (
@@ -398,9 +399,9 @@ export default function OrgPage() {
             onPick={(id) => select({ c: id })}
           />
           <InboxCard refreshKey={refreshKey} open={params.get("inbox") === "open"} />
-          <section className="rounded-xl border bg-card p-4">
+          <section>
             <div className="flex flex-wrap items-start gap-3">
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 basis-full sm:basis-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 className="text-lg font-semibold" data-testid="company-name">
                     {company.name}
@@ -420,7 +421,9 @@ export default function OrgPage() {
                   <p className="mt-1 text-sm text-muted-foreground">{company.mission}</p>
                 )}
                 {company.pauseReason === "budget" && (
-                  <p className="mt-1 text-sm text-warning">Paused by its budget hard stop.</p>
+                  <p className="mt-1 text-sm text-warning">
+                    Paused because it reached its spending limit.
+                  </p>
                 )}
               </div>
               {manage && (
@@ -465,7 +468,7 @@ export default function OrgPage() {
           </section>
 
           <nav
-            className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0"
+            className="no-scrollbar -mx-4 flex gap-5 overflow-x-auto border-b px-4 sm:mx-0 sm:px-0"
             role="tablist"
           >
             {TABS.map((t) => (
@@ -474,7 +477,10 @@ export default function OrgPage() {
                 role="tab"
                 aria-selected={tab === t.id}
                 onClick={() => select({ tab: t.id })}
-                className={`shrink-0 rounded-full px-3 py-1.5 text-sm ${tab === t.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted"}`}
+                className={cn(
+                  "-mb-px shrink-0 border-b-2 border-transparent py-2.5 text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+                  tab === t.id && "border-primary text-foreground",
+                )}
               >
                 {t.label}
                 {t.id === "approvals" && pending > 0 && (
@@ -511,7 +517,7 @@ export default function OrgPage() {
                   onStatus: (a, verb) => {
                     if (
                       verb === "terminate" &&
-                      !window.confirm(`Terminate ${a.name}? This cannot be undone.`)
+                      !window.confirm(`Remove ${a.name} from the team? This cannot be undone.`)
                     )
                       return;
                     void act(`/agents/${a.id}/${verb}`);

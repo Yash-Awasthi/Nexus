@@ -107,7 +107,7 @@ export default function WorkspacesPage() {
     <Page width="narrow">
       <PageHeader
         title="Workspaces"
-        description="Invite people to a workspace, then share a company with it from the company's Settings tab."
+        description="Invite people to a workspace, then share an AI team with them from the team's Approvals tab."
       />
       {error && (
         <p role="alert" className="text-sm text-destructive">

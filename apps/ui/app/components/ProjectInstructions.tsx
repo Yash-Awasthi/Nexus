@@ -60,7 +60,7 @@ export function ProjectInstructions({ projectId }: ProjectInstructionsProps) {
         <textarea
           value={instructions}
           onChange={(e) => setInstructions(e.target.value.slice(0, MAX_CHARS))}
-          placeholder="Custom instructions for this project&#10;e.g. Always respond in TypeScript. Prefer functional patterns."
+          placeholder="How should answers and work in this project be done?&#10;For example: use British spelling and keep it short."
           rows={6}
           style={{
             width: "100%",
@@ -109,15 +109,17 @@ export function ProjectInstructions({ projectId }: ProjectInstructionsProps) {
               transition: "all 0.2s",
             }}
           >
-            {saving ? "Saving…" : saved ? "✓ Saved" : "Save"}
+            {saving ? "Saving…" : saved ? "Saved" : "Save"}
           </button>
         </div>
 
         {failed && (
-          <div style={{ marginTop: 6, fontSize: 11, color: "var(--destructive)" }}>Save failed</div>
+          <div style={{ marginTop: 6, fontSize: 11, color: "var(--destructive)" }}>
+            Not saved. Try again.
+          </div>
         )}
         <div style={{ marginTop: 8, fontSize: 10, color: "var(--muted-foreground)" }}>
-          Work handed from this project to a company follows these instructions.
+          An AI team working on this project follows these instructions.
         </div>
       </div>
     </div>

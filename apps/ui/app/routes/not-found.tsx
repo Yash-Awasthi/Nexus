@@ -32,7 +32,7 @@ export default function NotFound() {
         <p className="text-xs font-medium text-muted-foreground">404</p>
         <h1 className="text-2xl font-semibold tracking-tight">This page does not exist</h1>
         <p className="text-sm text-muted-foreground">
-          Nothing is mapped to{" "}
+          There is nothing at{" "}
           <code className="rounded bg-muted px-1.5 py-0.5 text-xs">{pathname}</code>. It may have
           been renamed, or the link may be out of date.
         </p>
@@ -42,7 +42,7 @@ export default function NotFound() {
           <Link to="/dashboard">Go home</Link>
         </Button>
         <Button variant="outline" asChild>
-          <Link to="/search">Search everything</Link>
+          <Link to="/search">Search</Link>
         </Button>
       </div>
       <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-muted-foreground">

@@ -1,11 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-import { TriangleAlert, Users } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
 import { Link } from "react-router";
 
-import { SWATCH } from "~/components/chat/types";
 import { Button } from "~/components/ui/button";
 import { type CouncilMember } from "~/lib/council";
-import { cn } from "~/lib/utils";
 
 const STARTERS = [
   "Should we rewrite our monolith as services this year?",
@@ -26,52 +24,48 @@ export function EmptyState({
   onPick: (q: string) => void;
 }) {
   return (
-    <div className="mx-auto flex max-w-2xl flex-col items-center pt-6 text-center sm:pt-14">
-      <div className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-        <Users className="size-6" />
+    <div className="space-y-8 pt-2 sm:pt-8">
+      <div className="space-y-2">
+        <h2 className="text-2xl font-semibold">What do you want to ask?</h2>
+        <p className="text-muted-foreground">
+          Several models answer the same question. You get one final answer, and see where they
+          disagree.
+        </p>
       </div>
-      <h2 className="mt-4 text-2xl font-semibold">Put a question to your council</h2>
-      <p className="mt-2 max-w-md text-sm text-muted-foreground">
-        Each member answers from its own perspective, reads the others, then the council writes one
-        synthesis — with the disagreements left in.
-      </p>
 
-      <div className="mt-8 w-full rounded-xl border bg-card p-4 text-left">
-        <div className="mb-3 flex items-center justify-between">
-          <span className="text-sm font-medium">Seated today</span>
-          <Button variant="ghost" size="sm" onClick={onEditCouncil}>
-            Edit council
+      <div>
+        <div className="flex items-center justify-between gap-3 border-b pb-2">
+          <h3 className="font-semibold">Who will answer</h3>
+          <Button variant="outline" size="sm" onClick={onEditCouncil}>
+            Change models
           </Button>
         </div>
         {members.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            No member is switched on. Open the council to add one.
+          <p className="py-3 text-sm text-muted-foreground">
+            No model is switched on. Choose Change models to switch one on.
           </p>
         ) : (
-          <ul className="grid gap-2 sm:grid-cols-2">
-            {members.map((m, i) => (
-              <li
-                key={m.id}
-                className="flex min-w-0 items-center gap-2.5 rounded-lg border px-3 py-2"
-              >
-                <span className={cn("size-2 shrink-0 rounded-full", SWATCH[i % SWATCH.length])} />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">{m.label}</p>
-                  <p className="truncate text-xs text-muted-foreground">
+          <ul className="divide-y">
+            {members.map((m) => (
+              <li key={m.id} className="flex min-w-0 items-center gap-3 py-2.5 text-sm">
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-medium">{m.label}</span>
+                  <span className="block truncate text-muted-foreground">
                     {(m.archetypeId && archetypeName.get(m.archetypeId)) ??
-                      "Archetype picked per question"}
-                    {" · "}
-                    {m.model}
-                  </p>
-                </div>
-                {m.keySource === "none" && (
+                      "Role picked for each question"}
+                  </span>
+                </span>
+                {m.keySource === "none" ? (
                   <Link
                     to="/provider-keys"
-                    className="ml-auto shrink-0"
-                    title={`No ${m.provider} key saved`}
+                    className="flex shrink-0 items-center gap-1.5 text-primary hover:underline"
                   >
-                    <TriangleAlert className="size-4 text-warning" />
+                    <TriangleAlert className="size-4 text-warning" aria-hidden="true" /> Add a key
                   </Link>
+                ) : (
+                  <span className="max-w-1/2 shrink-0 truncate text-muted-foreground">
+                    {m.model}
+                  </span>
                 )}
               </li>
             ))}
@@ -79,17 +73,21 @@ export function EmptyState({
         )}
       </div>
 
-      <div className="mt-6 grid w-full gap-2 sm:grid-cols-2">
-        {STARTERS.map((q) => (
-          <button
-            key={q}
-            type="button"
-            onClick={() => onPick(q)}
-            className="rounded-lg border px-3 py-2.5 text-left text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-          >
-            {q}
-          </button>
-        ))}
+      <div>
+        <h3 className="border-b pb-2 font-semibold">Or start from an example</h3>
+        <ul className="divide-y">
+          {STARTERS.map((q) => (
+            <li key={q}>
+              <button
+                type="button"
+                onClick={() => onPick(q)}
+                className="w-full rounded-sm py-2.5 text-left text-sm outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {q}
+              </button>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );

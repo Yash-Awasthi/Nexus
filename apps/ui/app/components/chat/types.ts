@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { type MentionType } from "~/components/ContextPill";
+import { plainVerdict } from "~/lib/opinion";
 
 export interface Mention {
   type: MentionType;
@@ -18,6 +19,7 @@ export interface MsgGroup {
   notice?: string;
   liveUrl?: string;
   done: boolean;
+  stopped?: boolean;
 }
 
 export interface Thread {
@@ -38,12 +40,16 @@ export const MODES = [
   {
     id: "standard",
     label: "Standard",
-    hint: "Members answer, then refine after reading each other",
+    hint: "Each model answers in its own way",
   },
-  { id: "red_blue", label: "Red vs blue", hint: "Half build the case, half attack it" },
-  { id: "socratic", label: "Socratic", hint: "Question each assumption before concluding" },
-  { id: "hypothesis", label: "Competing hypotheses", hint: "Weigh rival explanations on evidence" },
-  { id: "confidence", label: "Confidence-scored", hint: "Every claim carries a confidence" },
+  { id: "red_blue", label: "For and against", hint: "Half argue for, half argue against" },
+  {
+    id: "socratic",
+    label: "Question the assumptions",
+    hint: "Test each assumption before concluding",
+  },
+  { id: "hypothesis", label: "Rival explanations", hint: "Compare them against the evidence" },
+  { id: "confidence", label: "Show confidence", hint: "Every claim says how sure the model is" },
 ] as const;
 
 export const SWATCH = ["bg-chart-1", "bg-chart-2", "bg-chart-3", "bg-chart-4", "bg-chart-5"];
@@ -55,16 +61,19 @@ export function threadTitle(prompt: string) {
 export function exportMarkdown(groups: MsgGroup[], title: string): string {
   const lines = [`# ${title}`, ""];
   for (const g of groups) {
-    lines.push(`## Round ${g.round}`, "", `> ${g.prompt}`, "");
+    lines.push(`## ${g.prompt}`, "");
+    if (g.verdict) lines.push("### Final answer", "", plainVerdict(g.verdict), "");
     for (const [label, text] of Object.entries(g.opinions)) {
       const persona = g.archetypes?.[label];
       lines.push(`### ${label}${persona ? ` (${persona})` : ""}`, "", text, "");
     }
-    if (g.verdict) lines.push("### Synthesis", "", g.verdict, "");
     lines.push("---", "");
   }
   return lines.join("\n");
 }
+
+export const fileName = (title = "answer") =>
+  `${title.slice(0, 40).replace(/[^a-z0-9]+/gi, "-")}.md`;
 
 export function download(filename: string, content: string) {
   const a = document.createElement("a");

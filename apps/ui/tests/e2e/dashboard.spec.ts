@@ -62,7 +62,7 @@ test("a question asked on Home is sent, not only copied to Chat", async ({ page 
   await page.getByRole("button", { name: "Ask" }).click();
   // The question opens the chat route; assert on the destination, not the 5 s default after a click.
   await page.waitForURL(/\/chat\/./);
-  await expect(page.getByLabel("Message the council")).toHaveValue("");
+  await expect(page.getByLabel("Your question")).toHaveValue("");
   await expect(
     page.getByText("Is this handed over?").filter({ visible: true }).first(),
   ).toBeVisible();

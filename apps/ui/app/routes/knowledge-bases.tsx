@@ -89,7 +89,7 @@ function normalizeKB(raw: ApiKB): KnowledgeBase {
   return {
     id: raw.id,
     name: raw.name,
-    description: raw.description || "No description provided",
+    description: raw.description || "No description",
     documentCount: raw.docCount ?? documents.length,
     totalSize: totalBytes ? formatFileSize(totalBytes) : "0 KB",
     status: "indexed",
@@ -298,8 +298,7 @@ function KBDetail({
           ))}
           {kb.documents.length === 0 && (
             <p className="text-xs text-muted-foreground text-center py-4">
-              No documents yet. Upload files below, then mention this knowledge base with @kb: in
-              chat.
+              No documents yet. Upload files below, then type @ in a question to use them.
             </p>
           )}
         </div>
@@ -352,9 +351,7 @@ function KBDetail({
           <p className="text-sm font-medium">
             {isDragOver ? "Drop files to upload" : "Drop files here or click to browse"}
           </p>
-          <p className="text-xs text-muted-foreground mt-1">
-            PDF, DOCX, CSV, TXT, MD and images (read by OCR)
-          </p>
+          <p className="text-xs text-muted-foreground mt-1">PDF, DOCX, CSV, TXT, MD and images</p>
           <input
             ref={fileInputRef}
             type="file"
@@ -463,7 +460,7 @@ function KBGraph({ kbId }: { kbId: string }) {
           Build graph
         </Button>
       </div>
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Entities to keep">
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Kinds to keep">
         {GRAPH_ENTITY_TYPES.map(([type, label]) => {
           const on = !off.includes(type);
           return (
@@ -489,7 +486,7 @@ function KBGraph({ kbId }: { kbId: string }) {
       )}
       {running && (
         <p className="text-xs text-muted-foreground" role="status">
-          Reading chunk {job.chunksDone ?? 0} of {job.chunksTotal}. This can take a few minutes; you
+          Reading part {job.chunksDone ?? 0} of {job.chunksTotal}. This can take a few minutes; you
           will get a notification when it finishes.
         </p>
       )}
@@ -497,9 +494,9 @@ function KBGraph({ kbId }: { kbId: string }) {
       {job.state === "done" && (
         <p className="text-xs text-muted-foreground">
           {job.entities
-            ? `Read ${job.chunksTotal} of ${job.of} chunks: ${job.entities} entities and ${job.relationships} relationships.`
-            : `Read ${job.chunksTotal} chunks and found no entities. Check that your default model answers.`}
-          {job.failed ? ` ${job.failed} chunks failed${job.error ? `: ${job.error}` : ""}.` : ""}{" "}
+            ? `Read ${job.chunksTotal} of ${job.of} parts: found ${job.entities} things and ${job.relationships} links.`
+            : `Read ${job.chunksTotal} parts and found nothing. Check that your default model answers.`}
+          {job.failed ? ` ${job.failed} parts failed${job.error ? `: ${job.error}` : ""}.` : ""}{" "}
           <Link to="/knowledge-graph" className="underline underline-offset-2">
             Open the graph
           </Link>
@@ -573,7 +570,7 @@ function KBSearch({ kbId }: { kbId: string }) {
       </form>
       <label className="flex items-center gap-2 text-xs text-muted-foreground">
         <Switch checked={split} onCheckedChange={setSplit} size="sm" />
-        Split a multi-part question into sub-questions (uses your default model)
+        Answer each part of the question separately
       </label>
       {error && (
         <p role="alert" className="text-xs text-destructive">
@@ -673,7 +670,7 @@ export default function KnowledgeBasesPage() {
     if (!newKBName.trim()) return;
     const payload = {
       name: newKBName.trim(),
-      description: newKBDesc.trim() || "No description provided",
+      description: newKBDesc.trim() || "No description",
     };
 
     // Optimistic add
@@ -708,7 +705,7 @@ export default function KnowledgeBasesPage() {
     <Page width="wide">
       <PageHeader
         title="Knowledge bases"
-        description="Document collections the council and your agents can search. Mention one in a question with @kb:."
+        description="Collections of documents that models can search and cite. Type @ in a question to use one."
         actions={
           <Button onClick={() => setCreateDialogOpen(true)}>
             <Plus /> New knowledge base
@@ -734,8 +731,7 @@ export default function KnowledgeBasesPage() {
             <Database className="size-8 text-muted-foreground" />
             <p className="text-sm font-medium">No knowledge bases yet</p>
             <p className="text-xs text-muted-foreground max-w-sm">
-              Create a knowledge base to start collecting documents for retrieval-augmented
-              generation.
+              Create one and add documents, and answers can use and cite them.
             </p>
           </CardContent>
         </Card>
@@ -808,13 +804,13 @@ export default function KnowledgeBasesPage() {
       <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Create Knowledge Base</DialogTitle>
+            <DialogTitle>New knowledge base</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div className="space-y-1.5">
               <label className="text-sm font-medium">Name</label>
               <Input
-                placeholder="e.g. Engineering Documentation"
+                placeholder="For example: Company handbook"
                 value={newKBName}
                 onChange={(e) => setNewKBName(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleCreateKB()}
@@ -823,7 +819,7 @@ export default function KnowledgeBasesPage() {
             <div className="space-y-1.5">
               <label className="text-sm font-medium">Description</label>
               <Input
-                placeholder="Brief description of this knowledge base"
+                placeholder="What is in it?"
                 value={newKBDesc}
                 onChange={(e) => setNewKBDesc(e.target.value)}
               />

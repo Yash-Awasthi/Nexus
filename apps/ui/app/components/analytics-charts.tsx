@@ -203,7 +203,7 @@ export default function AnalyticsCharts() {
         {/* Daily conversations bar chart */}
         <Card>
           <CardHeader>
-            <CardTitle>Daily Requests</CardTitle>
+            <CardTitle>Requests per day</CardTitle>
             <CardDescription>Last 7 days</CardDescription>
           </CardHeader>
           <CardContent>
@@ -242,8 +242,8 @@ export default function AnalyticsCharts() {
         {/* Provider usage pie chart */}
         <Card>
           <CardHeader>
-            <CardTitle>Provider Usage</CardTitle>
-            <CardDescription>Request distribution across providers</CardDescription>
+            <CardTitle>Use by provider</CardTitle>
+            <CardDescription>Share of requests</CardDescription>
           </CardHeader>
           <CardContent>
             {isLoading ? (
@@ -295,7 +295,7 @@ export default function AnalyticsCharts() {
       {/* 30-day line chart */}
       <Card>
         <CardHeader>
-          <CardTitle>Requests &amp; Costs Over Time</CardTitle>
+          <CardTitle>Requests and cost over time</CardTitle>
           <CardDescription>Last 30 days</CardDescription>
         </CardHeader>
         <CardContent>
@@ -369,8 +369,8 @@ export default function AnalyticsCharts() {
       {/* Top models table */}
       <Card>
         <CardHeader>
-          <CardTitle>Top Models</CardTitle>
-          <CardDescription>Most used models by request count</CardDescription>
+          <CardTitle>Most used models</CardTitle>
+          <CardDescription>By number of requests</CardDescription>
         </CardHeader>
         <CardContent className="p-0">
           {isLoading ? (

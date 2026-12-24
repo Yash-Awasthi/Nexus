@@ -11,9 +11,9 @@ test("memory remembers, recalls and forgets from the page", async ({ page }) => 
   await expect(page.getByText("Remembered.")).toBeVisible();
   await expect(page.getByText(fact)).toBeVisible();
 
-  await page.getByLabel("Recall memories").fill("what is my build machine called");
+  await page.getByLabel("Search memories").fill("what is my build machine called");
   await page.getByRole("button", { name: "Recall", exact: true }).click();
-  await expect(page.getByText(/Recalled for/)).toBeVisible();
+  await expect(page.getByText(/Memories about/)).toBeVisible();
   await expect(page.getByText(fact)).toBeVisible();
 
   await page.getByText(fact).locator("xpath=../..").getByLabel("Forget this memory").click();
@@ -38,8 +38,8 @@ test("recall names the knowledge-graph entities the question mentions", async ({
     edges: [],
   });
   await page.goto("/memory");
-  await page.getByLabel("Recall memories").fill(`What do I know about ${org}?`);
+  await page.getByLabel("Search memories").fill(`What do I know about ${org}?`);
   await page.getByRole("button", { name: "Recall", exact: true }).click();
-  await expect(page.getByText("Related entities:")).toBeVisible();
+  await expect(page.getByText("Related:")).toBeVisible();
   await expect(page.getByText(org, { exact: true })).toBeVisible();
 });

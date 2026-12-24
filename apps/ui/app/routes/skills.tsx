@@ -99,7 +99,7 @@ export default function SkillsPage() {
       setSkills((prev) => prev.filter((s) => s.id !== id));
       if (selectedSkill?.id === id) setSelectedSkill(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to delete skill");
+      setError(e instanceof Error ? e.message : "The skill could not be deleted. Try again.");
     }
   };
 
@@ -155,8 +155,7 @@ export default function SkillsPage() {
           <div className="min-w-0 space-y-1">
             <h1 className="text-2xl font-semibold">Skills</h1>
             <p className="max-w-2xl text-sm text-muted-foreground">
-              Code your agents can run — upload your own, merge several into one, or install from
-              the marketplace.
+              Pieces of code your agents can run. Write your own, or import one.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -176,8 +175,8 @@ export default function SkillsPage() {
               disabled={mergeSelected.size < 2}
               title={
                 mergeSelected.size < 2
-                  ? "Select at least two skills to merge"
-                  : "Compress selected skills into one"
+                  ? "Choose at least two skills to merge"
+                  : "Join the chosen skills into one"
               }
               onClick={() => setMergeOpen(true)}
             >
@@ -191,17 +190,17 @@ export default function SkillsPage() {
               disabled={mergeSelected.size === 0}
               title={
                 mergeSelected.size === 0
-                  ? "Select at least one skill"
-                  : "Compress the selected skills into one task-specific composite (token-optimized)"
+                  ? "Choose at least one skill"
+                  : "Make one skill with only the parts a task needs"
               }
               onClick={() => setCompressOpen(true)}
             >
               <Minimize2 className="size-4" />
-              Compress for Task ({mergeSelected.size})
+              Combine for a task ({mergeSelected.size})
             </Button>
             <Button size="sm" className="gap-2" onClick={() => setAddOpen(true)}>
               <Plus className="size-4" />
-              Add Skill
+              Add skill
             </Button>
           </div>
         </div>
@@ -210,7 +209,7 @@ export default function SkillsPage() {
         <div className="relative max-w-sm">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
           <Input
-            placeholder="Search skills..."
+            placeholder="Search skills"
             className="pl-9"
             value={search}
             onChange={(e) => setSearch(e.target.value)}

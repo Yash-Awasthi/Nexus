@@ -87,11 +87,11 @@ export async function flushOffline(): Promise<void> {
 export function offlineNotice(queued: number): string {
   if (queued <= 0) return "";
   return queued === 1
-    ? "1 prompt saved — it will send when the connection returns"
-    : `${queued} prompts saved — they will send when the connection returns`;
+    ? "1 question saved. It will be sent when the connection returns"
+    : `${queued} questions saved. They will be sent when the connection returns`;
 }
 
 /** The sentence shown in place of the failed reply. */
 export function queuedInsteadOfFailed(queued: number): string {
-  return `${offlineNotice(queued)} You can keep writing; the queue sends in order.`;
+  return `${offlineNotice(queued)} You can keep asking; they are sent in order.`;
 }

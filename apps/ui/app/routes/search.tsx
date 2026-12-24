@@ -160,7 +160,7 @@ export default function SearchPage() {
     <Page>
       <PageHeader
         title="Search"
-        description="Ask once across your knowledge bases, your graph and the web. Every result keeps its source, and an answer cites the ones it used."
+        description="Search your documents and the web. Answers show where each fact came from."
       />
 
       <form
@@ -173,7 +173,7 @@ export default function SearchPage() {
         <div className="flex gap-2">
           <Input
             aria-label="Search"
-            placeholder="e.g. When do backups run?"
+            placeholder="For example: when do backups run?"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             maxLength={500}

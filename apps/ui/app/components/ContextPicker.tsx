@@ -50,7 +50,7 @@ export function ContextPicker({
         const res = await fetch(
           `/api/context/${ENDPOINT[kind]}?q=${encodeURIComponent(mention.query ?? "")}`,
         );
-        if (!res.ok) throw new Error("context lookup failed");
+        if (!res.ok) throw new Error("Could not search. Try again.");
         interface Row {
           name?: string;
           title?: string;
@@ -110,7 +110,7 @@ export function ContextPicker({
           ))}
           {!symbolsAvailable && (
             <li title={symbolsReason} className="px-2 py-1.5 text-xs text-muted-foreground">
-              Symbol search unavailable
+              Searching functions is not available
             </li>
           )}
         </ul>

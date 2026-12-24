@@ -289,11 +289,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const raw = await res.text().catch(() => "");
       try {
         const parsed = JSON.parse(raw) as { message?: string; error?: string };
-        throw Object.assign(new Error(parsed.message ?? parsed.error ?? "Login failed"), {
-          code: parsed.error,
-        });
+        throw Object.assign(
+          new Error(parsed.message ?? parsed.error ?? "Sign-in did not work. Try again."),
+          {
+            code: parsed.error,
+          },
+        );
       } catch (err) {
-        if (err instanceof SyntaxError) throw new Error(raw || "Login failed");
+        if (err instanceof SyntaxError) throw new Error(raw || "Sign-in did not work. Try again.");
         throw err;
       }
     }

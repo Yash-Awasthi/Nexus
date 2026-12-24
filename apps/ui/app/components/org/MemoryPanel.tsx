@@ -43,15 +43,14 @@ export function MemoryPanel({ companyId, refreshKey }: { companyId: string; refr
   return (
     <section className="space-y-3">
       <p className="text-sm text-muted-foreground">
-        Finished work and your comments become lessons. Each run is shown the ones relevant to its
-        task.
+        The team learns from finished work and your comments, and uses what fits each task.
       </p>
       <div className="relative">
         <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" aria-hidden />
         <Input
           aria-label="Search memory"
           className="pl-8"
-          placeholder="What does the company know about…"
+          placeholder="What does the team know about…"
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
@@ -71,7 +70,7 @@ export function MemoryPanel({ companyId, refreshKey }: { companyId: string; refr
       >
         <Input
           aria-label="New note"
-          placeholder="Teach the company something (e.g. our audience is students)"
+          placeholder="Teach the team something, for example: our audience is students"
           value={note}
           onChange={(e) => setNote(e.target.value)}
         />
@@ -84,7 +83,7 @@ export function MemoryPanel({ companyId, refreshKey }: { companyId: string; refr
           {q ? "Nothing relevant yet." : "Nothing learned yet. Finish a task or leave a comment."}
         </p>
       ) : (
-        <ul className="space-y-2" aria-label="Lessons">
+        <ul className="space-y-2" aria-label="What the team learned">
           {lessons.map((l) => (
             <li
               key={l.id}
@@ -106,7 +105,7 @@ export function MemoryPanel({ companyId, refreshKey }: { companyId: string; refr
               <Button
                 size="icon"
                 variant="ghost"
-                aria-label="Forget this lesson"
+                aria-label="Forget this"
                 onClick={() =>
                   void orgApi(`/memory/${l.id}`, { method: "DELETE" })
                     .then(() => {

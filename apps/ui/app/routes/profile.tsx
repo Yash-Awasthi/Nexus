@@ -87,7 +87,9 @@ export default function ProfilePage() {
     });
     if (!res.ok) {
       const data = (await res.json().catch(() => ({}))) as { message?: string; error?: string };
-      setAccountError(data.message ?? data.error ?? `Save failed (${res.status})`);
+      setAccountError(
+        data.message ?? data.error ?? `The change could not be saved (${res.status}). Try again.`,
+      );
       return;
     }
     if (user) setUser({ ...user, username: name.trim() || user.username });
@@ -107,7 +109,9 @@ export default function ProfilePage() {
       }
       setDeleteDialogOpen(false);
     } catch (err) {
-      setAccountError(err instanceof Error ? err.message : "Delete failed");
+      setAccountError(
+        err instanceof Error ? err.message : "Not everything could be deleted. Try again.",
+      );
     } finally {
       setDeleting(false);
     }
@@ -152,7 +156,9 @@ export default function ProfilePage() {
       a.click();
       URL.revokeObjectURL(a.href);
     } catch (err) {
-      setAccountError(err instanceof Error ? err.message : "Export failed");
+      setAccountError(
+        err instanceof Error ? err.message : "The file could not be created. Try again.",
+      );
     }
   }
 
@@ -167,12 +173,16 @@ export default function ProfilePage() {
       });
       if (!res.ok) {
         const data = (await res.json().catch(() => ({}))) as { message?: string };
-        throw new Error(data.message ?? `Save failed (${res.status})`);
+        throw new Error(
+          data.message ?? `The change could not be saved (${res.status}). Try again.`,
+        );
       }
       setInstructionsSaved(true);
       setTimeout(() => setInstructionsSaved(false), 2500);
     } catch (err) {
-      setSaveError(err instanceof Error ? err.message : "Save failed");
+      setSaveError(
+        err instanceof Error ? err.message : "The change could not be saved. Try again.",
+      );
     } finally {
       setIsSavingInstructions(false);
     }
@@ -182,7 +192,7 @@ export default function ProfilePage() {
     <Page width="narrow">
       <PageHeader
         title="Profile"
-        description="Your account, the standing instructions the council follows, and your data."
+        description="Your account, instructions for every answer, and your data."
       />
 
       <Section title="Account">
@@ -235,16 +245,16 @@ export default function ProfilePage() {
       </Section>
 
       <Section
-        title="Standing instructions"
-        description="Every council member follows these on every question, e.g. your role, your stack or how you like answers."
+        title="Instructions for every answer"
+        description="Every model follows these on every question, such as your job or how you like answers."
       >
         <div className="space-y-2 py-2">
           <Textarea
             value={customInstructions}
             onChange={(e) => setCustomInstructions(e.target.value.slice(0, 2000))}
-            placeholder="I run a 12-person SaaS team. Prefer concrete numbers and name the trade-offs."
+            placeholder="For example: I run a 12-person team. Give me numbers and name the trade-offs."
             rows={4}
-            aria-label="Standing instructions"
+            aria-label="Instructions for every answer"
           />
           <div className="flex items-center justify-between">
             <span className="text-xs text-muted-foreground">{customInstructions.length}/2000</span>
@@ -277,15 +287,15 @@ export default function ProfilePage() {
       <Section title="Your data">
         <SettingRow
           label="Export everything"
-          description="Your account, preferences and every deliberation as one JSON file."
+          description="Your account, preferences and every question and answer, in one file."
         >
           <Button variant="outline" size="sm" onClick={() => void exportData()}>
             <Download /> Export
           </Button>
         </SettingRow>
         <SettingRow
-          label="Delete all deliberations"
-          description="Removes every thread and its messages. This can't be undone."
+          label="Delete all questions"
+          description="Deletes every question and its answers. This cannot be undone."
         >
           <Button variant="destructive" size="sm" onClick={() => setDeleteDialogOpen(true)}>
             <Trash2 /> Delete all
@@ -297,10 +307,11 @@ export default function ProfilePage() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <AlertTriangle className="size-4 text-destructive" /> Delete all deliberations?
+              <AlertTriangle className="size-4 text-destructive" /> Delete all questions?
             </DialogTitle>
             <DialogDescription>
-              Every thread and message goes, on every device. Export first if you may want them.
+              Every question and answer is deleted, on every device. Export first if you may want
+              them.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

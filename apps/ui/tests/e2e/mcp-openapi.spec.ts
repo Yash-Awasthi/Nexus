@@ -20,7 +20,7 @@ test("an OpenAPI spec becomes MCP tools from the MCP page", async ({ page }) => 
 
   await page.goto("/mcp-servers");
   await page.getByLabel("Name", { exact: true }).fill(name);
-  await page.getByLabel("Spec URL or JSON").fill(JSON.stringify(spec));
+  await page.getByLabel("OpenAPI address or JSON").fill(JSON.stringify(spec));
   await page.getByRole("button", { name: "Add API" }).click();
 
   const card = page.locator("div.rounded-lg").filter({ hasText: name });

@@ -459,7 +459,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
             {stack && (
               <details className="text-left">
                 <summary className="cursor-pointer text-xs text-muted-foreground hover:text-foreground">
-                  Stack trace
+                  Technical details
                 </summary>
                 <pre className="mt-2 w-full overflow-x-auto rounded-md bg-muted p-3 text-xs">
                   <code className="text-muted-foreground">{stack}</code>

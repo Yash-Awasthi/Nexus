@@ -103,7 +103,7 @@ export default function ProjectsPage() {
       setProjects((prev) => [created, ...prev]);
       setNewProjectOpen(false);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to create project");
+      setError(e instanceof Error ? e.message : "The project could not be created. Try again.");
     } finally {
       setSaving(false);
     }
@@ -120,7 +120,7 @@ export default function ProjectsPage() {
       setProjects((prev) => prev.map((p) => (p.id === editProject.id ? updated : p)));
       setEditProject(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to update project");
+      setError(e instanceof Error ? e.message : "The project could not be saved. Try again.");
     } finally {
       setSaving(false);
     }
@@ -132,7 +132,7 @@ export default function ProjectsPage() {
       await apiFetch(`/api/v1/projects/${id}`, { method: "DELETE" });
       setProjects((prev) => prev.filter((p) => p.id !== id));
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to delete project");
+      setError(e instanceof Error ? e.message : "The project could not be deleted. Try again.");
     }
   };
 
@@ -150,7 +150,7 @@ export default function ProjectsPage() {
       { id: "memory", icon: Brain, label: "Memory" },
       { id: "files", icon: Paperclip, label: "Files" },
       { id: "instructions", icon: BookOpen, label: "Instructions" },
-      { id: "company", icon: Building2, label: "Company" },
+      { id: "company", icon: Building2, label: "AI team" },
     ];
     return (
       <div className="flex-1 flex flex-col overflow-hidden h-full">
@@ -162,7 +162,7 @@ export default function ProjectsPage() {
             className="gap-1.5 text-xs"
             onClick={() => setSelectedProject(null)}
           >
-            <ChevronLeft className="size-3.5" /> All Projects
+            <ChevronLeft className="size-3.5" /> All projects
           </Button>
           <div className="h-4 w-px bg-border" />
           <FolderOpen className="size-4 text-muted-foreground" />
@@ -233,13 +233,12 @@ export default function ProjectsPage() {
           <div className="min-w-0 space-y-1">
             <h1 className="text-2xl font-semibold">Projects</h1>
             <p className="max-w-2xl text-sm text-muted-foreground">
-              Group work around a goal: its instructions, files, notes and the company that works on
-              it.
+              Keep the instructions, files and notes for one goal in one place.
             </p>
           </div>
           <Button size="sm" className="gap-2" onClick={openNew}>
             <Plus className="size-3.5" />
-            New Project
+            New project
           </Button>
         </div>
 
@@ -316,7 +315,7 @@ export default function ProjectsPage() {
           <EmptyState
             icon={FolderOpen}
             title="No projects yet"
-            description="A project keeps the instructions, files and notes for one goal together, and can have a company working on it."
+            description="A project keeps the instructions, files and notes for one goal together, and an AI team can work on it."
             action={
               <Button size="sm" onClick={openNew}>
                 <Plus /> New project
@@ -326,11 +325,11 @@ export default function ProjectsPage() {
         )}
       </div>
 
-      {/* New Project Dialog */}
+      {/* New project Dialog */}
       <Dialog open={newProjectOpen} onOpenChange={setNewProjectOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>New Project</DialogTitle>
+            <DialogTitle>New project</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div className="space-y-2">
@@ -359,17 +358,17 @@ export default function ProjectsPage() {
             </Button>
             <Button onClick={handleCreate} disabled={!name.trim() || saving} className="gap-2">
               {saving && <Loader2 className="size-3.5 animate-spin" />}
-              Create Project
+              Create project
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* Edit Project Dialog */}
+      {/* Edit project Dialog */}
       <Dialog open={!!editProject} onOpenChange={(open) => !open && setEditProject(null)}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Edit Project</DialogTitle>
+            <DialogTitle>Edit project</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div className="space-y-2">
@@ -398,7 +397,7 @@ export default function ProjectsPage() {
             </Button>
             <Button onClick={handleUpdate} disabled={!name.trim() || saving} className="gap-2">
               {saving && <Loader2 className="size-3.5 animate-spin" />}
-              Save Changes
+              Save
             </Button>
           </DialogFooter>
         </DialogContent>

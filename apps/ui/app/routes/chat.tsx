@@ -19,11 +19,13 @@ import {
   type ArchetypeOption,
   threadTitle,
   exportMarkdown,
+  fileName,
   download,
 } from "~/components/chat/types";
 import { useAnswerSettings } from "~/components/chat/use-answer-settings";
 import { useCopy } from "~/components/chat/use-copy";
 import { useReadAloud } from "~/components/chat/use-read-aloud";
+import { useConfirm } from "~/components/confirm";
 import { Button } from "~/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "~/components/ui/sheet";
 import { loadCouncilMembers, syncCouncilFromServer, type CouncilMember } from "~/lib/council";
@@ -38,6 +40,7 @@ import {
   onLive,
   onOpinion,
   onVerdict,
+  isAnswering,
   saveGroups,
   stopDeliberation,
   updateThreadMeta,
@@ -53,9 +56,10 @@ import {
   readOfflineState,
 } from "~/lib/offline-notice";
 import { applySTM } from "~/lib/stm";
+import { cn } from "~/lib/utils";
 
 export function meta(_: Route.MetaArgs) {
-  return [{ title: "Council · Nexus" }];
+  return [{ title: "Chat · Nexus" }];
 }
 
 export default function Chat() {
@@ -71,6 +75,8 @@ export default function Chat() {
   const [groups, setGroups] = useState<MsgGroup[]>([]);
   const [streaming, setStreaming] = useState(false);
   const streamingRef = useRef(false);
+  /** This page holds the stream itself, as opposed to waiting for the server to finish one. */
+  const ownStreamRef = useRef(false);
   const [input, setInput] = useState(() => search.get("q") ?? "");
   /** Prompts the host is holding because the API was unreachable, when it can hold any. */
   const [queued, setQueued] = useState(0);
@@ -82,8 +88,9 @@ export default function Chat() {
   const [showThreads, setShowThreads] = useState(false);
   const [showOptions, setShowOptions] = useState(false);
   const taRef = useRef<HTMLTextAreaElement | null>(null);
-  const endRef = useRef<HTMLDivElement | null>(null);
+  const lastRef = useRef<HTMLDivElement | null>(null);
   const { copied, copy } = useCopy();
+  const [confirm, confirmDialog] = useConfirm();
   const { speaking, speak } = useReadAloud();
 
   const askedRef = useRef(false);
@@ -132,6 +139,8 @@ export default function Chat() {
   useEffect(() => setRevealed(new Set()), [blind]);
 
   const hydrateThread = useCallback(async (id: string) => {
+    // Asked before the messages are read: an answer that ends in between is then already stored.
+    const answering = await isAnswering(id);
     const idToLabel = Object.fromEntries(councilRef.current.map((c) => [c.id, c.label]));
     const msgs = (await getMessages(id)) as {
       id: string;
@@ -144,7 +153,7 @@ export default function Chat() {
     const byRound: Record<number, MsgGroup> = {};
     for (const m of msgs) {
       byRound[m.round] ??= {
-        id: m.id,
+        id: m.id.replace(/_u$/, ""),
         round: m.round,
         prompt: "",
         opinions: {},
@@ -160,21 +169,39 @@ export default function Chat() {
           byRound[m.round].archetypes = { ...byRound[m.round].archetypes, [label]: m.archetype };
       }
       if (m.role === "verdict") byRound[m.round].verdict = m.content;
+      if (m.role === "system") byRound[m.round].stopped = true;
     }
-    if (threadIdRef.current === id)
-      setGroups(Object.values(byRound).sort((a, b) => a.round - b.round));
+    if (threadIdRef.current !== id || ownStreamRef.current) return;
+    const rounds = Object.values(byRound).sort((a, b) => a.round - b.round);
+    if (answering && rounds.length) rounds[rounds.length - 1].done = false;
+    streamingRef.current = answering;
+    setStreaming(answering);
+    setGroups(rounds);
   }, []);
+
+  // An answer that was still being written when this page opened: the server finishes and stores it.
+  useEffect(() => {
+    if (!streaming || ownStreamRef.current || !routeId) return;
+    const timer = setInterval(() => void hydrateThread(routeId), 2000);
+    return () => clearInterval(timer);
+  }, [streaming, routeId, hydrateThread]);
 
   // The URL names the thread; a send on a blank page creates one and moves here.
   useEffect(() => {
+    if (routeId && routeId === threadIdRef.current && groups.length) return;
+    // Leaving an answer half-way: let go of the stream, and the server stores the rest.
+    if (streamingRef.current) {
+      stopDeliberation();
+      ownStreamRef.current = false;
+      streamingRef.current = false;
+      setStreaming(false);
+    }
     if (!routeId) {
-      if (!streamingRef.current) {
-        setThreadId("");
-        setGroups([]);
-      }
+      setThreadId("");
+      threadIdRef.current = "";
+      setGroups([]);
       return;
     }
-    if (routeId === threadIdRef.current && groups.length) return;
     setThreadId(routeId);
     threadIdRef.current = routeId;
     setGroups([]);
@@ -203,6 +230,7 @@ export default function Chat() {
     const offNotice = onNotice(({ message }) => patchLast((g) => ({ ...g, notice: message })));
     const offLive = onLive(({ url }) => patchLast((g) => ({ ...g, liveUrl: url })));
     const offDone = onDone((d) => {
+      ownStreamRef.current = false;
       streamingRef.current = false;
       setStreaming(false);
       setGroups((prev) => {
@@ -228,33 +256,25 @@ export default function Chat() {
     };
   }, []);
 
-  // Keep a reload mid-stream from losing the exchange.
+  // Store what has arrived whenever the stream pauses, for a server that cannot finish it.
   useEffect(() => {
-    if (hostCan("threads") || !groups.length || !threadIdRef.current) return;
+    if (!ownStreamRef.current || hostCan("threads") || !groups.length || !threadIdRef.current)
+      return;
     const t = setTimeout(() => void saveGroups(threadIdRef.current, groups), 600);
     return () => clearTimeout(t);
   }, [groups]);
 
+  // The newest question goes to the top of the view, with its final answer right under it.
   useEffect(() => {
-    if (streaming) endRef.current?.scrollIntoView({ block: "end" });
-  }, [groups, streaming]);
-
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        taRef.current?.focus();
-      }
-    };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, []);
+    if (groups.length > 1) lastRef.current?.scrollIntoView({ block: "start" });
+  }, [groups.length, threadId]);
 
   // ── Actions ──────────────────────────────────────────────────────────────────
   const send = useCallback(
     async (text?: string) => {
       const prompt = (text ?? input).trim();
       if (!prompt || streamingRef.current) return;
+      ownStreamRef.current = true;
       streamingRef.current = true;
       setStreaming(true);
       setInput("");
@@ -272,29 +292,31 @@ export default function Chat() {
       }
 
       const round = groups.length + 1;
-      setGroups((prev) => [
-        ...prev,
-        {
-          id: crypto.randomUUID(),
-          round,
-          prompt,
-          opinions: {},
-          verdict: "",
-          error: "",
-          done: false,
-        },
-      ]);
+      const asked: MsgGroup = {
+        id: crypto.randomUUID(),
+        round,
+        prompt,
+        opinions: {},
+        verdict: "",
+        error: "",
+        done: false,
+      };
+      setGroups((prev) => [...prev, asked]);
+      // Saved before anything is sent, so the question survives whatever happens next.
+      if (!hostCan("threads")) void saveGroups(id, [...groups, asked]);
       try {
         await deliberate({
           threadId: id,
           message: prompt,
           round,
+          answerId: asked.id,
           preamble: applySTM("", activeSTM),
           mentions: sentMentions,
           ...(templateId ? { templateId } : {}),
         });
       } catch (err) {
-        const raw = err instanceof Error ? err.message : "The deliberation failed.";
+        const raw = err instanceof Error ? err.message : "No answer came back. Try again.";
+        ownStreamRef.current = false;
         streamingRef.current = false;
         setStreaming(false);
         // A connection failure is the one case where the text is worth keeping: the host has a file
@@ -305,7 +327,7 @@ export default function Chat() {
           held !== null
             ? queuedInsteadOfFailed(held)
             : /\b40[13]\b/.test(raw)
-              ? "Your session expired. Sign in again, then resend."
+              ? "You have been signed out. Sign in, then ask again."
               : raw;
         setGroups((prev) =>
           prev.length
@@ -314,23 +336,31 @@ export default function Chat() {
         );
       }
     },
-    [input, mentions, groups.length, activeSTM, templateId, navigate],
+    [input, mentions, groups, activeSTM, templateId, navigate],
   );
   sendRef.current = send;
 
   const stop = () => {
+    ownStreamRef.current = false;
     streamingRef.current = false;
     setStreaming(false);
     stopDeliberation();
     setGroups((prev) => {
       if (!prev.length) return prev;
-      const next = [...prev.slice(0, -1), { ...prev[prev.length - 1], done: true }];
+      const next = [...prev.slice(0, -1), { ...prev[prev.length - 1], done: true, stopped: true }];
       if (!hostCan("threads")) void saveGroups(threadIdRef.current, next);
       return next;
     });
   };
 
   const removeThread = async (id: string) => {
+    const title = threads.find((t) => t.id === id)?.title ?? "this question";
+    const ok = await confirm({
+      title: "Delete this question?",
+      body: `“${title}” and its answers will be deleted. This cannot be undone.`,
+      action: "Delete",
+    });
+    if (!ok) return;
     await deleteThread(id);
     setThreads((prev) => prev.filter((t) => t.id !== id));
     if (id === threadIdRef.current) navigate("/chat");
@@ -363,60 +393,64 @@ export default function Chat() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-12 shrink-0 items-center gap-2 border-b px-3 sm:px-4">
+        <h1 className="sr-only">{current?.title ?? "New question"}</h1>
+        <header
+          className={cn(
+            "flex h-12 shrink-0 items-center gap-2 border-b px-3 sm:px-4",
+            !threadId && !queued && "xl:hidden",
+          )}
+        >
           <Button
             variant="ghost"
             size="icon-sm"
             className="xl:hidden"
             onClick={() => setShowThreads(true)}
-            aria-label="Past deliberations"
+            aria-label="Past questions"
           >
             <History />
           </Button>
-          <h1 className="min-w-0 flex-1 truncate text-sm font-medium">
-            {current?.title ?? "New deliberation"}
-          </h1>
+          <span className="flex-1" />
           {queued > 0 && (
             <span
               className="shrink-0 rounded-full border px-2 py-0.5 text-2xs text-muted-foreground"
               title={offlineNotice(queued)}
             >
-              {queued} queued
+              {queued} waiting to send
             </span>
           )}
           {threadId && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setShowOptions(true)}
-              aria-label="Thread options"
-            >
-              <SlidersHorizontal /> <span className="hidden sm:inline">Thread</span>
+            <Button variant="ghost" size="sm" onClick={() => setShowOptions(true)}>
+              <SlidersHorizontal /> Focus and limits
             </Button>
           )}
-          {groups.length > 0 && (
+          {groups.length > 1 && (
             <Button
               variant="ghost"
               size="icon-sm"
-              title="Export as Markdown"
-              aria-label="Export as Markdown"
+              title="Download all answers"
+              aria-label="Download all answers"
               onClick={() =>
                 download(
-                  `${(current?.title ?? "deliberation").slice(0, 40).replace(/[^a-z0-9]+/gi, "-")}.md`,
-                  exportMarkdown(groups, current?.title ?? "Deliberation"),
+                  fileName(current?.title),
+                  exportMarkdown(groups, current?.title ?? "Answers"),
                 )
               }
             >
               <Download />
             </Button>
           )}
-          <Button variant="outline" size="sm" onClick={() => navigate("/chat")}>
-            <MessageSquarePlus /> <span className="hidden sm:inline">New</span>
+          <Button
+            variant="outline"
+            size="sm"
+            className="md:hidden"
+            onClick={() => navigate("/chat")}
+          >
+            <MessageSquarePlus /> New question
           </Button>
         </header>
 
-        <div className="min-h-0 flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-5xl px-3 py-6 sm:px-6">
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 sm:px-6">
+          <div className="mx-auto w-full max-w-3xl py-6">
             {groups.length === 0 ? (
               <EmptyState
                 members={active}
@@ -428,10 +462,11 @@ export default function Chat() {
                 }}
               />
             ) : (
-              <div className="space-y-10">
+              <div className="space-y-12">
                 {groups.map((g, gi) => (
                   <Round
                     key={g.id}
+                    ref={gi === groups.length - 1 ? lastRef : undefined}
                     group={g}
                     members={active}
                     archetypeName={archetypeName}
@@ -443,9 +478,9 @@ export default function Chat() {
                     onCopy={copy}
                     speaking={speaking}
                     onSpeak={speak}
+                    onAskAgain={streaming ? undefined : () => void send(g.prompt)}
                   />
                 ))}
-                <div ref={endRef} />
               </div>
             )}
           </div>
@@ -460,6 +495,7 @@ export default function Chat() {
           active={active}
           settings={settings}
           streaming={streaming}
+          followUp={groups.length > 0}
           onSend={() => void send()}
           onStop={stop}
           onEditCouncil={() => setShowCouncil(true)}
@@ -469,7 +505,7 @@ export default function Chat() {
       <Sheet open={showThreads} onOpenChange={setShowThreads}>
         <SheetContent side="left" className="w-72 p-0" showCloseButton={false}>
           <SheetHeader className="sr-only">
-            <SheetTitle>Past deliberations</SheetTitle>
+            <SheetTitle>Past questions</SheetTitle>
           </SheetHeader>
           {threadList}
         </SheetContent>
@@ -486,6 +522,7 @@ export default function Chat() {
         archetypes={archetypes}
         onSave={(c) => saveCouncil(c, setCouncil)}
       />
+      {confirmDialog}
     </div>
   );
 }

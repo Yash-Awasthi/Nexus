@@ -13,12 +13,18 @@ const COUNCIL_KEY = "nexus_council";
 
 describe("streamErrorMessage", () => {
   it("names the retry wait on 429 instead of a failure", () => {
-    expect(streamErrorMessage(429, "7")).toBe("API rate limit reached. Try again in 7s.");
-    expect(streamErrorMessage(429, "0.2")).toBe("API rate limit reached. Try again in 1s.");
+    expect(streamErrorMessage(429, "7")).toBe(
+      "Too many questions at once. Try again in 7 seconds.",
+    );
+    expect(streamErrorMessage(429, "0.2")).toBe(
+      "Too many questions at once. Try again in 1 second.",
+    );
   });
 
   it("keeps a 429 readable when the server sends no Retry-After", () => {
-    expect(streamErrorMessage(429, null)).toBe("API rate limit reached. Try again in a moment.");
+    expect(streamErrorMessage(429, null)).toBe(
+      "Too many questions at once. Try again in a moment.",
+    );
   });
 
   it("surfaces the server message and status for other failures", () => {
@@ -26,7 +32,9 @@ describe("streamErrorMessage", () => {
       "no_provider_key (400)",
     );
     expect(streamErrorMessage(401, null, "not json")).toBe("not json (401)");
-    expect(streamErrorMessage(502, null)).toBe("Chat stream failed (502).");
+    expect(streamErrorMessage(502, null)).toBe(
+      "The server could not answer (502). Try again in a moment.",
+    );
   });
 });
 
@@ -56,7 +64,7 @@ describe("deliberate on a throttled stream", () => {
     );
 
     await expect(deliberate({ threadId: "t1", message: "hi", round: 1 })).rejects.toThrow(
-      "API rate limit reached. Try again in 12s.",
+      "Too many questions at once. Try again in 12 seconds.",
     );
   });
 });

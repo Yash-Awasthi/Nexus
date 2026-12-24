@@ -98,7 +98,7 @@ const WEEKLY_DIGEST: WorkflowTemplate = {
   summary: "A scheduled Monday summary: what changed, what needs a decision, what can wait.",
   tags: ["reporting", "scheduled", "ops"],
   notes:
-    "Point the first step at the sources you actually read, and edit the prompt so it says where the week's data comes from. The schedule is Monday 08:00 UTC.",
+    "Point the first step at the sources you actually read, and edit its instructions so they say where the week's data comes from. The schedule is Monday 08:00 UTC.",
   schedule: "0 8 * * 1",
   steps: [
     {
@@ -123,10 +123,10 @@ const PR_REVIEW_SWEEP: WorkflowTemplate = {
   version: "1.0.0",
   kind: "workflow",
   summary:
-    "Review a change three ways — correctness, tests, and what it breaks — then gate on a verdict.",
+    "Review a change three ways — correctness, tests, and what it breaks — then stop if one of them fails.",
   tags: ["code", "review", "quality"],
   notes:
-    "Paste the diff into the run input. The condition step is a literal gate: wire it to a real check before relying on it, or drop it and read the three reviews.",
+    "Paste the diff in when you run it. Set the condition step to a real check before relying on it, or remove it and read the three reviews.",
   schedule: null,
   steps: [
     {
@@ -160,7 +160,7 @@ const INCIDENT_POSTMORTEM: WorkflowTemplate = {
   summary: "Timeline, cause, and the change that would have prevented it — from an incident log.",
   tags: ["ops", "incident", "review"],
   notes:
-    "Paste the incident timeline into the run input, timestamps included. The last step deliberately asks for one prevention, not five: a postmortem with five actions has none.",
+    "Paste the incident timeline in when you run it, timestamps included. The last step deliberately asks for one prevention, not five: a postmortem with five actions has none.",
   schedule: null,
   steps: [
     {

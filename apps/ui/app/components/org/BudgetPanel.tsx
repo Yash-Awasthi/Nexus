@@ -190,7 +190,7 @@ export function BudgetPanel({
       </p>
 
       {open.length > 0 && (
-        <ul className="space-y-2" aria-label="Budget incidents">
+        <ul className="space-y-2" aria-label="Limits reached">
           {open.map((i) => (
             <Incident
               key={i.id}
@@ -211,7 +211,7 @@ export function BudgetPanel({
             No limits yet. Without one, agents can spend as much as your keys allow.
           </p>
         )}
-        <ul className="space-y-2" aria-label="Budget limits">
+        <ul className="space-y-2" aria-label="Limits">
           {view.policies.map((p) => {
             const pct =
               p.amountMicros > 0 ? Math.min(100, (p.observedMicros / p.amountMicros) * 100) : 0;
@@ -254,7 +254,7 @@ export function BudgetPanel({
                 </div>
                 <p className="mt-1 font-mono text-xs text-muted-foreground">
                   {m(p.observedMicros)} of {m(p.amountMicros)} · warn at {p.warnPercent}% ·{" "}
-                  {p.hardStop ? "hard stop" : "warn only"}
+                  {p.hardStop ? "pauses at the limit" : "only warns"}
                 </p>
                 {(() => {
                   const at = view.forecast.exhaustion.find((x) => x.policyId === p.id)?.at;
@@ -287,7 +287,7 @@ export function BudgetPanel({
               value={scope}
               onChange={(e) => setScope(e.target.value)}
             >
-              <option value="company">The whole company</option>
+              <option value="company">The whole team</option>
               {agents
                 .filter((a) => a.status !== "terminated")
                 .map((a) => (
@@ -366,7 +366,9 @@ export function BudgetPanel({
 
       {view.incidents.length > 0 && (
         <details className="text-sm">
-          <summary className="cursor-pointer text-muted-foreground">Incident history</summary>
+          <summary className="cursor-pointer text-muted-foreground">
+            Times a limit was reached
+          </summary>
           <ul className="mt-2 space-y-1">
             {view.incidents.map((i) => (
               <li key={i.id} className="flex justify-between gap-2">

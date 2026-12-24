@@ -26,27 +26,23 @@ export default function SandboxConnect() {
   return (
     <Page width="default">
       <PageHeader
-        title="Connect the local sandbox"
-        description="Run code in a container on your own machine, driven by this page."
+        title="Run code on your own computer"
+        description="Set up a small helper program, so code you run here runs on your computer and not on the server."
       />
 
       <div className="space-y-4 max-w-3xl">
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm">Why a helper</CardTitle>
+            <CardTitle className="text-sm">Why you need a helper</CardTitle>
           </CardHeader>
           <CardContent className="text-sm text-muted-foreground space-y-2">
             <p>
-              The server this page is served from cannot reach your computer's loopback interface,
-              and it should not: that would be a remote shell. Code you run from the Sandbox page in
-              a browser is therefore sent to a small process on your machine at{" "}
+              A website cannot run programs on your computer, and should not. So the Run code page
+              sends your code to a small program that you start yourself, at{" "}
               <code className="text-foreground">{HELPER_URL}</code>, which runs it in the same image
               the server uses.
             </p>
-            <p>
-              The desktop app does not need this: it starts its own API and its own sandbox on the
-              same machine.
-            </p>
+            <p>The desktop app does not need this.</p>
           </CardContent>
         </Card>
 
@@ -96,16 +92,15 @@ export default function SandboxConnect() {
             <p>
               On the{" "}
               <Link to="/sandbox" className="text-foreground underline underline-offset-4">
-                Sandbox
+                Run code
               </Link>{" "}
-              page, choose <span className="text-foreground">Connect local sandbox</span> and type
-              the code the helper printed. The token is kept in this browser only; it is bound to
-              this origin and lasts until the helper stops.
+              page, choose <span className="text-foreground">Use my computer</span> and type the
+              code the helper printed. The token is kept in this browser only; it is bound to this
+              origin and lasts until the helper stops.
             </p>
             <p>
-              If the helper is not running, the page says{" "}
-              <span className="text-foreground">local sandbox: not connected</span> and runs code on
-              the server instead.
+              When the helper is not running, the page says{" "}
+              <span className="text-foreground">Code runs on the server</span> .
             </p>
           </CardContent>
         </Card>

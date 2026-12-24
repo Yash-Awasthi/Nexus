@@ -71,7 +71,7 @@ const FREE = [
   ["Google AI Studio", "https://aistudio.google.com/apikey"],
   ["Mistral", "https://console.mistral.ai/api-keys"],
 ] as const;
-// Not a provider: any OpenAI-compatible endpoint, saved under a name the user picks.
+// Not a provider: any Another OpenAI-compatible server, saved under a name the user picks.
 const COMPATIBLE = "openai-compatible";
 // Local model servers speak the same API and need no key; only the desktop app may reach them.
 const LOCAL_SERVERS: Record<
@@ -156,12 +156,12 @@ export default function ProviderKeysPage() {
     setError("");
     try {
       const res = await authFetch("/api/user/provider-keys");
-      if (res.status === 401) throw new Error("Please sign in to manage provider keys.");
-      if (!res.ok) throw new Error(`Failed to load keys (${res.status})`);
+      if (res.status === 401) throw new Error("Sign in to see your API keys.");
+      if (!res.ok) throw new Error(`Your keys could not be loaded (${res.status}). Try again.`);
       const data = (await res.json()) as { keys: ProviderKey[] };
       setKeys(data.keys ?? []);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load keys");
+      setError(err instanceof Error ? err.message : "Your keys could not be loaded. Try again.");
     } finally {
       setLoading(false);
     }
@@ -200,10 +200,14 @@ export default function ProviderKeysPage() {
         }),
       });
       if (res.status === 503)
-        throw new Error("Server encryption is not configured. Contact admin.");
+        throw new Error(
+          "This server cannot store keys yet. Ask the person who runs it to set an encryption key.",
+        );
       if (!res.ok) {
         const body = (await res.json().catch(() => ({}))) as { error?: string; message?: string };
-        throw new Error(body.message ?? body.error ?? `Failed to save key (${res.status})`);
+        throw new Error(
+          body.message ?? body.error ?? `The key could not be saved (${res.status}). Try again.`,
+        );
       }
       setSuccess(`Saved ${compatible ? endpoint.name : provider} key.`);
       setDialogOpen(false);
@@ -213,7 +217,7 @@ export default function ProviderKeysPage() {
       setEndpoint({ name: "", baseUrl: "", model: "" });
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save key");
+      setError(err instanceof Error ? err.message : "The key could not be saved. Try again.");
     } finally {
       setSaving(false);
     }
@@ -223,10 +227,10 @@ export default function ProviderKeysPage() {
     setError("");
     try {
       const res = await authFetch(`/api/user/provider-keys/${id}`, { method: "DELETE" });
-      if (!res.ok) throw new Error(`Failed to delete key (${res.status})`);
+      if (!res.ok) throw new Error(`The key could not be deleted (${res.status}). Try again.`);
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to delete key");
+      setError(err instanceof Error ? err.message : "The key could not be deleted. Try again.");
     }
   };
 
@@ -240,7 +244,7 @@ export default function ProviderKeysPage() {
     <Page width="narrow">
       <PageHeader
         title="Models & keys"
-        description="The provider keys every council member, agent and tool runs on. Encrypted at rest and never shown again after you save them."
+        description="Your API keys let models answer. They are stored encrypted and never shown again."
         actions={
           <Button onClick={() => setDialogOpen(true)}>
             <Plus /> Add key
@@ -270,7 +274,7 @@ export default function ProviderKeysPage() {
           <EmptyState
             icon={KeyRound}
             title="No keys yet"
-            description="Add one key and the council can meet. Free tiers are enough to start."
+            description="Add one to get answers. A free key is enough to start."
             action={
               <Button size="sm" onClick={() => setDialogOpen(true)}>
                 <Plus /> Add key
@@ -361,7 +365,7 @@ export default function ProviderKeysPage() {
                     {PROVIDERS.filter(([, , kind]) => kind === "chat").map(([id, text]) =>
                       option(id, text),
                     )}
-                    {option(COMPATIBLE, "OpenAI-compatible endpoint")}
+                    {option(COMPATIBLE, "Another OpenAI-compatible server")}
                   </SelectGroup>
                   <SelectGroup>
                     <SelectLabel>On this computer</SelectLabel>
@@ -380,7 +384,7 @@ export default function ProviderKeysPage() {
               (
                 [
                   ["name", "Name (agents use name/model)", "tokenrouter"],
-                  ["baseUrl", "Base URL", "https://api.example.com/v1"],
+                  ["baseUrl", "Server address", "https://api.example.com/v1"],
                   ["model", "Default model", "vendor/model"],
                 ] as const
               ).map(([field, text, placeholder]) => (
@@ -423,10 +427,10 @@ export default function ProviderKeysPage() {
               </div>
             )}
             <div className="space-y-1.5">
-              <Label htmlFor="label">Label (optional)</Label>
+              <Label htmlFor="label">Name (optional)</Label>
               <Input
                 id="label"
-                placeholder="e.g. personal"
+                placeholder="For example: personal"
                 value={label}
                 onChange={(e) => setLabel(e.target.value)}
               />

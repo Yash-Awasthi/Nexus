@@ -36,12 +36,12 @@ export function ThreadList({
     }, 250);
     return () => clearTimeout(timer);
   }, [query]);
-  const shown = hits ?? threads;
+  const shown = hits?.filter((h) => threads.some((t) => t.id === h.id)) ?? threads;
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex h-12 shrink-0 items-center justify-between border-b px-3">
-        <span className="text-sm font-medium">Deliberations</span>
-        <Button variant="ghost" size="icon-sm" onClick={onNew} aria-label="New deliberation">
+        <span className="text-sm font-medium">Past questions</span>
+        <Button variant="ghost" size="icon-sm" onClick={onNew} aria-label="New question">
           <Plus />
         </Button>
       </div>
@@ -50,8 +50,8 @@ export function ThreadList({
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search deliberations"
-          aria-label="Search deliberations"
+          placeholder="Search past questions"
+          aria-label="Search past questions"
         />
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto p-2">
@@ -61,7 +61,7 @@ export function ThreadList({
             data-state="empty"
             className="px-2 py-6 text-center text-xs text-muted-foreground"
           >
-            {query.trim() ? "No deliberation matches." : "Your deliberations will appear here."}
+            {query.trim() ? "Nothing matches." : "Questions you ask will be listed here."}
           </p>
         ) : (
           <ul className="space-y-0.5">
@@ -84,12 +84,9 @@ export function ThreadList({
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    setHits((h) => h && h.filter((x) => x.id !== t.id));
-                    onDelete(t.id);
-                  }}
+                  onClick={() => onDelete(t.id)}
                   aria-label={`Delete ${t.title}`}
-                  className="absolute top-1/2 right-1.5 -translate-y-1/2 rounded p-1 text-muted-foreground opacity-0 group-hover:opacity-100 hover:text-destructive focus-visible:opacity-100"
+                  className="absolute top-1/2 right-1.5 -translate-y-1/2 rounded p-1 text-muted-foreground group-hover:opacity-100 xl:opacity-0 hover:text-destructive focus-visible:opacity-100"
                 >
                   <Trash2 className="size-3.5" />
                 </button>

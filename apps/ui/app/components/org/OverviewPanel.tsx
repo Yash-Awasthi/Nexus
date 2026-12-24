@@ -177,14 +177,13 @@ export function OverviewPanel({
     <section className="space-y-5">
       <AskBox companyId={companyId} agents={agents} />
       <div>
-        <h3 className="mb-2 text-sm font-semibold">Needs you</h3>
+        <h3 className="mb-2 text-sm font-semibold">Waiting for you</h3>
         {needsCount === 0 ? (
           <p
             className="flex items-center gap-2 rounded-lg border p-3 text-sm text-muted-foreground"
             data-testid="all-clear"
           >
-            <CheckCircle2 className="size-4 text-success" aria-hidden /> Nothing needs you. The org
-            is working on its own.
+            <CheckCircle2 className="size-4 text-success" aria-hidden /> Nothing is waiting for you.
           </p>
         ) : (
           <div className="grid gap-2 sm:grid-cols-2">
@@ -198,7 +197,7 @@ export function OverviewPanel({
             />
             <NeedCard
               icon={ShieldAlert}
-              label="Budget stops"
+              label="Paused by a limit"
               count={n.budgetStops}
               items={[]}
               tone="border-destructive/30 bg-destructive/10"
@@ -351,7 +350,7 @@ export function PortfolioStrip({
   return (
     <div
       className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0"
-      aria-label="Your companies"
+      aria-label="Your teams"
     >
       {[...rows]
         .sort((a, b) => Number(b.id === current) - Number(a.id === current))
@@ -386,7 +385,7 @@ interface Ask {
   answer: string | null;
 }
 
-/** Ask the org a question; the top agent answers in the task's thread, or delegates. */
+/** Ask the team a question; the top agent answers in the task's thread, or delegates. */
 function AskBox({ companyId, agents }: { companyId: string; agents: Agent[] }) {
   const [asks, setAsks] = useState<Ask[]>([]);
   const [question, setQuestion] = useState("");
@@ -428,9 +427,9 @@ function AskBox({ companyId, agents }: { companyId: string; agents: Agent[] }) {
         }}
       >
         <Textarea
-          aria-label="Ask the org"
+          aria-label="Ask the team"
           rows={2}
-          placeholder="Ask your org anything: what should we build next? what did we ship this week?"
+          placeholder="Ask your team anything, for example: what did we finish this week?"
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
         />
@@ -441,7 +440,7 @@ function AskBox({ companyId, agents }: { companyId: string; agents: Agent[] }) {
             value={agentId}
             onChange={(e) => setAgentId(e.target.value)}
           >
-            <option value="">Top of the org</option>
+            <option value="">Whoever leads the team</option>
             {live.map((a) => (
               <option key={a.id} value={a.id}>
                 {a.name}
@@ -537,7 +536,7 @@ export function InboxCard({ refreshKey, open }: { refreshKey: number; open?: boo
   return (
     <details className="rounded-lg border bg-card p-3 text-sm" data-testid="org-inbox" open={open}>
       <summary className="cursor-pointer font-medium">
-        Inbox: {inbox.total} item{inbox.total === 1 ? "" : "s"} waiting across your companies
+        Inbox: {inbox.total} item{inbox.total === 1 ? "" : "s"} waiting across your teams
       </summary>
       <div className="mt-2 space-y-2">
         {inbox.companies.map((c) => (
@@ -570,7 +569,7 @@ export function InboxCard({ refreshKey, open }: { refreshKey: number; open?: boo
                           })
                         }
                       >
-                        <option value="">Reassign to...</option>
+                        <option value="">Give to…</option>
                         {c.agents.map((a) => (
                           <option key={a.id} value={a.id}>
                             {a.name}

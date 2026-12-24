@@ -19,7 +19,7 @@ interface Ready {
 
 const NAMES: Record<string, string> = {
   db: "Database",
-  kv: "Key-value store",
+  kv: "Fast storage",
   costlog_flush: "Usage log",
   redis: "Job queue",
 };
@@ -88,7 +88,7 @@ export default function Status() {
             : up
               ? "All services are running"
               : live === "down"
-                ? "The API is not answering"
+                ? "The server is not answering"
                 : "Some services are not ready"}
         </p>
       </div>
@@ -108,7 +108,7 @@ export default function Status() {
                 <span className="text-xs text-muted-foreground">{ready.latencies[key]} ms</span>
               )}
               <span className={cn("text-xs", state === "ok" ? "text-success" : "text-destructive")}>
-                {state === "ok" ? "Operational" : state}
+                {state === "ok" ? "Working" : state}
               </span>
             </li>
           ))}

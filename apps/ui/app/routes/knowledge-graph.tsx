@@ -59,9 +59,9 @@ interface SearchResult {
 }
 
 const SEARCH_TYPES = [
-  { value: "LOCAL_GRAPH", label: "Neighbourhood" },
-  { value: "ENTITIES", label: "Entities" },
-  { value: "TRIPLETS", label: "Relationships" },
+  { value: "LOCAL_GRAPH", label: "Linked things" },
+  { value: "ENTITIES", label: "Things" },
+  { value: "TRIPLETS", label: "Links" },
   { value: "COMMUNITY", label: "Communities" },
 ];
 
@@ -119,7 +119,7 @@ export default function KnowledgeGraphPage() {
       setText("");
       await load();
       setReloadKey((k) => k + 1);
-      return `Added ${res.nodesAdded} entities and ${res.edgesAdded} relationships.`;
+      return `Extracted ${res.nodesAdded} things and ${res.edgesAdded} links.`;
     });
 
   const nameOf = (id: string) => result?.nodes.find((n) => n.id === id)?.name ?? id;
@@ -128,7 +128,7 @@ export default function KnowledgeGraphPage() {
     <Page width="wide">
       <PageHeader
         title="Knowledge graph"
-        description="Entities and relationships extracted from what you add, grouped into communities of closely linked things."
+        description="The people, places and things in your documents, and how they connect."
       />
       <CoachMark page="/knowledge-graph" />
       {error && (
@@ -142,7 +142,7 @@ export default function KnowledgeGraphPage() {
         <CardHeader>
           <CardTitle>Explore</CardTitle>
           <CardDescription>
-            Each dot is an entity and each line a relationship. Click one to see what it links to.
+            Each dot is a person, place or thing. Click one to see what it links to.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -169,13 +169,13 @@ export default function KnowledgeGraphPage() {
       <Card>
         <CardHeader>
           <CardTitle>Search the graph</CardTitle>
-          <CardDescription>Name an entity, a relationship or a topic</CardDescription>
+          <CardDescription>Type a name or a topic</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex flex-wrap gap-2">
             <Input
               aria-label="Graph search"
-              placeholder="e.g. Postgres"
+              placeholder="For example: Postgres"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && query.trim() && void search()}
@@ -204,7 +204,7 @@ export default function KnowledgeGraphPage() {
 
           {result &&
             (result.nodes.length === 0 && !result.communities?.length ? (
-              <p className="text-sm text-muted-foreground">Nothing in the graph matches that.</p>
+              <p className="text-sm text-muted-foreground">Nothing matches.</p>
             ) : (
               <div className="space-y-3 text-sm">
                 {result.communities?.map((c) => (
@@ -240,16 +240,14 @@ export default function KnowledgeGraphPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Communities</CardTitle>
-          <CardDescription>Most connected entities first</CardDescription>
+          <CardTitle>Groups</CardTitle>
+          <CardDescription>Things that are closely linked</CardDescription>
         </CardHeader>
         <CardContent>
           {communities === null ? (
             <Loader2 className="mx-auto size-5 animate-spin text-muted-foreground" />
           ) : communities.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              No communities yet. Add text below and linked entities will cluster here.
-            </p>
+            <p className="text-sm text-muted-foreground">No groups yet. Add text below to start.</p>
           ) : (
             <div className="divide-y divide-border">
               {communities.map((c) => (
@@ -259,7 +257,7 @@ export default function KnowledgeGraphPage() {
                     {c.entities.map((e) => (
                       <Badge key={e.id} variant="outline" className="font-normal">
                         {e.name}
-                        <span className="text-muted-foreground" title="Links to other entities">
+                        <span className="text-muted-foreground" title="Links to other things">
                           {e.rank}
                         </span>
                       </Badge>
@@ -283,19 +281,19 @@ export default function KnowledgeGraphPage() {
         <CardHeader>
           <CardTitle>Add to the graph</CardTitle>
           <CardDescription>
-            Your default model reads the text and extracts entities and relationships
+            Your default model finds the names in the text and how they connect
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           <Textarea
             aria-label="Text to add"
-            placeholder="e.g. Ada manages the payments team, which runs on Postgres."
+            placeholder="For example: Ada manages the payments team, which uses Postgres."
             value={text}
             onChange={(e) => setText(e.target.value)}
             rows={3}
           />
           <Button onClick={ingest} disabled={busy || !text.trim()}>
-            Extract
+            {busy && <Loader2 className="animate-spin" />} Add to the graph
           </Button>
         </CardContent>
       </Card>

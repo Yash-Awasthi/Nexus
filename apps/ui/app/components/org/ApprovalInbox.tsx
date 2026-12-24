@@ -57,17 +57,19 @@ const VERDICT_TONE = {
 
 function CouncilPanel({ review }: { review: Review }) {
   if (review.status === "running")
-    return <p className="text-xs text-muted-foreground">The council is deliberating…</p>;
+    return <p className="text-xs text-muted-foreground">Asking the models…</p>;
   if (review.status === "failed")
-    return <p className="text-xs text-destructive">Council review failed: {review.error}</p>;
+    return (
+      <p className="text-xs text-destructive">The models could not review this: {review.error}</p>
+    );
   return (
     <div
       className={`space-y-1 rounded-md border p-2 text-xs ${review.verdict ? VERDICT_TONE[review.verdict] : ""}`}
       data-testid="council-verdict"
     >
       <p className="font-medium">
-        Council recommends {review.verdict ?? "no verdict"} ({Math.round(review.consensus * 100)}%
-        agreement, {usd(review.costUsd)})
+        The models recommend {review.verdict ?? "no clear answer"} (
+        {Math.round(review.consensus * 100)}% agree, {usd(review.costUsd)})
       </p>
       {review.summary && <p>{review.summary}</p>}
       <ul className="space-y-1">
@@ -143,7 +145,7 @@ function Card({
       {a.review && <CouncilPanel review={a.review} />}
       {canRevise && (
         <Textarea
-          aria-label="Decision note"
+          aria-label="Note"
           rows={2}
           placeholder="Note for the agent (required to send back)"
           value={note}
@@ -177,7 +179,7 @@ function Card({
         )}
         {!a.review || a.review.status === "failed" ? (
           <Button size="sm" variant="ghost" onClick={() => act("review")}>
-            <Gavel className="size-4" /> Ask the council
+            <Gavel className="size-4" /> Ask the models
           </Button>
         ) : null}
       </div>
@@ -272,46 +274,46 @@ export function ApprovalInbox({
           <label className="flex items-center justify-between gap-3">
             <span>New agents wait for approval before they can run</span>
             <Switch
-              aria-label="Require hire approval"
+              aria-label="Approve new agents"
               checked={company.requireHireApproval}
               onCheckedChange={(v) => setting({ requireHireApproval: v })}
             />
           </label>
           <label className="flex items-center justify-between gap-3">
-            <span>The council reviews each request before you do</span>
+            <span>Ask the models to review each request before you do</span>
             <Switch
-              aria-label="Council reviews approvals"
+              aria-label="Models review requests first"
               checked={company.councilReviewsApprovals ?? false}
               onCheckedChange={(v) => setting({ councilReviewsApprovals: v })}
             />
           </label>
           <label className="flex items-center justify-between gap-3">
-            <span>The council checks work before it counts as done</span>
+            <span>Ask the models to check work before it counts as done</span>
             <Switch
-              aria-label="Council checks finished work"
+              aria-label="Models check finished work"
               checked={company.councilGatesDone ?? false}
               onCheckedChange={(v) => setting({ councilGatesDone: v })}
             />
           </label>
           <label className="flex items-center justify-between gap-3">
-            <span>Replays run while paused (budgets still apply)</span>
+            <span>Trying past tasks on other models works while the team is paused</span>
             <Switch
-              aria-label="Replays run while paused"
+              aria-label="Allow trying other models while paused"
               checked={company.replaysWhilePaused ?? false}
               onCheckedChange={(v) => setting({ replaysWhilePaused: v })}
             />
           </label>
           <label className="flex items-center justify-between gap-3">
-            <span>Agents move to the cheaper model their scorecard recommends</span>
+            <span>Move agents to a cheaper model when their results show it is good enough</span>
             <Switch
-              aria-label="Follow the model scorecard"
+              aria-label="Move agents to cheaper models"
               checked={company.autoModel ?? false}
               onCheckedChange={(v) => setting({ autoModel: v })}
             />
           </label>
           {workspaces.length > 0 && (
             <label className="flex items-center justify-between gap-3">
-              <span>Workspace members can read this company</span>
+              <span>People in this workspace can see this team</span>
               <select
                 aria-label="Share with workspace"
                 className={`${selectClass} w-auto max-w-40`}
@@ -332,7 +334,7 @@ export function ApprovalInbox({
 
       {pending.length === 0 && execs.length === 0 ? (
         <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-          Nothing needs you right now.
+          Nothing is waiting for you.
         </p>
       ) : (
         <ul className="space-y-2" aria-label="Pending approvals">

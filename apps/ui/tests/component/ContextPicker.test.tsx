@@ -93,7 +93,7 @@ describe("ContextPicker", () => {
     );
 
     expect(container.textContent).toContain("@symbol:");
-    expect(container.textContent).not.toContain("Symbol search unavailable");
+    expect(container.textContent).not.toContain("Searching functions is not available");
   });
 
   it("hides the symbol kind and names the missing variable when no server is available", async () => {
@@ -113,7 +113,7 @@ describe("ContextPicker", () => {
 
     expect(container.textContent).not.toContain("@symbol:");
     const notice = [...container.querySelectorAll("li")].find(
-      (el) => el.textContent === "Symbol search unavailable",
+      (el) => el.textContent === "Searching functions is not available",
     );
     expect(notice?.getAttribute("title")).toBe(reason);
   });

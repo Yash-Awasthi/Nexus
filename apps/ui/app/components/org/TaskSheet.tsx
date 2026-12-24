@@ -116,7 +116,7 @@ export function TaskSheet({
                 </span>
                 {t.checkoutRunId && (
                   <span className="text-xs text-primary">
-                    held by run {t.checkoutRunId.slice(0, 8)}
+                    being worked on in run {t.checkoutRunId.slice(0, 8)}
                   </span>
                 )}
               </div>
@@ -217,7 +217,7 @@ export function TaskSheet({
                     variant="ghost"
                     onClick={() => run(() => orgApi(`/tasks/${t.id}/release`, { method: "POST" }))}
                   >
-                    Release hold
+                    Let another agent take it
                   </Button>
                 )}
               </div>
@@ -363,7 +363,7 @@ function DiscussBox({
       </div>
       <label className="mt-2 flex items-center gap-1 text-sm">
         <input type="checkbox" checked={inOrder} onChange={(e) => setInOrder(e.target.checked)} />
-        Take turns in order, each seeing the turns before it
+        Speak in turn, each reading what came before
       </label>
       <label className="mt-1 flex items-center gap-1 text-sm">
         <input
@@ -371,7 +371,7 @@ function DiscussBox({
           checked={fileOutcome}
           onChange={(e) => setFileOutcome(e.target.checked)}
         />
-        File an agreed decision as a task for the most senior agent
+        Turn what they agree on into a task for whoever leads
       </label>
       <Button
         size="sm"

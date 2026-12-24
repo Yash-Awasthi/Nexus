@@ -54,7 +54,7 @@ function SecurityCheckCard() {
         <CardDescription>
           {checks
             ? `${count("fail")} failing, ${count("warn")} warnings, ${count("pass")} passing.`
-            : "Settings that leave this deployment open, and what to change."}
+            : "What is safe on this server, and what to change."}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -80,6 +80,11 @@ function SecurityCheckCard() {
     </Card>
   );
 }
+
+const NAMES: Record<string, string> = {
+  default_llm_model: "Default model",
+  maintenance_mode: "Maintenance mode",
+};
 
 export default function AdminSystemPage() {
   const [configs, setConfigs] = useState<ConfigEntry[]>([]);
@@ -130,7 +135,8 @@ export default function AdminSystemPage() {
       setEditValue("");
     } else {
       setError(
-        ((await r?.json().catch(() => null)) as { error?: string } | null)?.error ?? "Save failed",
+        ((await r?.json().catch(() => null)) as { error?: string } | null)?.error ??
+          "The change could not be saved. Try again.",
       );
     }
     setSaving(false);
@@ -148,10 +154,8 @@ export default function AdminSystemPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Configuration Keys</CardTitle>
-          <CardDescription>
-            Edit system configuration values. Changes take effect immediately.
-          </CardDescription>
+          <CardTitle>Settings</CardTitle>
+          <CardDescription>Changes apply at once, for every account.</CardDescription>
         </CardHeader>
         <CardContent className="p-0">
           {loading ? (
@@ -181,7 +185,9 @@ export default function AdminSystemPage() {
                   {configs.map((config) => (
                     <tr key={config.key} className="border-b border-border/50 hover:bg-muted/30">
                       <td className="px-4 py-3">
-                        <code className="text-sm font-mono text-primary">{config.key}</code>
+                        <span className="text-sm font-medium">
+                          {NAMES[config.key] ?? config.key}
+                        </span>
                       </td>
                       <td className="px-4 py-3">
                         {editingKey === config.key ? (
@@ -212,7 +218,7 @@ export default function AdminSystemPage() {
                             <Button
                               variant="ghost"
                               size="icon-xs"
-                              aria-label={`Save ${config.key}`}
+                              aria-label={`Save ${NAMES[config.key] ?? config.key}`}
                               onClick={() => saveEdit(config.key)}
                             >
                               <Check className="size-3 text-success" />
@@ -230,7 +236,7 @@ export default function AdminSystemPage() {
                           <Button
                             variant="ghost"
                             size="icon-xs"
-                            aria-label={`Edit ${config.key}`}
+                            aria-label={`Edit ${NAMES[config.key] ?? config.key}`}
                             onClick={() => startEdit(config.key, config.value)}
                           >
                             <Pencil className="size-3" />

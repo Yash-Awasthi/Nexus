@@ -14,14 +14,39 @@ export function opinionParts(text: string): { body: string; final?: string }[] {
   });
 }
 
-/** The agreement line the server leads a verdict with, and the chair's synthesis after it. */
-export function verdictParts(text: string): { status?: string; body: string } {
+/**
+ * The server leads a final answer with one line about agreement, meant for code. This turns it into a
+ * plain sentence and who thinks otherwise, and returns the written answer after it.
+ */
+export function verdictParts(text: string): { status?: string; disagree?: string; body: string } {
   const m = /^Debate complete \([^)]*\): ([^\n]*)/.exec(text);
   if (!m) return { body: text };
-  const status = (m[1] ?? "")
-    .replace(/ — .*$/, "")
-    .replace(/^(\d+)\/(\d+) members converged/, "$1 of $2 members converged")
-    .replace(/^no majority position$/, "No majority — the members did not converge")
-    .replace(/^no majority position \(/, "No majority (");
-  return { status, body: text.slice(m[0].length).trim() };
+  const line = m[1] ?? "";
+  const body = text.slice(m[0].length).trim();
+  const failed = Number(/\((\d+) member\(s\) failed/.exec(line)?.[1] ?? 0);
+  const failure = failed ? `. ${failed} ${failed === 1 ? "model" : "models"} did not answer` : "";
+  const sides = (found: string | undefined) =>
+    found?.replace(/;? ?by word overlap$/, "").replace(/; /g, ". ") || undefined;
+
+  const agreed = /^(\d+)\/(\d+) members converged/.exec(line);
+  if (!agreed || agreed[1] === "1") {
+    const disagree = sides(/(?:^no majority position \(|; disagree: )(.*?)\) — /.exec(line)?.[1]);
+    return {
+      status: `The models did not agree${failure}`,
+      ...(disagree ? { disagree } : {}),
+      body,
+    };
+  }
+  const [, n, of] = agreed;
+  const disagree = sides(/; disagree: (.*?)\) — /.exec(line)?.[1]);
+  const status = n === of ? `All ${of} models agree` : `${n} of ${of} models agree`;
+  return { status: status + failure, ...(disagree ? { disagree } : {}), body };
+}
+
+/** A final answer as text to copy or save: no machine line, and no unanswered model hidden. */
+export function plainVerdict(text: string): string {
+  const { status, disagree, body } = verdictParts(text);
+  return [body, status && `${status}.`, disagree && `Where they disagree: ${disagree}`]
+    .filter(Boolean)
+    .join("\n\n");
 }

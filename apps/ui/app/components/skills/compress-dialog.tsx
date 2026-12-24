@@ -65,7 +65,9 @@ export function CompressDialog({
       setCompressResult(res);
       if (save && res.skill) onSaved();
     } catch (e) {
-      setCompressError(e instanceof Error ? e.message : "Failed to compress skills");
+      setCompressError(
+        e instanceof Error ? e.message : "The skills could not be combined. Try again.",
+      );
     } finally {
       setCompressLoading(false);
     }
@@ -86,21 +88,20 @@ export function CompressDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Minimize2 className="size-4" />
-            Compress {mergeSelected.size} Skills for a Task
+            Combine {mergeSelected.size} {mergeSelected.size === 1 ? "skill" : "skills"} for a task
           </DialogTitle>
           <DialogDescription className="text-xs">
-            Generates ONE temporary composite skill containing only the capabilities relevant to
-            your task — optimized for context-token reduction, not just file organization.
+            Makes one skill with only the parts your task needs, so each run costs less.
           </DialogDescription>
         </DialogHeader>
 
         {!compressResult ? (
           <div className="space-y-4 py-2">
             <div className="space-y-1.5">
-              <Label htmlFor="cp-task">What are you building?</Label>
+              <Label htmlFor="cp-task">What is the task?</Label>
               <Textarea
                 id="cp-task"
-                placeholder="e.g. build a frontend landing page with a hero section and responsive grid — but not the payment logic"
+                placeholder="For example: build a landing page, without the payment part"
                 className="min-h-[90px] text-xs leading-relaxed"
                 value={compressTask}
                 onChange={(e) => setCompressTask(e.target.value)}
@@ -114,7 +115,7 @@ export function CompressDialog({
                   checked={compressForm.polish}
                   onChange={(e) => setCompressForm((f) => ({ ...f, polish: e.target.checked }))}
                 />
-                AI-polish the composite (uses LLM tokens)
+                Tidy the result with a model (costs a little)
               </label>
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
@@ -123,7 +124,7 @@ export function CompressDialog({
                   checked={compressForm.save}
                   onChange={(e) => setCompressForm((f) => ({ ...f, save: e.target.checked }))}
                 />
-                Save as a skill (off = temporary, for the current context only)
+                Save it to my skills
               </label>
             </div>
             {compressError && (
@@ -144,7 +145,7 @@ export function CompressDialog({
                 {compressLoading ? (
                   <>
                     <Loader2 className="size-4 animate-spin" />
-                    Compressing...
+                    Combining…
                   </>
                 ) : (
                   <>
@@ -185,25 +186,23 @@ export function CompressDialog({
             {/* Kept / dropped */}
             <div className="flex flex-wrap gap-1">
               <Badge variant="secondary" className="text-3xs">
-                matched by{" "}
-                {compressResult.report.matchSource === "semantic"
-                  ? "semantic embeddings"
-                  : "keywords"}
+                chosen by{" "}
+                {compressResult.report.matchSource === "semantic" ? "meaning" : "keywords"}
               </Badge>
               {compressResult.report.keptSkills.map((s) => (
                 <Badge key={s.id} variant="default" className="text-3xs">
-                  kept: {s.name} ({s.score})
+                  used: {s.name} ({s.score})
                 </Badge>
               ))}
               {compressResult.report.droppedSkills.map((s) => (
                 <Badge key={s.id} variant="outline" className="text-3xs text-muted-foreground">
-                  dropped: {s.name}
+                  left out: {s.name}
                 </Badge>
               ))}
             </div>
             {compressResult.report.polished && (
               <p className="text-xs text-muted-foreground">
-                AI-polished
+                Tidied
                 {compressResult.report.polishServedBy
                   ? ` via ${compressResult.report.polishServedBy}`
                   : ""}
@@ -211,7 +210,7 @@ export function CompressDialog({
             )}
             {compressResult.report.polishError && (
               <p className="text-xs text-muted-foreground">
-                AI polish failed — deterministic composite kept: {compressResult.report.polishError}
+                Tidying did not work, so the skill is unchanged: {compressResult.report.polishError}
               </p>
             )}
 
@@ -235,18 +234,18 @@ export function CompressDialog({
                   {compressLoading ? (
                     <>
                       <Loader2 className="size-4 animate-spin" />
-                      Saving...
+                      Saving…
                     </>
                   ) : (
                     <>
                       <Save className="size-4" />
-                      Save as Skill
+                      Save to my skills
                     </>
                   )}
                 </Button>
               )}
               {compressResult.skill && (
-                <p className="text-xs text-muted-foreground mr-auto">Saved as a skill ✓</p>
+                <p className="text-xs text-muted-foreground mr-auto">Saved to your skills</p>
               )}
               <Button
                 variant="outline"
@@ -263,7 +262,7 @@ export function CompressDialog({
                 }}
               >
                 <Play className="size-4" />
-                Run as Mission
+                Run
               </Button>
               <Button onClick={() => setCompressOpen(false)}>Done</Button>
             </DialogFooter>

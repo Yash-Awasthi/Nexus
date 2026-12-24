@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-import { Building2 } from "lucide-react";
+import { UsersRound } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 
 import { Button } from "~/components/ui/button";
 import { canManage, orgApi, type Company } from "~/lib/org";
 
-/** Hand a council verdict to one of your companies; its top agent turns it into work. */
+/** Hand a final answer to one of your AI teams; its top agent turns it into work. */
 export function SendToCompany({ question, verdict }: { question: string; verdict: string }) {
   const [companies, setCompanies] = useState<Company[] | null>(null);
   const [filed, setFiled] = useState<{ companyId: string; identifier: string } | null>(null);
@@ -32,19 +32,19 @@ export function SendToCompany({ question, verdict }: { question: string; verdict
         className="px-1 text-xs text-primary underline-offset-4 hover:underline"
         data-testid="verdict-filed"
       >
-        Filed as {filed.identifier}
+        Added as task {filed.identifier}
       </Link>
     );
   if (error) return <span className="text-xs text-destructive">{error}</span>;
   if (companies)
     return companies.length ? (
       <select
-        aria-label="Send the verdict to a company"
-        className="h-7 max-w-44 rounded-md border bg-background px-2 text-xs"
+        aria-label="Choose an AI team"
+        className="h-8 max-w-52 rounded-md border bg-background px-2 text-xs"
         defaultValue=""
         onChange={(e) => e.target.value && void send(e.target.value)}
       >
-        <option value="">Send to company…</option>
+        <option value="">Choose an AI team</option>
         {companies.map((c) => (
           <option key={c.id} value={c.id}>
             {c.name}
@@ -53,12 +53,12 @@ export function SendToCompany({ question, verdict }: { question: string; verdict
       </select>
     ) : (
       <Link to="/org" className="px-1 text-xs text-primary underline-offset-4 hover:underline">
-        Create a company to act on this
+        Create an AI team to act on this
       </Link>
     );
   return (
-    <Button variant="ghost" size="sm" onClick={() => void open()} aria-label="Send to a company">
-      <Building2 /> Turn into work
+    <Button variant="outline" size="sm" onClick={() => void open()}>
+      <UsersRound /> Give to an AI team
     </Button>
   );
 }

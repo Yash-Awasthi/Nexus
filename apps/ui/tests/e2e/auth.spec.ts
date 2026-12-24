@@ -65,7 +65,7 @@ test("a new account adds a key on one page, and an empty or short key is explain
   await page.getByLabel("Your question").fill("Ship on Friday?");
   await page.keyboard.press("Enter");
   await page.waitForURL(/\/chat\/./);
-  await expect(page.getByLabel("Message the council")).toHaveValue("");
+  await expect(page.getByLabel("Your question")).toHaveValue("");
   await page.reload();
   await page.waitForURL(/\/chat\/./);
   const threads = await page.evaluate(async () => (await fetch("/api/threads")).json());

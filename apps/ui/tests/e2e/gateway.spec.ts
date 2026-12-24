@@ -3,8 +3,8 @@ import { expect, test } from "./fixtures";
 
 test("the gateway page shows the caller's chain and cache", async ({ page }) => {
   await page.goto("/gateway");
-  await expect(page.getByRole("heading", { name: "Gateway" })).toBeVisible();
-  await expect(page.getByText("Failover chain")).toBeVisible();
-  await expect(page.getByText("Free chain")).toBeVisible();
-  await expect(page.getByText("Hit rate")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Backup model order" })).toBeVisible();
+  await expect(page.getByText("Order", { exact: true })).toBeVisible();
+  await expect(page.getByText("Free models", { exact: true })).toBeVisible();
+  await expect(page.getByText("Saved answers")).toBeVisible();
 });

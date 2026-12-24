@@ -55,9 +55,9 @@ function Ask({ link, onFiled }: { link: Linked; onFiled: () => void }) {
         aria-label={`Ask ${link.company.name} for work`}
         value={title}
         onChange={(e) => setTitle(e.target.value)}
-        placeholder="What should the company do next?"
+        placeholder="What should the team do next?"
       />
-      <Button type="submit" size="sm" disabled={!title.trim()} aria-label="File task">
+      <Button type="submit" size="sm" disabled={!title.trim()} aria-label="Add task">
         <Send className="size-4" />
       </Button>
       {error && <p className="text-xs text-destructive">{error}</p>}
@@ -104,8 +104,8 @@ export function ProjectCompany({
   return (
     <section className="max-w-2xl space-y-4">
       <p className="text-sm text-muted-foreground">
-        Hand this project to a company of agents. It becomes one of the company's goals, and the
-        work you ask for here runs on its agents, budgets and approvals.
+        Give this project to an AI team. Work you ask for here is done by its agents, within its
+        budget and approvals.
       </p>
       {links.map((l) => (
         <div key={l.goal.id} className="space-y-3 rounded-lg border p-3" data-testid="project-link">
@@ -135,12 +135,12 @@ export function ProjectCompany({
       {unlinked.length > 0 ? (
         <div className="flex flex-wrap items-center gap-2">
           <select
-            aria-label="Company to hand the project to"
+            aria-label="AI team for this project"
             className={`${selectClass} w-auto min-w-40`}
             value={pick}
             onChange={(e) => setPick(e.target.value)}
           >
-            <option value="">Choose a company</option>
+            <option value="">Choose an AI team</option>
             {unlinked.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -148,13 +148,13 @@ export function ProjectCompany({
             ))}
           </select>
           <Button size="sm" disabled={!pick} onClick={() => void handOver()}>
-            Hand over
+            Give to this team
           </Button>
         </div>
       ) : (
         companies.length === 0 && (
           <Link to="/org" className="text-sm underline">
-            Create a company first
+            Create an AI team first
           </Link>
         )
       )}

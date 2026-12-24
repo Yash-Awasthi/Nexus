@@ -105,9 +105,9 @@ function CheckTab() {
         | (ModerationResult & { error?: string })
         | null;
       if (r.ok) setResult(d);
-      else setErr(d?.error ?? "Moderation check failed");
+      else setErr(d?.error ?? "The text could not be checked. Try again.");
     } catch {
-      setErr("Could not reach server");
+      setErr("The server could not be reached. Try again.");
     }
     setLoading(false);
   }, [text]);
@@ -118,7 +118,7 @@ function CheckTab() {
         <CardContent className="pt-4 space-y-3">
           <Textarea
             rows={5}
-            placeholder="Enter text to check for policy violations…"
+            placeholder="Paste the text to check"
             value={text}
             onChange={(e) => setText(e.target.value)}
             className="resize-none"
@@ -137,7 +137,7 @@ function CheckTab() {
             ) : (
               <>
                 <ShieldAlert className="w-4 h-4 mr-2" />
-                Check Content
+                Check
               </>
             )}
           </Button>
@@ -157,7 +157,7 @@ function CheckTab() {
                 <span
                   className={`font-semibold ${result.flagged ? "text-destructive" : "text-success "}`}
                 >
-                  {result.flagged ? "Content Flagged" : "Content Clear"}
+                  {result.flagged ? "This would be blocked" : "This would be allowed"}
                 </span>
               </div>
               {result.action && (
@@ -178,7 +178,7 @@ function CheckTab() {
 
             {result.scores && Object.keys(result.scores).length > 0 && (
               <div className="space-y-2">
-                <p className="text-xs font-medium text-muted-foreground">Category Scores</p>
+                <p className="text-xs font-medium text-muted-foreground">How it scored</p>
                 {Object.entries(result.scores).map(([cat, score]) => (
                   <CategoryScore
                     key={cat}
@@ -222,9 +222,9 @@ function BatchTab() {
       if (r.ok) {
         const d = (await r.json()) as { results?: { id: string; result: ModerationResult }[] };
         setResults(d.results ?? []);
-      } else setErr("Batch check failed");
+      } else setErr("The texts could not be checked. Try again.");
     } catch {
-      setErr("Could not reach server");
+      setErr("The server could not be reached. Try again.");
     }
     setLoading(false);
   }, [items]);
@@ -292,7 +292,7 @@ function BatchTab() {
               Checking…
             </>
           ) : (
-            "Check All"
+            "Check all"
           )}
         </Button>
       </div>
@@ -339,7 +339,7 @@ function ConfigTab() {
     return (
       <Card>
         <CardContent className="pt-8 pb-8 text-center text-muted-foreground">
-          No config available
+          No settings available
         </CardContent>
       </Card>
     );
@@ -349,7 +349,7 @@ function ConfigTab() {
       <CardHeader className="pb-2">
         <CardTitle className="text-base flex items-center gap-2">
           <Settings className="w-4 h-4" />
-          Moderation Categories
+          What the filter looks for
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -396,7 +396,7 @@ export default function Moderation() {
     <Page width="default">
       <PageHeader
         title="Content filter"
-        description="Categories and thresholds that the chat's block-adult-content preference enforces, with a console to test text against them."
+        description="Test what the filter blocks. People turn it on in Preferences, under Block explicit content."
       />
 
       <Tabs defaultValue="check">

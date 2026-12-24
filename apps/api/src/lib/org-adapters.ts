@@ -60,7 +60,7 @@ export function nativeAdapter(
       return {
         ok: false,
         output: "",
-        error: "No LLM provider configured. Add a provider key in Settings.",
+        error: "No model can answer yet. Add an API key in Settings, under Models & keys.",
       };
     ctx.log("system", `Model: ${resolved.label}`);
     const maxTokens = Number(ctx.agent.adapterConfig.maxTokens ?? 2048) || 2048;

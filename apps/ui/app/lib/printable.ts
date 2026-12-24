@@ -161,39 +161,39 @@ export function deliberationDoc(input: DeliberationInput): PrintableDoc {
   const contributions = input.ledger.filter((entry) => entry.kind === "contribution");
   const digests = input.ledger.filter((entry) => entry.kind !== "contribution");
   return {
-    title: "Council deliberation",
+    title: "Group discussion",
     subtitle: input.topic || "(no topic recorded)",
     generatedAt: input.generatedAt ?? new Date().toISOString(),
     meta: [
-      { label: "Status", value: input.outcome?.settled ? "settled" : "unsettled" },
+      { label: "Status", value: input.outcome?.settled ? "settled" : "not settled" },
       {
         label: "Ended because",
         value: input.reasonText ?? input.outcome?.reason ?? "still running",
       },
       {
-        label: "Contributions",
+        label: "Messages",
         value: String(input.outcome?.contributions ?? contributions.length),
       },
       { label: "Tokens", value: String(input.outcome?.totalTokens ?? 0) },
-      { label: "Council", value: input.members.map((m) => m.label).join(", ") || "none seated" },
+      { label: "Models", value: input.members.map((m) => m.label).join(", ") || "none" },
     ],
     sections: [
       {
-        heading: "Verdict",
-        body: input.outcome?.markdown?.trim() || "No verdict was produced for this discussion.",
+        heading: "Result",
+        body: input.outcome?.markdown?.trim() || "This discussion ended without a result.",
       },
       {
-        heading: "Contributions",
+        heading: "Messages",
         body: "",
         items: contributions.map((entry) => `${entry.author}: ${entry.text}`),
-        ...(contributions.length ? {} : { note: "No member contributed before the run stopped." }),
+        ...(contributions.length ? {} : { note: "Nobody spoke before it stopped." }),
       },
       ...(digests.length
         ? [
             {
-              heading: "Supervisor digests",
+              heading: "Summaries",
               body: "",
-              items: digests.map((entry) => `${entry.author || "supervisor"}: ${entry.text}`),
+              items: digests.map((entry) => `${entry.author || "notes"}: ${entry.text}`),
             },
           ]
         : []),
@@ -226,7 +226,7 @@ export function workflowRunDoc(input: WorkflowRunInput): PrintableDoc {
     ],
     sections: [
       { heading: "Result", body: input.result.trim() || "(the run produced no output)" },
-      { heading: "Step trace", body: input.trace.trim() || "(no steps executed)" },
+      { heading: "What each step produced", body: input.trace.trim() || "(no steps executed)" },
     ],
   };
 }
@@ -250,7 +250,7 @@ export function companyReportDoc(input: CompanyReportInput): PrintableDoc {
   const openTasks = (input.tasks ?? []).filter((task) => task.status !== "done");
   const byName = new Map(input.agents.map((agent) => [agent.name, agent]));
   return {
-    title: `${input.company.name} — company report`,
+    title: `${input.company.name} — team report`,
     subtitle: input.company.mission || input.company.description || undefined,
     generatedAt: input.generatedAt ?? new Date().toISOString(),
     meta: [
@@ -260,15 +260,15 @@ export function companyReportDoc(input: CompanyReportInput): PrintableDoc {
     ],
     sections: [
       {
-        heading: "Reporting tree",
+        heading: "Who reports to whom",
         body: "",
         items: input.agents.map((agent) => {
           const manager = agent.reportsTo ? byName.get(agent.reportsTo) : undefined;
           return `${agent.name} — ${agent.title} (${agent.role})${
-            manager ? `, reports to ${manager.name}` : ", top of the tree"
+            manager ? `, reports to ${manager.name}` : ", leads the team"
           }${agent.status ? ` · ${agent.status}` : ""}`;
         }),
-        ...(input.agents.length ? {} : { note: "This company has no agents yet." }),
+        ...(input.agents.length ? {} : { note: "This team has no agents yet." }),
       },
       {
         heading: "Open work",

@@ -89,8 +89,8 @@ export function streamErrorMessage(status: number, retryAfter: string | null, bo
   if (status === 429) {
     const seconds = Math.ceil(Number(retryAfter));
     return Number.isFinite(seconds) && seconds > 0
-      ? `API rate limit reached. Try again in ${seconds}s.`
-      : "API rate limit reached. Try again in a moment.";
+      ? `Too many questions at once. Try again in ${seconds} ${seconds === 1 ? "second" : "seconds"}.`
+      : "Too many questions at once. Try again in a moment.";
   }
   let detail = "";
   try {
@@ -100,7 +100,7 @@ export function streamErrorMessage(status: number, retryAfter: string | null, bo
     detail = body.trim().slice(0, 200);
   }
   if (detail) return `${detail} (${status})`;
-  return `Chat stream failed (${status}).`;
+  return `The server could not answer (${status}). Try again in a moment.`;
 }
 
 export async function deliberate(args: {
@@ -114,6 +114,8 @@ export async function deliberate(args: {
   mentions?: { type: string; value: string }[];
   /** A council template id: member roles and the chair's brief. */
   templateId?: string;
+  /** The exchange's id, so the server can store the answer if this page goes away. */
+  answerId?: string;
 }): Promise<void> {
   if (hostCan("deliberate")) return hostInvoke("deliberate", "deliberate", args);
 
@@ -133,9 +135,7 @@ export async function deliberate(args: {
     }));
 
   if (members.length === 0) {
-    throw new Error(
-      "No council members are switched on. Open Council and turn on at least one member.",
-    );
+    throw new Error("No model is switched on. Choose Change models and switch on at least one.");
   }
 
   // Honor the server-persisted "Enable Debate Round" preference (Settings →
@@ -174,6 +174,7 @@ export async function deliberate(args: {
         ...(args.preamble ? { preamble: args.preamble } : {}),
         ...(args.mentions?.length ? { mentions: args.mentions } : {}),
         ...(args.templateId ? { templateId: args.templateId } : {}),
+        ...(args.answerId ? { answerId: args.answerId } : {}),
         live: true,
       }),
       signal: abort.signal,
@@ -285,6 +286,7 @@ interface StoredGroup {
   verdict: string;
   error: string;
   done: boolean;
+  stopped?: boolean;
 }
 
 function _loadThreads(): StoredThread[] {
@@ -323,6 +325,14 @@ function flattenGroups(groups: StoredGroup[]): ThreadMessage[] {
         role: "verdict",
         member: null,
         content: g.verdict,
+        round: g.round,
+      });
+    if (g.stopped)
+      msgs.push({
+        id: g.id + "_stop",
+        role: "system",
+        member: null,
+        content: "stopped",
         round: g.round,
       });
   }
@@ -409,14 +419,14 @@ export async function createThread(title?: string, mode?: string): Promise<strin
     const res = await fetch("/api/threads", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, title: title ?? "New deliberation", mode }),
+      body: JSON.stringify({ id, title: title ?? "New question", mode }),
     });
     if (res.ok) return id;
   } catch {
     /* fall through to localStorage */
   }
   const threads = _loadThreads();
-  threads.unshift({ id, title: title ?? "New deliberation", updated_at: Date.now(), mode });
+  threads.unshift({ id, title: title ?? "New question", updated_at: Date.now(), mode });
   _saveThreads(threads);
   return id;
 }
@@ -489,6 +499,14 @@ export async function saveGroups(threadId: string, groups: StoredGroup[]) {
   } catch {
     /* localStorage copy already saved */
   }
+}
+
+/** True while the server is still writing an answer in this thread. */
+export async function isAnswering(threadId: string): Promise<boolean> {
+  if (hostCan("threads")) return false;
+  const res = await fetch(`/api/threads/${threadId}/messages`).catch(() => null);
+  if (!res?.ok) return false;
+  return ((await res.json()) as { answering?: boolean }).answering === true;
 }
 
 export async function getMessages(threadId: string) {

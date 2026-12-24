@@ -95,7 +95,7 @@ export function GoalTree({ companyId, refreshKey }: { companyId: string; refresh
         <Input
           aria-label="Goal title"
           className="min-w-48 flex-1"
-          placeholder={goals.length ? "Add a goal" : "Your company's top goal"}
+          placeholder={goals.length ? "Add a goal" : "Your team's main goal"}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
         />
@@ -123,7 +123,7 @@ export function GoalTree({ companyId, refreshKey }: { companyId: string; refresh
       )}
       {goals.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          No goals yet. Tasks that link to a goal carry its whole chain into every agent run.
+          No goals yet. An agent working on a task is told the goal behind it.
         </p>
       ) : (
         <ul className="space-y-2" aria-label="Goals">

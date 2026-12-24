@@ -81,7 +81,7 @@ function TraceDetailSheet({ traceId, onClose }: { traceId: string | null; onClos
 
   const stats = trace
     ? [
-        ["Latency", fmtMs(trace.totalLatencyMs), latencyTone(trace.totalLatencyMs)],
+        ["Time", fmtMs(trace.totalLatencyMs), latencyTone(trace.totalLatencyMs)],
         ["Tokens", fmtTokens(trace.totalTokens), ""],
         ["Cost", fmtCost(trace.totalCostUsd), ""],
         ["Type", trace.type, "capitalize"],
@@ -98,7 +98,7 @@ function TraceDetailSheet({ traceId, onClose }: { traceId: string | null; onClos
           {loading ? (
             <Loader2 className="mx-auto size-5 animate-spin text-muted-foreground" />
           ) : !trace ? (
-            <p className="text-center text-muted-foreground">Trace not found.</p>
+            <p className="text-center text-muted-foreground">This request is no longer kept.</p>
           ) : (
             <>
               <div className="grid grid-cols-2 gap-2">
@@ -192,8 +192,8 @@ export default function AdminTracesPage() {
   return (
     <Page width="wide">
       <PageHeader
-        title="Traces"
-        description={`Model calls per request — provider, tokens, latency and cost. ${total} kept.`}
+        title="Model call log"
+        description={`Every request to a model, with its time and cost. ${total} kept.`}
         actions={
           <Button variant="outline" size="sm" onClick={() => void load(page)} disabled={loading}>
             {loading ? <Loader2 className="animate-spin" /> : <RefreshCw />}
@@ -208,14 +208,14 @@ export default function AdminTracesPage() {
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by id or path…"
+            placeholder="Search by request or path"
             className="pl-8"
           />
         </div>
         <select
           value={type}
           onChange={(e) => setType(e.target.value)}
-          aria-label="Trace type"
+          aria-label="Kind of request"
           className="h-9 rounded-md border border-input bg-background px-2 text-sm capitalize"
         >
           {TYPES.map((t) => (
@@ -270,7 +270,7 @@ export default function AdminTracesPage() {
                 {!loading && filtered.length === 0 && (
                   <tr>
                     <td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">
-                      No traces yet.
+                      No requests yet.
                     </td>
                   </tr>
                 )}

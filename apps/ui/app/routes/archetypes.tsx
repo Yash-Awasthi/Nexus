@@ -29,7 +29,7 @@ import {
 import { cn } from "~/lib/utils";
 
 export function meta(_: Route.MetaArgs) {
-  return [{ title: "Archetypes · Nexus" }];
+  return [{ title: "Roles · Nexus" }];
 }
 
 interface Archetype {
@@ -106,7 +106,8 @@ export default function ArchetypesPage() {
   };
 
   const remove = async (a: Archetype) => {
-    if (!confirm(`Delete ${a.name}? Members using it go back to automatic.`)) return;
+    if (!confirm(`Delete ${a.name}? Models using it go back to a role picked for each question.`))
+      return;
     await fetch(`/api/archetypes/${a.id}`, { method: "DELETE" });
     void load();
   };
@@ -114,11 +115,11 @@ export default function ArchetypesPage() {
   return (
     <Page width="wide">
       <PageHeader
-        title="Archetypes"
-        description="The personas council members speak as. Seat one on a member, or write your own with its own model and temperature."
+        title="Roles"
+        description="A role tells a model how to think. Give one to a model, or write your own."
         actions={
           <Button onClick={() => setEditing("new")}>
-            <Plus /> New archetype
+            <Plus /> New role
           </Button>
         }
       >
@@ -127,26 +128,30 @@ export default function ArchetypesPage() {
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search archetypes"
-            aria-label="Search archetypes"
+            placeholder="Search roles"
+            aria-label="Search roles"
             className="pl-8"
           />
         </div>
       </PageHeader>
 
       {error && (
-        <PageError title="Could not load archetypes" message={error} onRetry={() => void load()} />
+        <PageError
+          title="The roles could not be loaded"
+          message={error}
+          onRetry={() => void load()}
+        />
       )}
 
       <section className="space-y-3">
         <h2 className="text-sm font-semibold">Yours</h2>
         {list && mine.length === 0 ? (
           <EmptyState
-            title={query ? "No match among yours" : "You have no archetypes of your own yet"}
-            description="Write a persona for a lens the built-ins miss — a compliance officer, a customer, your CFO."
+            title={query ? "None of yours match" : "You have not written any roles yet"}
+            description="Write one for a view the built-in roles miss, such as a customer or your finance lead."
             action={
               <Button variant="outline" size="sm" onClick={() => setEditing("new")}>
-                <Plus /> New archetype
+                <Plus /> New role
               </Button>
             }
             className="py-8"
@@ -216,7 +221,8 @@ function Grid({
               </div>
               {seated && (
                 <Badge variant="secondary" className="shrink-0">
-                  <Check /> Seated
+                  <Check />
+                  In use
                 </Badge>
               )}
             </div>
@@ -240,7 +246,7 @@ function Grid({
               )}
               {(a.model || a.temperature !== undefined) && (
                 <p className="text-xs text-muted-foreground">
-                  {a.model ?? "Council model"}
+                  {a.model ?? "The model's own setting"}
                   {a.temperature !== undefined ? ` · temperature ${a.temperature}` : ""}
                 </p>
               )}
@@ -252,14 +258,14 @@ function Grid({
                 onClick={() => onSeat(a)}
                 disabled={seated}
               >
-                <Armchair /> {seated ? "On the council" : "Seat on council"}
+                <Armchair /> {seated ? "In use" : "Use this role"}
               </Button>
               <Button
                 variant="ghost"
                 size="icon-sm"
                 className="ml-auto"
                 aria-label={a.builtin ? `View ${a.name}` : `Edit ${a.name}`}
-                title={a.builtin ? "View prompt" : "Edit"}
+                title={a.builtin ? "View instructions" : "Edit"}
                 onClick={() => onEdit(a)}
               >
                 <Pencil />
@@ -376,12 +382,12 @@ function Editor({
       <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>
-            {target === "new" ? "New archetype" : readOnly ? draft.name : `Edit ${draft.name}`}
+            {target === "new" ? "New role" : readOnly ? draft.name : `Edit ${draft.name}`}
           </DialogTitle>
           <DialogDescription>
             {readOnly
-              ? "Built-in personas can't be changed. Save a copy to make your own version."
-              : "The system prompt is what the member is told. Model and temperature are optional — the member's own model wins when it has one."}
+              ? "Built-in roles cannot be changed. Save a copy to make your own version."
+              : "The instructions are what the model is told. Leave model and temperature blank to use the model's own."}
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-3">
@@ -393,7 +399,7 @@ function Editor({
               <Input
                 value={draft.thinkingStyle}
                 onChange={set("thinkingStyle")}
-                placeholder="Ledger-first, sceptical"
+                placeholder="Follows the money, sceptical"
               />
             </Labelled>
             <Labelled label="Always asks">
@@ -411,7 +417,7 @@ function Editor({
               />
             </Labelled>
           </div>
-          <Labelled label="System prompt">
+          <Labelled label="Instructions">
             <Textarea
               value={draft.systemPrompt}
               onChange={set("systemPrompt")}

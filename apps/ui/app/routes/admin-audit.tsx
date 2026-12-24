@@ -70,7 +70,7 @@ export default function AdminAuditPage() {
     <Page width="wide">
       <PageHeader
         title="Audit log"
-        description="Every sign-in, key change and configuration change, oldest entries hash-chained."
+        description="Every sign-in and every change to keys and settings on this server."
         actions={
           <Button variant="outline" size="sm" onClick={fetchLogs} disabled={loading}>
             {loading ? <Loader2 className="animate-spin" /> : <RefreshCw />}
@@ -85,7 +85,7 @@ export default function AdminAuditPage() {
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by user, action, resource, or IP..."
+            placeholder="Search by user, action or IP address"
             className="pl-8"
           />
         </div>
@@ -119,7 +119,7 @@ export default function AdminAuditPage() {
                 <thead>
                   <tr className="border-b border-border">
                     <th className="text-left text-xs font-medium text-muted-foreground px-4 py-3">
-                      Timestamp
+                      When
                     </th>
                     <th className="text-left text-xs font-medium text-muted-foreground px-4 py-3">
                       User
@@ -128,7 +128,7 @@ export default function AdminAuditPage() {
                       Action
                     </th>
                     <th className="text-left text-xs font-medium text-muted-foreground px-4 py-3">
-                      Resource
+                      What changed
                     </th>
                   </tr>
                 </thead>
@@ -164,8 +164,8 @@ export default function AdminAuditPage() {
                       >
                         {error ??
                           (entries.length
-                            ? "No audit entries match your filters."
-                            : "Nothing has been audited yet.")}
+                            ? "Nothing matches your search."
+                            : "Nothing has been recorded yet.")}
                       </td>
                     </tr>
                   )}

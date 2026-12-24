@@ -78,7 +78,7 @@ describe("an empty data source renders as empty, not as zero", () => {
     });
 
     expect(container.querySelector('[data-testid="analytics-empty"]')).not.toBeNull();
-    expect(container.textContent).toContain("No model traffic recorded yet");
+    expect(container.textContent).toContain("No model has been used yet");
     // The headline numbers stay dashes: no 0 and no $0.00 posing as a measurement.
     expect(container.textContent).not.toContain("$0.00");
     const values = [...container.querySelectorAll("p.text-2xl")].map((el) => el.textContent);
@@ -118,7 +118,7 @@ describe("an empty data source renders as empty, not as zero", () => {
     });
 
     expect(container.querySelector('[data-testid="costs-empty"]')).not.toBeNull();
-    expect(container.textContent).toContain("No model spend recorded yet");
+    expect(container.textContent).toContain("Nothing spent yet");
     expect(container.textContent).not.toContain("$0.00");
   });
 });

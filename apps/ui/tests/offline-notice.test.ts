@@ -125,10 +125,12 @@ describe("the words", () => {
   });
 
   it("agrees in number, and promises the one thing that is true", () => {
-    expect(offlineNotice(1)).toBe("1 prompt saved — it will send when the connection returns");
-    expect(offlineNotice(4)).toBe("4 prompts saved — they will send when the connection returns");
+    expect(offlineNotice(1)).toBe("1 question saved. It will be sent when the connection returns");
+    expect(offlineNotice(4)).toBe(
+      "4 questions saved. They will be sent when the connection returns",
+    );
     expect(queuedInsteadOfFailed(1)).toBe(
-      "1 prompt saved — it will send when the connection returns You can keep writing; the queue sends in order.",
+      "1 question saved. It will be sent when the connection returns You can keep asking; they are sent in order.",
     );
   });
 });

@@ -58,7 +58,7 @@ interface ProviderCost {
   name: string;
   usd: number;
 }
-interface Efficiency {
+interface Value {
   efficiency: { model: string; tokensPerDollar: number }[];
 }
 interface Limits {
@@ -127,7 +127,7 @@ export default function Costs() {
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
   const [breakdown, setBreakdown] = useState<Breakdown | null>(null);
   const [providers, setProviders] = useState<ProviderCost[]>([]);
-  const [efficiency, setEfficiency] = useState<Efficiency | null>(null);
+  const [efficiency, setEfficiency] = useState<Value | null>(null);
   const [limits, setLimits] = useState<Limits | null>(null);
   const [org, setOrg] = useState<Org | null>(null);
   const [pricing, setPricing] = useState<PricingModel[] | null>(null);
@@ -149,9 +149,7 @@ export default function Costs() {
         fetch("/api/costs/per-provider").then((r) =>
           r.ok ? (r.json() as Promise<{ providers?: ProviderCost[] }>) : null,
         ),
-        fetch("/api/costs/efficiency").then((r) =>
-          r.ok ? (r.json() as Promise<Efficiency>) : null,
-        ),
+        fetch("/api/costs/efficiency").then((r) => (r.ok ? (r.json() as Promise<Value>) : null)),
         fetch("/api/costs/limits").then((r) => (r.ok ? (r.json() as Promise<Limits>) : null)),
         fetch("/api/costs/organization").then((r) => (r.ok ? (r.json() as Promise<Org>) : null)),
         fetch("/api/costs/pricing").then((r) =>
@@ -167,12 +165,12 @@ export default function Costs() {
       if (o.status === "fulfilled" && o.value) setOrg(o.value);
       if (pr.status === "fulfilled" && pr.value) setPricing(pr.value.models ?? []);
       if (d.status === "rejected" && (d.reason as Error)?.message === "session_expired") {
-        setErr("Your session has expired — sign in again to view your cost data.");
+        setErr("You have been signed out. Sign in to see your costs.");
       } else if (results.every((r) => r.status === "rejected")) {
-        setErr("Could not load cost data");
+        setErr("Your costs could not be loaded");
       }
     } catch {
-      setErr("Could not load cost data");
+      setErr("Your costs could not be loaded");
     }
     setLoading(false);
   }, []);
@@ -207,7 +205,7 @@ export default function Costs() {
     <Page width="default">
       <PageHeader
         title="Usage & cost"
-        description="What your models cost, by model and provider, priced from each provider's list prices."
+        description="What your questions cost, from each provider's published prices."
         actions={
           <Button variant="ghost" size="icon-sm" onClick={loadAll} aria-label="Refresh">
             <RefreshCw className={loading ? "animate-spin" : ""} />
@@ -218,21 +216,20 @@ export default function Costs() {
       {loading && !dashboard ? (
         // A skeleton of the page that is coming, not a spinner over nothing: the rows below are the shape the
         // totals and the breakdown will take.
-        <PageLoading label="Loading cost data…" rows={5} />
+        <PageLoading label="Loading…" rows={5} />
       ) : !dashboard ? (
         // A failed load (e.g. expired session) must never render $0.00 as if real.
         <PageError
-          title="Could not load cost data"
+          title="Your costs could not be loaded"
           message={err ?? undefined}
           onRetry={() => void loadAll()}
         />
       ) : nothingRecorded(dashboard) ? (
         <Card data-testid="costs-empty">
           <CardContent className="py-12 text-center space-y-2">
-            <p className="text-sm font-medium">No model spend recorded yet</p>
+            <p className="text-sm font-medium">Nothing spent yet</p>
             <p className="mx-auto max-w-md text-xs text-muted-foreground">
-              The cost log has no calls in this period, so there is no month-, week- or year-to-date
-              total to show. The first priced call appears here.
+              Costs appear here after your first question.
             </p>
             <Button variant="outline" size="sm" onClick={loadAll}>
               <RefreshCw className="w-4 h-4 mr-2" /> Check again
@@ -245,19 +242,19 @@ export default function Costs() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <Card>
               <CardContent className="pt-4">
-                <p className="text-xs text-muted-foreground">Month-to-Date</p>
+                <p className="text-xs text-muted-foreground">This month</p>
                 <p className="text-2xl font-bold text-success">{fmt(mtd)}</p>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="pt-4">
-                <p className="text-xs text-muted-foreground">Week-to-Date</p>
+                <p className="text-xs text-muted-foreground">This week</p>
                 <p className="text-2xl font-bold">{fmt(wtd)}</p>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="pt-4">
-                <p className="text-xs text-muted-foreground">Year-to-Date</p>
+                <p className="text-xs text-muted-foreground">This year</p>
                 <p className="text-2xl font-bold">{fmt(ytd)}</p>
               </CardContent>
             </Card>
@@ -276,7 +273,7 @@ export default function Costs() {
                 {hasLimit ? (
                   <>
                     <div className="flex justify-between text-sm mb-2">
-                      <span className="text-muted-foreground">Monthly budget utilization</span>
+                      <span className="text-muted-foreground">Monthly limit</span>
                       <span
                         className={(pctUsed ?? 0) > 80 ? "text-warning font-medium" : "font-medium"}
                       >
@@ -301,8 +298,8 @@ export default function Costs() {
                     )}
                     <div>
                       <p>
-                        No budget limit configured. Today: {fmt(limits.spent.daily_usd)} · This
-                        month: {fmt(limits.spent.monthly_usd)}.
+                        No monthly limit is set. Today: {fmt(limits.spent.daily_usd)} · This month:{" "}
+                        {fmt(limits.spent.monthly_usd)}.
                       </p>
                       <p className="text-xs mt-1">{limits.note}</p>
                     </div>
@@ -316,29 +313,29 @@ export default function Costs() {
             <TabsList>
               <TabsTrigger value="breakdown">
                 <BarChart2 className="w-4 h-4 mr-1" />
-                By Model
+                By model
               </TabsTrigger>
               <TabsTrigger value="providers">
                 <Zap className="w-4 h-4 mr-1" />
-                By Provider
+                By provider
               </TabsTrigger>
               <TabsTrigger value="efficiency">
                 <TrendingUp className="w-4 h-4 mr-1" />
-                Efficiency
+                Value
               </TabsTrigger>
               {pricing && pricing.length > 0 && (
                 <TabsTrigger value="pricing">
                   <DollarSign className="w-4 h-4 mr-1" />
-                  Pricing
+                  Prices
                 </TabsTrigger>
               )}
-              {org && <TabsTrigger value="org">Organization</TabsTrigger>}
+              {org && <TabsTrigger value="org">Everyone</TabsTrigger>}
             </TabsList>
 
-            {/* By Model */}
+            {/* By model */}
             <TabsContent value="breakdown" className="mt-4">
               {!breakdown || !breakdown.breakdown.length ? (
-                <InlineEmpty>No model breakdown data</InlineEmpty>
+                <InlineEmpty>Nothing to show yet</InlineEmpty>
               ) : (
                 <Card>
                   <CardContent className="pt-4 space-y-3">
@@ -367,10 +364,10 @@ export default function Costs() {
               )}
             </TabsContent>
 
-            {/* By Provider */}
+            {/* By provider */}
             <TabsContent value="providers" className="mt-4">
               {!providers.length ? (
-                <InlineEmpty>No provider cost data</InlineEmpty>
+                <InlineEmpty>Nothing to show yet</InlineEmpty>
               ) : (
                 <div className="grid sm:grid-cols-2 gap-3">
                   {providers.map((p) => (
@@ -387,12 +384,12 @@ export default function Costs() {
               )}
             </TabsContent>
 
-            {/* Efficiency */}
+            {/* Value */}
             <TabsContent value="efficiency" className="mt-4">
               {!efficiency || !efficiency.efficiency.length ? (
                 <Card>
                   <CardContent className="pt-8 pb-8 text-center text-muted-foreground">
-                    No efficiency data yet — it appears once you have spend
+                    Nothing to show yet
                   </CardContent>
                 </Card>
               ) : (
@@ -411,7 +408,7 @@ export default function Costs() {
                           <span className="font-medium">
                             {e.tokensPerDollar > 0
                               ? `${e.tokensPerDollar.toLocaleString()} tok/$`
-                              : "$0 (free/local)"}
+                              : "free"}
                           </span>
                         </div>
                       ))}
@@ -421,12 +418,14 @@ export default function Costs() {
               )}
             </TabsContent>
 
-            {/* Pricing */}
+            {/* Prices */}
             {pricing && pricing.length > 0 && (
               <TabsContent value="pricing" className="mt-4">
                 <Card>
                   <CardHeader className="pb-2">
-                    <CardTitle className="text-base">Published pricing per 1M tokens</CardTitle>
+                    <CardTitle className="text-base">
+                      Published price for one million tokens
+                    </CardTitle>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-2">
@@ -444,7 +443,7 @@ export default function Costs() {
               </TabsContent>
             )}
 
-            {/* Organization */}
+            {/* Everyone */}
             {org && (
               <TabsContent value="org" className="mt-4">
                 <div className="grid sm:grid-cols-3 gap-3">
@@ -456,13 +455,13 @@ export default function Costs() {
                   </Card>
                   <Card>
                     <CardContent className="pt-4">
-                      <p className="text-xs text-muted-foreground">Seats</p>
+                      <p className="text-xs text-muted-foreground">People</p>
                       <p className="text-2xl font-bold">{org.seats}</p>
                     </CardContent>
                   </Card>
                   <Card>
                     <CardContent className="pt-4">
-                      <p className="text-xs text-muted-foreground">Per seat</p>
+                      <p className="text-xs text-muted-foreground">Per person</p>
                       <p className="text-2xl font-bold">{fmt(org.perSeatUsd)}</p>
                     </CardContent>
                   </Card>

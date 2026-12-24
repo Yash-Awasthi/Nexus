@@ -222,7 +222,7 @@ export function canAnswer(members: CouncilMember[]): boolean {
 export function newMember(): CouncilMember {
   return {
     id: crypto.randomUUID(),
-    label: "New member",
+    label: "New model",
     enabled: true,
     provider: "groq",
     model: "openai/gpt-oss-120b",

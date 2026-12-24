@@ -17,6 +17,6 @@ test("an unknown route renders the not-found page with no page error", async ({ 
   await expect(page.getByRole("heading", { name: "This page does not exist" })).toBeVisible();
   await expect(page.getByText("/no-such-page")).toBeVisible();
   // The shell survived: navigation is still on the page, which is the difference from a boundary.
-  await expect(page.getByRole("link", { name: "Search everything" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Search", exact: true })).toBeVisible();
   expect(errors).toEqual([]);
 });

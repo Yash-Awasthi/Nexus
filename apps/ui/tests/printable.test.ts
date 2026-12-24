@@ -47,25 +47,25 @@ const DELIBERATION = {
 describe("a deliberation", () => {
   it("carries the question, the council, the contributions and the verdict", () => {
     const doc = deliberationDoc(DELIBERATION);
-    expect(doc.title).toBe("Council deliberation");
+    expect(doc.title).toBe("Group discussion");
     expect(doc.subtitle).toBe("Should we ship on Friday?");
     expect(doc.generatedAt).toBe(AT);
     expect(doc.meta.map((m) => m.label)).toEqual([
       "Status",
       "Ended because",
-      "Contributions",
+      "Messages",
       "Tokens",
-      "Council",
+      "Models",
     ]);
-    expect(doc.meta.find((m) => m.label === "Council")?.value).toBe("Ada, Grace");
+    expect(doc.meta.find((m) => m.label === "Models")?.value).toBe("Ada, Grace");
     expect(doc.meta.find((m) => m.label === "Tokens")?.value).toBe("1234");
-    expect(doc.sections[0]).toMatchObject({ heading: "Verdict", body: "Ship **Monday**." });
+    expect(doc.sections[0]).toMatchObject({ heading: "Result", body: "Ship **Monday**." });
     expect(doc.sections[1]!.items).toEqual([
       "Ada: Not on a Friday.",
       "Grace: Ship Monday instead.",
     ]);
     // The supervisor's record is kept apart from member contributions.
-    expect(doc.sections[2]).toMatchObject({ heading: "Supervisor digests" });
+    expect(doc.sections[2]).toMatchObject({ heading: "Summaries" });
   });
 
   it("says why it stopped, and prints what exists when nothing settled", () => {
@@ -77,11 +77,11 @@ describe("a deliberation", () => {
       generatedAt: AT,
     });
     expect(doc.subtitle).toBe("(no topic recorded)");
-    expect(doc.meta.find((m) => m.label === "Status")?.value).toBe("unsettled");
+    expect(doc.meta.find((m) => m.label === "Status")?.value).toBe("not settled");
     expect(doc.meta.find((m) => m.label === "Ended because")?.value).toBe("still running");
-    expect(doc.meta.find((m) => m.label === "Council")?.value).toBe("none seated");
-    expect(doc.sections[0]!.body).toBe("No verdict was produced for this discussion.");
-    expect(doc.sections[1]!.note).toMatch(/No member contributed/);
+    expect(doc.meta.find((m) => m.label === "Models")?.value).toBe("none");
+    expect(doc.sections[0]!.body).toBe("This discussion ended without a result.");
+    expect(doc.sections[1]!.note).toMatch(/Nobody spoke/);
   });
 
   it("keeps a run that hit its cap readable, without inventing a verdict", () => {
@@ -90,7 +90,7 @@ describe("a deliberation", () => {
       outcome: { ...DELIBERATION.outcome, settled: false, digest: "" },
       reasonText: "the contribution limit was reached",
     });
-    expect(doc.meta.find((m) => m.label === "Status")?.value).toBe("unsettled");
+    expect(doc.meta.find((m) => m.label === "Status")?.value).toBe("not settled");
     expect(doc.meta.find((m) => m.label === "Ended because")?.value).toBe(
       "the contribution limit was reached",
     );
@@ -115,7 +115,7 @@ describe("a workflow run", () => {
     expect(doc.meta.find((m) => m.label === "Steps")?.value).toBe(
       "Gather (agent) → Decisions (agent)",
     );
-    expect(doc.sections.map((s) => s.heading)).toEqual(["Result", "Step trace"]);
+    expect(doc.sections.map((s) => s.heading)).toEqual(["Result", "What each step produced"]);
     expect(doc.sections[0]!.body).toBe("42 items, 3 decisions");
     expect(doc.sections[1]!.body).toContain("[started] Gather");
   });
@@ -157,13 +157,13 @@ describe("a company report", () => {
   });
 
   it("counts the tree, the open work and the budget", () => {
-    expect(doc.title).toBe("Northwind — company report");
+    expect(doc.title).toBe("Northwind — team report");
     expect(doc.subtitle).toBe("Answer one question well.");
     expect(doc.meta.find((m) => m.label === "Agents")?.value).toBe("3");
     expect(doc.meta.find((m) => m.label === "Open tasks")?.value).toBe("1");
     expect(doc.meta.find((m) => m.label === "Total tasks")?.value).toBe("2");
     const tree = doc.sections[0]!.items!;
-    expect(tree[0]).toBe("Lead — Engagement lead (manager), top of the tree");
+    expect(tree[0]).toBe("Lead — Engagement lead (manager), leads the team");
     expect(tree[1]).toBe("Tech — Technical reviewer (analyst), reports to Lead");
     expect(tree[2]).toContain("terminated");
   });
@@ -187,10 +187,10 @@ describe("the formats", () => {
 
   it("render Markdown with the structure an archive or a diff needs", () => {
     const md = docToMarkdown(doc);
-    expect(md.startsWith("# Council deliberation\n")).toBe(true);
+    expect(md.startsWith("# Group discussion\n")).toBe(true);
     expect(md).toContain("> Should we ship on Friday?");
     expect(md).toContain("- **Tokens:** 1234");
-    expect(md).toContain("## Verdict");
+    expect(md).toContain("## Result");
     expect(md).toContain("- Ada: Not on a Friday.");
     expect(md.endsWith("\n")).toBe(true);
     expect(md.endsWith("\n\n")).toBe(false);
@@ -213,8 +213,8 @@ describe("the formats", () => {
     expect(html).toContain("&quot;quoted&quot;");
     expect(html).not.toContain("<img src=x");
     // The markup this module writes itself is still markup.
-    expect(html).toContain("<h1>Council deliberation</h1>");
-    expect(html).toContain("<h2>Verdict</h2>");
+    expect(html).toContain("<h1>Group discussion</h1>");
+    expect(html).toContain("<h2>Result</h2>");
   });
 
   it("keep paragraphs apart instead of collapsing them into one block", () => {
@@ -232,7 +232,7 @@ describe("the formats", () => {
   });
 
   it("name the file after the document and the date, safely", () => {
-    expect(printFileName(doc)).toBe("council-deliberation-2026-03-04");
+    expect(printFileName(doc)).toBe("group-discussion-2026-03-04");
     expect(printFileName({ ...doc, title: "Re: our / pricing — Q3?" })).toBe(
       "re-our-pricing-q3-2026-03-04",
     );

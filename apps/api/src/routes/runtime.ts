@@ -283,7 +283,7 @@ async function launchAgent(
     if (!own)
       return reply.code(503).send({
         error: "no_provider_key",
-        message: `Save a provider key${input.provider ? ` for ${input.provider}` : ""} first.`,
+        message: `Add an API key${input.provider ? ` for ${input.provider}` : ""} in Settings, under Models & keys, first.`,
       });
     launched = await runAgentInProcess({ ...job, provider: own.id }, own.driver);
   }

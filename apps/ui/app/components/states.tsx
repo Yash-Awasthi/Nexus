@@ -150,7 +150,7 @@ export function OfflineBar({ queued = 0 }: { queued?: number }) {
       <span>
         You are offline. Pages you already opened keep working
         {queued > 0
-          ? `, and ${queued === 1 ? "1 prompt is" : `${queued} prompts are`} waiting to send`
+          ? `, and ${queued === 1 ? "1 question is" : `${queued} questions are`} waiting to send`
           : ", and anything you save will send when the connection returns"}
         .
       </span>

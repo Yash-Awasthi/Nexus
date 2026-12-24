@@ -157,7 +157,7 @@ export default function Terminals() {
         setCommand("");
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not start the command");
+      setError(e instanceof Error ? e.message : "The command could not be started");
     }
   };
 
@@ -177,8 +177,8 @@ export default function Terminals() {
           <SquareTerminal className="h-6 w-6" /> Terminals
         </h1>
         <p className="mt-3 text-sm text-muted-foreground">
-          Terminals run agent CLIs on the machine Nexus runs on, so they are available only in the
-          desktop app or a local install.
+          Terminals run programs on the machine Nexus runs on, so they work only in the desktop app
+          or when Nexus runs on your own computer.
         </p>
       </div>
     );
@@ -187,7 +187,7 @@ export default function Terminals() {
     <Page width="wide">
       <PageHeader
         title="Terminals"
-        description="Run Claude Code, Codex or any command on this machine. Commands outside the policy ask before they start."
+        description="Run a program on this machine. You are asked before anything new starts."
       />
 
       <form
@@ -199,7 +199,7 @@ export default function Terminals() {
       >
         <Input
           aria-label="Command"
-          placeholder="Command, e.g. claude or git status"
+          placeholder="For example: git status"
           value={command}
           onChange={(e) => setCommand(e.target.value)}
         />
@@ -251,7 +251,7 @@ export default function Terminals() {
           {current ? (
             <TerminalView key={current.id} session={current} onExit={onExit} />
           ) : (
-            <p className="text-sm text-muted-foreground">Start or pick a terminal.</p>
+            <p className="text-sm text-muted-foreground">Start a command to open a terminal.</p>
           )}
         </div>
       </div>

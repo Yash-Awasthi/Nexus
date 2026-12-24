@@ -821,8 +821,9 @@ export function invokability(
   if (!["idle", "error"].includes(agent.status))
     return { ok: false, reason: `Agent is ${agent.status.replace("_", " ")}.` };
   const company = companies.get(agent.companyId);
-  if (!company || company.ownerId !== ownerId) return { ok: false, reason: "Company not found." };
-  if (company.status !== "active") return { ok: false, reason: `Company is ${company.status}.` };
+  if (!company || company.ownerId !== ownerId)
+    return { ok: false, reason: "This team no longer exists." };
+  if (company.status !== "active") return { ok: false, reason: `This team is ${company.status}.` };
   const seen = new Set<string>();
   for (let m = agent.reportsTo ? agents.get(agent.reportsTo) : undefined; m;) {
     if (seen.has(m.id)) break;

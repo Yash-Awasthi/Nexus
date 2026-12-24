@@ -3,7 +3,7 @@
  * The template gallery: built-in starting points, readable before they are created.
  *
  * The page creates nothing on load and nothing on hover — a card shows the steps or the
- * reporting tree as text, and only "Create from template" writes. That ordering is deliberate: a
+ * reporting tree as text, and only "Create my copy" writes. That ordering is deliberate: a
  * gallery that creates four companies because you clicked twice, then asks for a name, is a mess
  * to clean up.
  *
@@ -40,7 +40,7 @@ import {
 
 const KIND_LABEL: Record<Template["kind"], string> = {
   workflow: "Workflow",
-  company: "Company",
+  company: "AI team",
 };
 
 /** Normalise the array the endpoint returns, ignoring rows this page cannot present. */
@@ -116,7 +116,7 @@ export default function TemplatesRoute() {
       setCreated(
         chosen.kind === "workflow"
           ? { href: "/workflows", label: "Open workflows" }
-          : { href: id ? `/org?company=${id}` : "/org", label: "Open the company" },
+          : { href: id ? `/org?company=${id}` : "/org", label: "Open the team" },
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -129,7 +129,7 @@ export default function TemplatesRoute() {
     <Page width="wide">
       <PageHeader
         title="Templates"
-        description="Starting points built into this server. Nothing is installed and nothing is fetched from a catalogue: read what a template contains, then create a copy you own."
+        description="Ready-made workflows and AI teams. Read what is in one, then create your own copy."
       />
       <CoachMark page="/templates" />
 
@@ -148,7 +148,7 @@ export default function TemplatesRoute() {
             variant={kind === option ? "default" : "outline"}
             onClick={() => setKind(option)}
           >
-            {option === "all" ? "Everything" : option === "workflow" ? "Workflows" : "Companies"}
+            {option === "all" ? "Everything" : option === "workflow" ? "Workflows" : "AI teams"}
           </Button>
         ))}
         <span className="ml-auto text-xs text-muted-foreground">
@@ -158,8 +158,8 @@ export default function TemplatesRoute() {
 
       {serverError && (
         <p role="alert" className="text-sm text-destructive">
-          The server's company templates could not be read ({serverError}). Workflow templates are
-          unaffected; {WORKFLOW_TEMPLATES.length} are listed below.
+          The AI team templates could not be loaded ({serverError}). The workflow templates still
+          work; {WORKFLOW_TEMPLATES.length} are listed below.
         </p>
       )}
 
@@ -167,7 +167,7 @@ export default function TemplatesRoute() {
         <Card>
           <CardContent className="py-10 text-center text-sm text-muted-foreground">
             {loading
-              ? "Reading this server's templates…"
+              ? "Loading…"
               : `Nothing matches “${query}”. Clear the search to see all ${templates.length}.`}
           </CardContent>
         </Card>
@@ -198,7 +198,7 @@ export default function TemplatesRoute() {
                   </div>
                   <p className="text-xs text-muted-foreground">
                     {template.kind === "workflow"
-                      ? `${template.steps.length} steps${template.schedule ? ` · ${template.schedule}` : " · manual"}`
+                      ? `${template.steps.length} steps${template.schedule ? ` · ${template.schedule}` : " · run by hand"}`
                       : `${template.agents.length} agents`}
                   </p>
                   <Button className="mt-auto" variant="outline" onClick={() => open(template)}>
@@ -278,7 +278,7 @@ export default function TemplatesRoute() {
                 {created && (
                   <p className="flex items-center gap-2 text-xs text-success">
                     <Check className="size-4" aria-hidden="true" />
-                    Created —{" "}
+                    Created.{" "}
                     <a className="underline" href={created.href}>
                       {created.label}
                     </a>
@@ -292,7 +292,7 @@ export default function TemplatesRoute() {
                 </Button>
                 <Button onClick={use} disabled={busy || name.trim().length === 0}>
                   {busy && <Loader2 className="mr-2 size-4 animate-spin" aria-hidden="true" />}
-                  Create from template
+                  Create my copy
                 </Button>
               </DialogFooter>
             </>

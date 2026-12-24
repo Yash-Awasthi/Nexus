@@ -138,7 +138,7 @@ export function KnowledgeGraphView({
   if (!webgl) {
     return (
       <p className="text-sm text-muted-foreground">
-        This browser cannot draw 3D, so the graph is listed under Communities instead.
+        This browser cannot draw 3D, so the graph is listed under Groups instead.
       </p>
     );
   }
@@ -197,7 +197,7 @@ export function KnowledgeGraphView({
           </span>
         ))}
         <span className="ml-auto">
-          {data.nodes.length} of {data.total.nodes} entities · drag to turn
+          {data.nodes.length} of {data.total.nodes} things. Drag to turn
         </span>
       </div>
 
@@ -223,7 +223,7 @@ export function KnowledgeGraphView({
           </div>
           {error && <p className="text-xs text-destructive">{error}</p>}
           {links.length === 0 ? (
-            <p className="text-xs text-muted-foreground">No relationships drawn for this one.</p>
+            <p className="text-xs text-muted-foreground">Nothing is linked to this one.</p>
           ) : (
             <ul className="space-y-1 text-xs">
               {links.map((l) => (

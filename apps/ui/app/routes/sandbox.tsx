@@ -233,7 +233,7 @@ export default function Sandbox() {
   const [pairing, setPairing] = useState(false);
   const [history, setHistory] = useState<RunRecord[]>([]);
 
-  // Code agent
+  // Ask an agent
   const [agentTask, setAgentTask] = useState("");
   const [agentLang, setAgentLang] = useState("python");
   const [agentRunning, setAgentRunning] = useState(false);
@@ -356,7 +356,7 @@ export default function Sandbox() {
           });
           const d = await readJson(made);
           if (!made.ok) {
-            setErr(d.message ?? d.error ?? "Could not start a kernel");
+            setErr(d.message ?? d.error ?? "Variables could not be kept. Try again.");
             return;
           }
           k = { id: String(d.sessionId), language };
@@ -370,7 +370,7 @@ export default function Sandbox() {
         });
         const d = await readJson(r);
         if (!r.ok) {
-          setErr(d.message ?? d.error ?? "Execution failed");
+          setErr(d.message ?? d.error ?? "The code could not be run. Try again.");
           return;
         }
         setResult({
@@ -397,12 +397,12 @@ export default function Sandbox() {
           // The helper restarted, or its pairing expired: ask for the code again.
           setHelper("offline");
           setPairOpen(true);
-          setErr("The local sandbox needs to be paired again.");
+          setErr("Your computer needs to be connected again.");
           return;
         }
         const d = await readJson(r);
         if (!r.ok) {
-          setErr(d.message ?? "Execution failed");
+          setErr(d.message ?? "The code could not be run. Try again.");
           return;
         }
         const exec: ExecResult = {
@@ -424,7 +424,7 @@ export default function Sandbox() {
       });
       if (!r.ok) {
         const d = await readJson(r);
-        setErr(d.message ?? d.error ?? "Execution failed");
+        setErr(d.message ?? d.error ?? "The code could not be run. Try again.");
         return;
       }
       const raw = (await r.json()) as Partial<ExecResult> & {
@@ -445,7 +445,7 @@ export default function Sandbox() {
       setSource("api");
       void loadHistory();
     } catch {
-      setErr("Execution failed");
+      setErr("The code could not be run. Try again.");
     } finally {
       setRunning(false);
     }
@@ -464,7 +464,7 @@ export default function Sandbox() {
       });
       if (!r.ok) {
         const d = await readJson(r);
-        setErr(d.message ?? d.error ?? "Agent run failed");
+        setErr(d.message ?? d.error ?? "The agent stopped. Try again.");
         return;
       }
       const data = (await r.json()) as AgentSession & { session?: AgentSession };
@@ -475,7 +475,7 @@ export default function Sandbox() {
         ...prev.filter((s) => s.sessionId !== session.sessionId),
       ]);
     } catch {
-      setErr("Agent run failed");
+      setErr("The agent stopped. Try again.");
     } finally {
       setAgentRunning(false);
     }
@@ -494,8 +494,8 @@ export default function Sandbox() {
   return (
     <Page width="default">
       <PageHeader
-        title="Sandbox"
-        description="Run code in an isolated container, or let the code agent write, run and fix it for you."
+        title="Run code"
+        description="Run code away from your files, or ask an agent to write it for you."
         actions={
           <>
             {sandboxStatus && (
@@ -503,7 +503,7 @@ export default function Sandbox() {
                 variant="outline"
                 className={sandboxStatus.available ? "text-success" : "text-destructive"}
               >
-                {sandboxStatus.available ? "Sandbox ready" : "Sandbox unavailable"}
+                {sandboxStatus.available ? "Ready" : "Not available"}
               </Badge>
             )}
             <Button
@@ -521,10 +521,10 @@ export default function Sandbox() {
                 }
               />
               {helper === "connected"
-                ? "local sandbox: connected"
+                ? "your computer: connected"
                 : helper === "checking"
-                  ? "local sandbox: checking…"
-                  : "Connect local sandbox"}
+                  ? "your computer: checking…"
+                  : "Use my computer"}
             </Button>
             <div className="flex rounded-lg border p-0.5">
               <Button
@@ -539,7 +539,7 @@ export default function Sandbox() {
                 variant={tab === "agent" ? "secondary" : "ghost"}
                 onClick={() => setTab("agent")}
               >
-                <Bot /> Code agent
+                <Bot /> Ask an agent
               </Button>
             </div>
           </>
@@ -548,7 +548,7 @@ export default function Sandbox() {
 
       <CoachMark page="/sandbox" />
 
-      {err && <PageError title="The sandbox could not answer" message={err} />}
+      {err && <PageError title="Code could not be run" message={err} />}
 
       {/* ── Execute Tab ── */}
       {tab === "execute" && (
@@ -614,13 +614,13 @@ export default function Sandbox() {
                 </label>
                 {kernel && (
                   <Button size="sm" variant="ghost" onClick={() => dropKernel(kernel.id)}>
-                    Reset kernel
+                    Clear variables
                   </Button>
                 )}
               </div>
               {helper === "offline" && (
                 <p className="text-xs text-muted-foreground">
-                  Local sandbox: not connected, so code runs on the server.{" "}
+                  Code runs on the server.{" "}
                   <button
                     type="button"
                     className="underline underline-offset-4 hover:text-foreground"
@@ -781,10 +781,10 @@ export default function Sandbox() {
               <CardContent className="pt-4 space-y-3">
                 <div className="flex items-center gap-2">
                   <Bot className="w-4 h-4 text-primary" />
-                  <p className="text-sm font-medium">Describe what you want the agent to build</p>
+                  <p className="text-sm font-medium">What should the code do?</p>
                 </div>
                 <Textarea
-                  placeholder="e.g. Write a function that calculates the nth prime number and print the first 20 primes"
+                  placeholder="For example: print the first 20 prime numbers"
                   value={agentTask}
                   onChange={(e) => setAgentTask(e.target.value)}
                   rows={4}
@@ -825,8 +825,7 @@ export default function Sandbox() {
                   </Button>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  The LLM writes code, runs it, reads the output, and iteratively fixes errors until
-                  it works.
+                  The agent writes code, runs it, and fixes errors until it works.
                 </p>
               </CardContent>
             </Card>
@@ -835,7 +834,7 @@ export default function Sandbox() {
               <Card>
                 <CardHeader className="pb-2">
                   <div className="flex items-center justify-between">
-                    <CardTitle className="text-sm">Agent Result</CardTitle>
+                    <CardTitle className="text-sm">Result</CardTitle>
                     <div className="flex items-center gap-2">
                       <Badge
                         className={
@@ -894,7 +893,7 @@ export default function Sandbox() {
               <p className="text-xs font-medium text-muted-foreground">Runs this visit</p>
             </div>
             {agentSessions.length === 0 ? (
-              <p className="text-xs text-muted-foreground text-center py-4">No sessions yet</p>
+              <p className="text-xs text-muted-foreground text-center py-4">Nothing has run yet</p>
             ) : (
               agentSessions.slice(0, 10).map((s) => (
                 <Card
@@ -929,7 +928,7 @@ export default function Sandbox() {
       <Dialog open={pairOpen} onOpenChange={setPairOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Connect the local sandbox</DialogTitle>
+            <DialogTitle>Use your own computer</DialogTitle>
             <DialogDescription>
               Start the helper on this machine and type the six-digit code it printed. It listens on{" "}
               <code>{HELPER_URL}</code>.
@@ -972,7 +971,7 @@ export default function Sandbox() {
               {pairing ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Pairing…
+                  Connecting…
                 </>
               ) : (
                 "Pair"

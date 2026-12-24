@@ -452,7 +452,7 @@ async function gateWithCouncil(ownerId: string, taskId: string, deliverable: str
   const headroom = companyHeadroomUsd(ownerId, company.id);
   const res: CouncilResponse =
     headroom !== null && headroom <= 0
-      ? { ok: false, error: "the company budget has no room for a review" }
+      ? { ok: false, error: "the team's budget has no room for a review" }
       : await council!(ownerId, {
           proposal: {
             title: `Is this work done? ${task.identifier}: ${task.title}`.slice(0, 480),

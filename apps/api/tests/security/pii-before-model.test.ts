@@ -155,7 +155,7 @@ describe("what the model is actually asked", () => {
 
     const body = await ask(token, QUESTION);
 
-    expect(body).toContain("Turn on auto-anonymize");
+    expect(body).toContain("turn on Remove personal details");
     // Unchanged, because the user has not agreed to the edit yet.
     expect(seen.some((prompt) => prompt.includes(EMAIL))).toBe(true);
   });

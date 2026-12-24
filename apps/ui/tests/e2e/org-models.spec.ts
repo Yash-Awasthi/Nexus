@@ -117,10 +117,10 @@ test("the council reviews a hire before the board approves it", async ({ page, a
   await page.locator('[data-agent-name="Baker"]').getByText("pending approval").waitFor();
   await page.getByRole("tab", { name: /Approvals/ }).click();
   const card = page.getByTestId("approval-card").filter({ hasText: "Hire Baker" });
-  await card.getByRole("button", { name: "Ask the council" }).click();
+  await card.getByRole("button", { name: "Ask the models" }).click();
   await card.getByTestId("council-verdict").waitFor({ timeout: 120_000 });
   await card.getByRole("button", { name: "Approve" }).click();
-  await page.getByText("Nothing needs you right now.").waitFor();
+  await page.getByText("Nothing is waiting for you.").waitFor();
 });
 
 test("asking the org gets an answer from the right agent", async ({ page, api }) => {
@@ -129,7 +129,7 @@ test("asking the org gets an answer from the right agent", async ({ page, api })
   ).id;
   await page.goto(`/org?c=${cid}`);
   await page
-    .getByLabel("Ask the org")
+    .getByLabel("Ask the team")
     .fill("In one sentence: what is the main risk of a notes app?");
   await page.getByRole("button", { name: "Ask", exact: true }).click();
   const ask = page.getByTestId("ask").first();
@@ -153,9 +153,9 @@ test("a finished run replays on another model and shows the answer diff", async 
   expect(await waitForRun(api, wake.id)).toBe("succeeded");
   await page.goto(`/org?c=${cid}&tab=runs`);
   await page.getByTestId("run-row").first().click();
-  await page.getByLabel("Model to replay on").fill(FREE_B);
-  await page.getByRole("button", { name: "Replay" }).click();
-  await page.getByLabel("Answer diff").waitFor({ timeout: 90_000 });
+  await page.getByLabel("Model to try it on").fill(FREE_B);
+  await page.getByRole("button", { name: "Try again on this model" }).click();
+  await page.getByLabel("What changed in the answer").waitFor({ timeout: 90_000 });
   await expect(page.getByText(new RegExp(`vs ${FREE_B}`))).toBeVisible();
 });
 
@@ -358,8 +358,8 @@ priced(
     const cid = (await api.post<{ id: string }>("/api/org/companies", { name: unique("PW Auto") }))
       .id;
     await page.goto(`/org?c=${cid}&tab=approvals`);
-    await page.getByLabel("Follow the model scorecard").click();
-    await expect(page.getByLabel("Follow the model scorecard")).toBeChecked();
+    await page.getByLabel("Move agents to cheaper models").click();
+    await expect(page.getByLabel("Move agents to cheaper models")).toBeChecked();
     const ag = await api.post<{ id: string }>(`/api/org/companies/${cid}/agents`, {
       name: "Frugal",
       model: big,

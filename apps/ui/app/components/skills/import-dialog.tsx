@@ -109,14 +109,16 @@ export function ImportDialog({
           onImport(newSkill);
           onOpenChange(false);
         }
-      } catch (err) {
-        setError(`Failed to parse file: ${err instanceof Error ? err.message : "Unknown error"}`);
+      } catch {
+        setError(
+          "This file could not be read as a skill. Check that it is valid JSON, YAML or code.",
+        );
       }
       setImporting(false);
       setFileName(null);
     };
     reader.onerror = () => {
-      setError("Failed to read file");
+      setError("The file could not be read. Try again.");
       setImporting(false);
       setFileName(null);
     };
@@ -134,14 +136,12 @@ export function ImportDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Upload className="size-4" />
-            Import Skill
+            Import a skill
           </DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4 py-2">
-          <p className="text-sm text-muted-foreground">
-            Import a skill from a JSON, YAML, or code file.
-          </p>
+          <p className="text-sm text-muted-foreground">Choose a skill file or a code file.</p>
 
           {error && (
             <div
@@ -186,7 +186,7 @@ export function ImportDialog({
             {importing ? (
               <div className="flex flex-col items-center gap-2">
                 <Loader2 className="size-8 text-primary animate-spin" />
-                <p className="text-sm text-muted-foreground">Importing {fileName}...</p>
+                <p className="text-sm text-muted-foreground">Importing {fileName}…</p>
               </div>
             ) : (
               <div className="flex flex-col items-center gap-2">

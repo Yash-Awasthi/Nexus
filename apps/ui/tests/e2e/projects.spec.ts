@@ -13,12 +13,12 @@ test("a project is handed to a company and asks it for work", async ({ page, api
   });
   await page.goto("/projects");
   await page.getByText(project).first().click();
-  await page.getByRole("button", { name: "Company" }).click();
-  await page.getByLabel("Company to hand the project to").selectOption({ label: company });
-  await page.getByRole("button", { name: "Hand over" }).click();
+  await page.getByRole("button", { name: "AI team" }).click();
+  await page.getByLabel("AI team for this project").selectOption({ label: company });
+  await page.getByRole("button", { name: "Give to this team" }).click();
   await page.getByTestId("project-link").getByText(company).waitFor();
   await page.getByLabel(`Ask ${company} for work`).fill("Audit the homepage");
-  await page.getByRole("button", { name: "File task" }).click();
+  await page.getByRole("button", { name: "Add task" }).click();
   await page.getByTestId("project-link").getByText("Audit the homepage").waitFor();
   const tasks = await api.get<{ tasks: { title: string; goalId: string | null }[] }>(
     `/api/org/companies/${cid}/tasks`,

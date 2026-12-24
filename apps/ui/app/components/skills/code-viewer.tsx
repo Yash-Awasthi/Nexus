@@ -30,7 +30,7 @@ function CodeViewer({ code }: { code: string }) {
           {copied ? (
             <>
               <Check className="size-3 text-success" />
-              <span className="text-success">Copied!</span>
+              <span className="text-success">Copied</span>
             </>
           ) : (
             <>

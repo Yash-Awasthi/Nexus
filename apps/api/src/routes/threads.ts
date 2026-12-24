@@ -9,7 +9,7 @@
  *   POST   /api/threads            → { id?, title?, mode? } → 201 thread
  *   PATCH  /api/threads/:id        → { title?, mode? } → thread | 404
  *   DELETE /api/threads/:id        → 204 | 404
- *   GET    /api/threads/:id/messages → { messages, threadId } | 404
+ *   GET    /api/threads/:id/messages → { messages, threadId, answering } | 404
  *   POST   /api/threads/:id/messages → { messages: [...] } → { stored }
  *
  * Every route resolves the caller via requireAuthWithTier (JWT sub or
@@ -19,6 +19,7 @@
 
 import type { FastifyInstance } from "fastify";
 
+import { isAnswering } from "../lib/answer-keeper.ts";
 import { emitReaction } from "../lib/reactions.ts";
 import {
   buildBundle,
@@ -114,7 +115,11 @@ export async function threadsRoutes(app: FastifyInstance): Promise<void> {
     const thread = await getThread(request.nexusUserId, request.params.id);
     if (!thread) return reply.code(404).send({ error: "not_found" });
     const messages = await listMessages(request.nexusUserId, request.params.id);
-    return reply.send({ messages, threadId: request.params.id });
+    return reply.send({
+      messages,
+      threadId: request.params.id,
+      answering: isAnswering(request.nexusUserId, request.params.id),
+    });
   });
 
   /** POST /threads/:id/messages — upsert a batch of messages (id-keyed). */

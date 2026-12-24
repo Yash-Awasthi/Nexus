@@ -13,16 +13,14 @@ test("a skill run with shell asks once, then starts the mission it named", async
     code: 'print("hi")',
   });
   await page.goto("/skills");
-  const runTitle = "Execute this skill end-to-end as a mission";
+  const runTitle = "Run this skill";
   await page
     .locator("div", { has: page.getByText(name, { exact: true }) })
     .filter({ has: page.getByTitle(runTitle) })
     .last()
     .getByTitle(runTitle)
     .click();
-  await page
-    .getByLabel("Allow shell commands for this mission (asks once before it starts)")
-    .check();
+  await page.getByLabel("Allow shell commands (you are asked once before it starts)").check();
 
   const sent: { missionId?: string; approvalId?: string }[] = [];
   page.on("request", (r) => {
@@ -35,7 +33,7 @@ test("a skill run with shell asks once, then starts the mission it named", async
       new URL(r.url()).pathname === "/api/missions" &&
       !!(r.request().postDataJSON() as { approvalId?: string }).approvalId,
   );
-  await page.getByRole("button", { name: "Run Skill" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Run", exact: true }).click();
   const res = await started;
   expect(res.status()).toBe(202);
   expect(sent).toHaveLength(2);

@@ -97,11 +97,11 @@ export default function SettingsPage() {
         title="Preferences"
         description={
           <>
-            How the council behaves for you. Members, models and archetypes are set from the{" "}
+            How models answer you. Choose which models answer in{" "}
             <Link to="/chat" className="text-primary hover:underline">
-              council
-            </Link>{" "}
-            itself.
+              Chat
+            </Link>
+            .
           </>
         }
         actions={
@@ -125,36 +125,36 @@ export default function SettingsPage() {
         />
       )}
 
-      <Section title="Council">
+      <Section title="Answers">
         <SettingRow
-          label="Pick archetypes automatically"
-          description="Members without a chosen archetype get the persona that best fits each question."
+          label="Pick a role for each model"
+          description="Models with no role of their own get the one that fits the question."
           htmlFor="autoCouncil"
         >
           {toggle("autoCouncil")}
         </SettingRow>
         <SettingRow
-          label="Debate round"
-          description="Members read each other's first answers and refine before the synthesis."
+          label="Let models read each other's answers"
+          description="They answer once, read the others, then improve. Better answers, but slower."
           htmlFor="debateRound"
         >
           {toggle("debateRound")}
         </SettingRow>
         <SettingRow
-          label="Cold validator"
-          description="A separate model checks the final answers for errors before you see them."
+          label="Check the final answer for errors"
+          description="One more model call looks for mistakes."
           htmlFor="coldValidator"
         >
           {toggle("coldValidator")}
         </SettingRow>
         <SettingRow
-          label="Peer-ranked synthesis"
-          description="Members rank each other's anonymous answers before the synthesis, and the chair leads with the top-ranked one."
+          label="Let models rank each other's answers"
+          description="The final answer starts from the one they rank best. Names are hidden while they rank."
           htmlFor="peerRanking"
         >
           {toggle("peerRanking")}
         </SettingRow>
-        <SettingRow label="Default reasoning mode" htmlFor="deliberationMode">
+        <SettingRow label="How they answer" htmlFor="deliberationMode">
           <select
             id="deliberationMode"
             className={SELECT}
@@ -162,10 +162,10 @@ export default function SettingsPage() {
             onChange={(e) => set("deliberationMode", e.target.value)}
           >
             <option value="standard">Standard</option>
-            <option value="red_blue">Red vs blue</option>
-            <option value="socratic">Socratic</option>
-            <option value="hypothesis">Competing hypotheses</option>
-            <option value="confidence">Confidence-scored</option>
+            <option value="red_blue">For and against</option>
+            <option value="socratic">Question the assumptions</option>
+            <option value="hypothesis">Rival explanations</option>
+            <option value="confidence">Show confidence</option>
           </select>
         </SettingRow>
         <SettingRow label="Answer length" htmlFor="verbosityLevel">
@@ -178,15 +178,15 @@ export default function SettingsPage() {
             <option value="concise">Concise</option>
             <option value="standard">Balanced</option>
             <option value="detailed">Detailed</option>
-            <option value="exhaustive">Exhaustive</option>
+            <option value="exhaustive">Very detailed</option>
           </select>
         </SettingRow>
       </Section>
 
-      <Section title="Dissent" description="Stops the council from agreeing too easily.">
+      <Section title="Disagreement" description="Stops models from agreeing too easily.">
         <SettingRow
-          label="Push back on the consensus"
-          description="Every member argues the opposing case before concluding."
+          label="Argue the other side"
+          description="Every model argues against its answer before it settles."
           htmlFor="dissent"
         >
           <select
@@ -205,28 +205,28 @@ export default function SettingsPage() {
 
       <Section
         title="Privacy and safety"
-        description="Checked before a message leaves for any model."
+        description="Checked before your question is sent to any model."
       >
         <SettingRow
           label="Warn about personal details"
-          description="Flags emails, phone numbers, card numbers and API keys in what you send."
+          description="Tells you when a question has an email, phone number, card number or API key in it."
           htmlFor="piiDetection"
         >
           {toggle("piiDetection")}
         </SettingRow>
         <SettingRow
           label="Remove personal details"
-          description="Redacts them automatically instead of only warning."
+          description="Takes them out before sending."
           htmlFor="autoAnonymize"
         >
           {toggle("autoAnonymize")}
         </SettingRow>
-        <SettingRow label="Mask profanity" htmlFor="blockProfanity">
+        <SettingRow label="Hide swear words" htmlFor="blockProfanity">
           {toggle("blockProfanity")}
         </SettingRow>
         <SettingRow
           label="Block explicit content"
-          description="Refuses sexually explicit messages before they reach a model."
+          description="Stops sexually explicit questions."
           htmlFor="blockAdultContent"
         >
           {toggle("blockAdultContent")}

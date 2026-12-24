@@ -69,7 +69,7 @@ export function SkillCard({
           <div className="flex items-center gap-2 min-w-0">
             <input
               type="checkbox"
-              aria-label={`Select ${skill.name} for compress/merge`}
+              aria-label={`Select ${skill.name} to merge or combine`}
               className="size-3.5 accent-primary shrink-0"
               checked={selected}
               onChange={onToggle}
@@ -97,14 +97,9 @@ export function SkillCard({
           {" "}
           <Button size="sm" variant="outline" className="flex-1 gap-2 text-xs" onClick={onView}>
             <Code className="size-3" />
-            View Code
+            View code
           </Button>
-          <Button
-            size="sm"
-            className="flex-1 gap-2 text-xs"
-            title="Execute this skill end-to-end as a mission"
-            onClick={onRun}
-          >
+          <Button size="sm" className="flex-1 gap-2 text-xs" title="Run this skill" onClick={onRun}>
             <Play className="size-3" />
             Run
           </Button>
@@ -115,7 +110,8 @@ export function SkillCard({
                 size="sm"
                 variant="outline"
                 className="h-8 px-2 gap-1 text-xs"
-                title="Export skill"
+                title="More actions"
+                aria-label={`More actions for ${skill.name}`}
               >
                 <Download className="size-3" />
                 <ChevronDown className="size-3" />
@@ -127,14 +123,14 @@ export function SkillCard({
                 onClick={() => exportSkill(skill, "json")}
               >
                 <FileJson className="size-3.5" />
-                Export as JSON
+                Download as JSON
               </DropdownMenuItem>
               <DropdownMenuItem
                 className="text-xs gap-2"
                 onClick={() => exportSkill(skill, "yaml")}
               >
                 <FileText className="size-3.5" />
-                Export as YAML
+                Download as YAML
               </DropdownMenuItem>
               <DropdownMenuItem
                 className="text-xs gap-2 text-destructive focus:text-destructive"

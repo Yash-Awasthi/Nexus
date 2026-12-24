@@ -23,7 +23,7 @@ export async function ttsRoutes(app: FastifyInstance, deps: TtsRoutesDeps): Prom
     if (!apiKey)
       return reply.send({
         audio: null,
-        message: "Add an OpenAI key under Settings → Provider keys for model voices.",
+        message: "Add an OpenAI key in Settings, under Models & keys, to use model voices.",
       });
     const text = (req.body.text ?? "").slice(0, 4096);
     const voice = req.body.voice ?? "alloy";

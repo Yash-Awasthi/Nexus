@@ -142,45 +142,45 @@ const nodeTypeStyles: Record<
 > = {
   input: {
     border: token("chart-3"),
-    label: "Query Input",
+    label: "Input",
     icon: MessageSquare,
-    description: "Entry point for user input",
+    description: "What the workflow starts from",
   },
   llm: {
     border: token("chart-1"),
-    label: "LLM Node",
+    label: "Ask a model",
     icon: Brain,
-    description: "AI model processing step",
+    description: "A model works on the text",
   },
   output: {
     border: token("chart-4"),
-    label: "Result Output",
+    label: "Result",
     icon: BarChart2,
-    description: "Final output collector",
+    description: "What the workflow gives back",
   },
   branch: {
     border: token("cat-4"),
-    label: "Branch/Condition",
+    label: "Condition",
     icon: GitFork,
-    description: "Conditional routing logic",
+    description: "Go one way or the other",
   },
   tool: {
     border: token("chart-2"),
-    label: "Tool Call",
+    label: "Use a tool",
     icon: Wrench,
-    description: "External tool integration",
+    description: "Call a connected tool",
   },
   code: {
     border: token("muted-foreground"),
-    label: "Code Block",
+    label: "Run code",
     icon: Code2,
-    description: "Custom code execution",
+    description: "Your own code",
   },
   org: {
     border: token("destructive"),
-    label: "Company Task",
+    label: "AI team task",
     icon: Building2,
-    description: "Hand the data to a company agent",
+    description: "Give the work to an AI team",
   },
 };
 
@@ -188,8 +188,8 @@ function NodePalette({ onAddNode }: { onAddNode: (type: string) => void }) {
   return (
     <div className="w-full md:w-56 max-h-56 md:max-h-none overflow-y-auto border-b md:border-b-0 md:border-r border-border flex flex-col bg-background shrink-0">
       <div className="p-3 border-b border-border">
-        <p className="text-xs font-semibold text-muted-foreground">Node Palette</p>
-        <p className="text-3xs text-muted-foreground mt-0.5">Drag or click to add</p>
+        <p className="text-xs font-semibold text-muted-foreground">Steps</p>
+        <p className="text-3xs text-muted-foreground mt-0.5">Click or drag to add</p>
       </div>
       <div className="flex-1 overflow-y-auto p-2 space-y-1.5">
         {Object.entries(nodeTypeStyles).map(([type, cfg]) => {
@@ -315,7 +315,7 @@ const FALLBACK_MODELS: GatewayModel[] = [
   { id: "gemini-3.6-flash", provider: "google" },
 ];
 
-/** Which company and agent a Company Task node hands its data to. */
+/** Which company and agent a AI team task node hands its data to. */
 function OrgTaskFields({
   node,
   onUpdateData,
@@ -341,7 +341,7 @@ function OrgTaskFields({
     <div className="space-y-3">
       <div className="space-y-1.5">
         <label htmlFor="wf-org-company" className="text-xs font-medium text-muted-foreground">
-          Company
+          AI team
         </label>
         <select
           id="wf-org-company"
@@ -349,7 +349,7 @@ function OrgTaskFields({
           value={companyId}
           onChange={(e) => onUpdateData(node.id, { companyId: e.target.value, agentId: "" })}
         >
-          <option value="">Choose a company</option>
+          <option value="">Choose an AI team</option>
           {companies.map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}
@@ -367,7 +367,7 @@ function OrgTaskFields({
           value={(node.data?.agentId as string) || ""}
           onChange={(e) => onUpdateData(node.id, { agentId: e.target.value })}
         >
-          <option value="">Unassigned (the CEO triages)</option>
+          <option value="">Whoever leads the team decides</option>
           {agents.map((a) => (
             <option key={a.id} value={a.id}>
               {a.name}
@@ -381,7 +381,7 @@ function OrgTaskFields({
           checked={node.data?.wait === true}
           onChange={(e) => onUpdateData(node.id, { wait: e.target.checked })}
         />
-        Wait for the result and pass it on
+        Wait for the result
       </label>
     </div>
   );
@@ -404,12 +404,10 @@ function PropertiesPanel({
     return (
       <div className="w-full md:w-64 border-t md:border-t-0 md:border-l border-border flex flex-col bg-background shrink-0">
         <div className="p-3 border-b border-border">
-          <p className="text-xs font-semibold text-muted-foreground">Properties</p>
+          <p className="text-xs font-semibold text-muted-foreground">Step settings</p>
         </div>
         <div className="flex-1 flex items-center justify-center p-4">
-          <p className="text-xs text-muted-foreground text-center">
-            Select a node to view its properties
-          </p>
+          <p className="text-xs text-muted-foreground text-center">Choose a step to change it</p>
         </div>
       </div>
     );
@@ -434,7 +432,7 @@ function PropertiesPanel({
   return (
     <div className="w-full md:w-64 border-t md:border-t-0 md:border-l border-border flex flex-col bg-background shrink-0">
       <div className="p-3 border-b border-border">
-        <p className="text-xs font-semibold text-muted-foreground">Properties</p>
+        <p className="text-xs font-semibold text-muted-foreground">Step settings</p>
       </div>
       <div className="flex-1 overflow-y-auto p-3 space-y-4">
         <div className="flex items-center gap-2.5">
@@ -446,7 +444,7 @@ function PropertiesPanel({
           </div>
           <div>
             <p className="text-xs font-medium">{cfg.label}</p>
-            <p className="text-3xs text-muted-foreground">Node ID: {selectedNode.id}</p>
+            <p className="text-3xs text-muted-foreground">Step ID: {selectedNode.id}</p>
           </div>
         </div>
 
@@ -456,7 +454,7 @@ function PropertiesPanel({
             value={label}
             onChange={(e) => onUpdateLabel(selectedNode.id, e.target.value)}
             className="h-7 text-xs"
-            placeholder="Node label..."
+            placeholder="Name of this step"
           />
         </div>
 
@@ -467,7 +465,7 @@ function PropertiesPanel({
               <SelectTrigger className="h-7 text-xs">
                 <div className="flex items-center gap-1.5 truncate">
                   <ModelGlyph model={selectedModel} size={14} />
-                  <SelectValue placeholder="Select model" />
+                  <SelectValue placeholder="Choose a model" />
                 </div>
               </SelectTrigger>
               <SelectContent>
@@ -492,7 +490,7 @@ function PropertiesPanel({
         {nodeType === "branch" && (
           <div className="space-y-1.5">
             <label className="text-xs font-medium text-muted-foreground">Condition</label>
-            <Input className="h-7 text-xs font-mono" placeholder="e.g. score > 0.8" />
+            <Input className="h-7 text-xs font-mono" placeholder="For example: score > 0.8" />
           </div>
         )}
 
@@ -508,7 +506,7 @@ function PropertiesPanel({
         )}
 
         <div className="space-y-1.5">
-          <label className="text-xs font-medium text-muted-foreground">Node Type</label>
+          <label className="text-xs font-medium text-muted-foreground">Kind of step</label>
           <Badge
             variant="outline"
             className="text-3xs"
@@ -687,11 +685,11 @@ function WorkflowEditor({
       setSaveMessage(
         saved.nextRunAt
           ? `Saved. Next run ${new Date(saved.nextRunAt).toLocaleString()}.`
-          : "Workflow saved successfully!",
+          : "Saved.",
       );
     } catch (err) {
       const reason = err instanceof Error ? ` (${err.message})` : "";
-      setSaveMessage(`Failed to save to server${reason}.`);
+      setSaveMessage(`The workflow could not be saved${reason}. Try again.`);
     }
     setTimeout(() => setSaveMessage(null), 2500);
   }, [workflow, nodes, edges, models, schedule, onUpdateWorkflow]);
@@ -699,9 +697,7 @@ function WorkflowEditor({
   const handleRun = useCallback(async () => {
     const steps = compileSteps(nodes, edges, models);
     if (steps.length === 0) {
-      setRunOutput(
-        "Nothing to run — add at least one node to the canvas (e.g. an LLM Node) first, then Run again.",
-      );
+      setRunOutput("Nothing to run yet. Add a step first, for example Ask a model.");
       setOutputExpanded(true);
       return;
     }
@@ -748,7 +744,7 @@ function WorkflowEditor({
       const finalResult =
         typeof data.result === "string" ? data.result : JSON.stringify(data.result, null, 2);
       setRunOutput(
-        `Workflow completed successfully.\n\nFinal result:\n${finalResult}\n\nStep trace:\n${trace || "(no steps executed)"}`,
+        `Finished.\n\nFinal result:\n${finalResult}\n\nWhat each step produced:\n${trace || "(no steps ran)"}`,
       );
       setRunDetail({ result: finalResult, trace, status: "success" });
 
@@ -793,7 +789,7 @@ function WorkflowEditor({
         </Badge>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <span className="text-xs text-muted-foreground">
-            {nodes.length} nodes · {edges.length} edges
+            {nodes.length} steps · {edges.length} links
           </span>
           {saveMessage && (
             <span className="text-xs text-success animate-in fade-in">{saveMessage}</span>
@@ -801,9 +797,9 @@ function WorkflowEditor({
           <Input
             value={schedule}
             onChange={(e) => setSchedule(e.target.value)}
-            placeholder="cron, e.g. 0 9 * * 1-5"
+            placeholder="Schedule, e.g. 0 9 * * 1-5"
             aria-label="Schedule (cron)"
-            title="Run on this five-field cron (server time); leave empty to run only by hand"
+            title="Run on this schedule, written as cron in the server's time. Leave empty to run only by hand."
             className="h-7 w-28 sm:w-40 text-xs font-mono"
           />
           <Button
@@ -814,7 +810,7 @@ function WorkflowEditor({
             disabled={isRunning}
           >
             {isRunning ? <Loader2 className="size-3 animate-spin" /> : <Play className="size-3" />}
-            {isRunning ? "Running..." : "Run"}
+            {isRunning ? "Running…" : "Run"}
           </Button>
           <Button size="sm" className="gap-1.5 h-7 text-xs" onClick={handleSave}>
             <Save className="size-3" />
@@ -857,7 +853,7 @@ function WorkflowEditor({
         />
       </div>
 
-      {/* AI Run Output Panel */}
+      {/* Result Panel */}
       {runOutput && (
         <div className="border-t border-border bg-background shrink-0">
           {/* A div, not a button: the print control lives in here and a button inside a button
@@ -868,7 +864,7 @@ function WorkflowEditor({
               className="flex flex-1 items-center justify-between gap-2 text-left hover:text-foreground transition-colors"
               aria-expanded={outputExpanded}
             >
-              <span>AI Run Output</span>
+              <span>Result</span>
               {outputExpanded ? (
                 <ChevronDown className="size-3.5" />
               ) : (
@@ -935,19 +931,19 @@ function NewWorkflowDialog({ open, onOpenChange, onSubmit }: NewWorkflowDialogPr
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>New Workflow</DialogTitle>
+          <DialogTitle>New workflow</DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4 py-2">
           <div className="space-y-1.5">
             <Label htmlFor="wf-name" className="text-xs">
-              Workflow Name <span className="text-destructive">*</span>
+              Name <span className="text-destructive">*</span>
             </Label>
             <Input
               id="wf-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Customer Onboarding Flow"
+              placeholder="For example: Weekly report"
               className="h-9"
               onKeyDown={(e) => {
                 if (e.key === "Enter") handleSubmit();
@@ -963,7 +959,7 @@ function NewWorkflowDialog({ open, onOpenChange, onSubmit }: NewWorkflowDialogPr
               id="wf-desc"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Describe what this workflow does..."
+              placeholder="What does it do?"
               rows={3}
               className="text-sm resize-none"
             />
@@ -975,7 +971,7 @@ function NewWorkflowDialog({ open, onOpenChange, onSubmit }: NewWorkflowDialogPr
             Cancel
           </Button>
           <Button onClick={handleSubmit} disabled={!name.trim()}>
-            Create Workflow
+            Create workflow
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -1105,7 +1101,7 @@ export default function WorkflowsPage() {
     <Page width="wide">
       <PageHeader
         title="Workflows"
-        description="Chain model calls, tools and conditions into a pipeline, then run it with one click or from the API."
+        description="Steps that run in the same order every time, by hand or on a schedule."
         actions={
           <Button className="relative z-10" onClick={() => setNewWorkflowOpen(true)}>
             <Plus /> New workflow
@@ -1115,7 +1111,7 @@ export default function WorkflowsPage() {
       <CoachMark page="/workflows" />
       {loadError && (
         <PageError
-          title="The server could not send your workflows"
+          title="Your workflows could not be loaded"
           message={`${loadError} ${
             workflows.length > 0
               ? "Showing the copies saved on this device."
@@ -1128,7 +1124,7 @@ export default function WorkflowsPage() {
         <EmptyState
           icon={GitFork}
           title="No workflows yet"
-          description="A workflow runs the same steps every time: fetch, ask a model, branch, act."
+          description="A workflow runs the same steps every time, such as asking a model and then using a tool."
           action={
             <Button size="sm" onClick={() => setNewWorkflowOpen(true)}>
               <Plus /> New workflow
@@ -1174,9 +1170,7 @@ export default function WorkflowsPage() {
                       className="size-6"
                       onClick={() => runWorkflowFromList(wf)}
                       title={
-                        wf.steps?.length
-                          ? "Run workflow"
-                          : "No steps saved yet — open Edit to add nodes"
+                        wf.steps?.length ? "Run workflow" : "No steps yet. Choose Edit to add some."
                       }
                     >
                       <Play className="size-3" />

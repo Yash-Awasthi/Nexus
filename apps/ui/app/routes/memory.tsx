@@ -142,7 +142,7 @@ export default function MemoryPage() {
     <Page width="wide">
       <PageHeader
         title="Memory"
-        description="What Nexus remembers about you and your work, recalled by meaning when it's relevant."
+        description="What Nexus remembers about you and your work, and uses when it helps."
       />
 
       <div className="grid grid-cols-3 gap-3">
@@ -172,12 +172,12 @@ export default function MemoryPage() {
       <Card>
         <CardHeader>
           <CardTitle>Remember something</CardTitle>
-          <CardDescription>Agents and chat recall it later when it is relevant</CardDescription>
+          <CardDescription>Used in later answers when it helps</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           <Textarea
             aria-label="New memory"
-            placeholder="e.g. I prefer TypeScript and short answers."
+            placeholder="For example: I prefer short answers."
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             rows={3}
@@ -197,16 +197,14 @@ export default function MemoryPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>{recalled ? `Recalled for “${recalled}”` : "Recent memories"}</CardTitle>
-          <CardDescription>
-            {recalled ? "Closest by meaning first" : "Newest first"}
-          </CardDescription>
+          <CardTitle>{recalled ? `Memories about “${recalled}”` : "Recent memories"}</CardTitle>
+          <CardDescription>{recalled ? "Closest first" : "Newest first"}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex gap-2">
             <Input
-              aria-label="Recall memories"
-              placeholder="Ask what you remember about…"
+              aria-label="Search memories"
+              placeholder="Search your memories"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && query.trim() && void recall()}
@@ -228,7 +226,7 @@ export default function MemoryPage() {
 
           {recalled && related.length > 0 && (
             <div className="flex flex-wrap items-center gap-1 text-xs">
-              <span className="text-muted-foreground">Related entities:</span>
+              <span className="text-muted-foreground">Related:</span>
               {related.map((name) => (
                 <Badge key={name} variant="secondary" className="text-3xs font-normal">
                   {name}
@@ -243,7 +241,7 @@ export default function MemoryPage() {
             </div>
           ) : entries.length === 0 ? (
             <p className="text-sm text-muted-foreground py-4 text-center">
-              {recalled ? "Nothing close to that yet." : "No memories yet."}
+              {recalled ? "Nothing matches." : "No memories yet."}
             </p>
           ) : (
             <div className="divide-y divide-border">
