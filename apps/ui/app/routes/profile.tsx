@@ -37,6 +37,10 @@ export default function ProfilePage() {
   // PATCH /auth/me has no such column, and the chat stream injects this as a
   // system message.
   const [customInstructions, setCustomInstructions] = useState("");
+  // Until the saved text is here, saving would replace it with whatever the box shows.
+  const [instructionsLoad, setInstructionsLoad] = useState<"loading" | "ready" | "failed">(
+    "loading",
+  );
   const [accountError, setAccountError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -60,9 +64,9 @@ export default function ProfilePage() {
       const p = r?.ok
         ? ((await r.json().catch(() => null)) as { customInstructions?: unknown } | null)
         : null;
-      if (!cancelled && typeof p?.customInstructions === "string") {
-        setCustomInstructions(p.customInstructions);
-      }
+      if (cancelled) return;
+      setInstructionsLoad(p ? "ready" : "failed");
+      if (typeof p?.customInstructions === "string") setCustomInstructions(p.customInstructions);
     })();
     return () => {
       cancelled = true;
@@ -255,11 +259,21 @@ export default function ProfilePage() {
             placeholder="For example: I run a 12-person team. Give me numbers and name the trade-offs."
             rows={4}
             aria-label="Instructions for every answer"
+            disabled={instructionsLoad !== "ready"}
           />
+          {instructionsLoad === "failed" && (
+            <p role="alert" className="text-sm text-destructive">
+              Your saved instructions could not be loaded. Reload the page to see and change them.
+            </p>
+          )}
           <div className="flex items-center justify-between">
             <span className="text-xs text-muted-foreground">{customInstructions.length}/2000</span>
             <div className="flex items-center gap-2">
-              {saveError && <span className="text-xs text-destructive">{saveError}</span>}
+              {saveError && (
+                <span role="alert" className="text-xs text-destructive">
+                  {saveError}
+                </span>
+              )}
               {instructionsSaved && (
                 <span className="flex items-center gap-1 text-xs text-muted-foreground">
                   <Check className="size-3.5" /> Saved
@@ -268,7 +282,7 @@ export default function ProfilePage() {
               <Button
                 size="sm"
                 onClick={() => void handleSaveInstructions()}
-                disabled={isSavingInstructions}
+                disabled={isSavingInstructions || instructionsLoad !== "ready"}
               >
                 {isSavingInstructions && <Loader2 className="animate-spin" />}
                 Save

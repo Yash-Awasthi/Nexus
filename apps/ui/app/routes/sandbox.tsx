@@ -555,7 +555,7 @@ export default function Sandbox() {
             <div className="space-y-3">
               <div className="flex items-center gap-2">
                 <Select value={language} onValueChange={setLanguage}>
-                  <SelectTrigger className="w-36">
+                  <SelectTrigger className="w-36" aria-label="Language">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -608,6 +608,11 @@ export default function Sandbox() {
                     onChange={(e) => setKeepState(e.target.checked)}
                   />
                   Keep variables between runs
+                  {!KERNEL_LANGUAGES.includes(language) && (
+                    <span className="text-muted-foreground">
+                      ({KERNEL_LANGUAGES.join(", ")} only)
+                    </span>
+                  )}
                 </label>
                 {kernel && (
                   <Button size="sm" variant="ghost" onClick={() => dropKernel(kernel.id)}>
@@ -789,7 +794,7 @@ export default function Sandbox() {
                 />
                 <div className="flex gap-2">
                   <Select value={agentLang} onValueChange={setAgentLang}>
-                    <SelectTrigger className="w-36">
+                    <SelectTrigger className="w-36" aria-label="Language">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

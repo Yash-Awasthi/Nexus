@@ -54,22 +54,26 @@ export default function LivePage() {
       <PageHeader
         title="Answer in progress"
         description={
-          state === "done"
-            ? "This answer has finished."
-            : state === "live"
-              ? "Being written now."
-              : "Waiting for the first words…"
+          !key
+            ? undefined
+            : state === "done"
+              ? "This answer has finished."
+              : state === "live"
+                ? "Being written now."
+                : "Waiting for the first words…"
         }
         actions={
           state === "live" ? (
             <Radio className="size-5 animate-pulse text-destructive" aria-label="Live" />
-          ) : state === "waiting" ? (
+          ) : state === "waiting" && key ? (
             <Loader2 className="size-5 animate-spin text-muted-foreground" />
           ) : null
         }
       />
       {!key && (
-        <p className="text-sm text-destructive">This link is incomplete. Ask for it again.</p>
+        <p role="alert" className="text-sm text-destructive">
+          This link is incomplete. Ask for it again.
+        </p>
       )}
       {Object.entries(opinions).map(([label, text]) => (
         <Card key={label}>

@@ -116,6 +116,7 @@ export default function SearchPage() {
   const [answer, setAnswer] = useState(true);
   const [query, setQuery] = useState("");
   const [found, setFound] = useState<Found | null>(null);
+  const [kbsFailed, setKbsFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -126,7 +127,8 @@ export default function SearchPage() {
         const res = await apiFetch<{ kbs: Kb[] }>("/api/kb?limit=100");
         if (live) setKbs(res.kbs ?? []);
       } catch {
-        /* no bases listed: the web and the graph can still be searched */
+        // The web and the graph can still be searched.
+        if (live) setKbsFailed(true);
       }
     })();
     return () => {
@@ -188,7 +190,11 @@ export default function SearchPage() {
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span className="text-xs text-muted-foreground">Search in</span>
           {kbs.length === 0 ? (
-            <span className="text-xs text-muted-foreground">no knowledge bases yet</span>
+            <span className="text-xs text-muted-foreground">
+              {kbsFailed
+                ? "your knowledge bases could not be loaded; reload to try again"
+                : "no knowledge bases yet"}
+            </span>
           ) : (
             kbs.map((kb) => (
               <button

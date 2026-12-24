@@ -89,10 +89,11 @@ export default function AdminAuditPage() {
             className="pl-8"
           />
         </div>
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <span>From:</span>
           <Input
             type="date"
+            aria-label="From date"
             value={dateFrom}
             onChange={(e) => setDateFrom(e.target.value)}
             className="w-36 h-7"
@@ -100,6 +101,7 @@ export default function AdminAuditPage() {
           <span>To:</span>
           <Input
             type="date"
+            aria-label="To date"
             value={dateTo}
             onChange={(e) => setDateTo(e.target.value)}
             className="w-36 h-7"

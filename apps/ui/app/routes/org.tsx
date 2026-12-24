@@ -430,7 +430,15 @@ export default function OrgPage() {
                 )}
               </div>
               {manage && (
-                <Button size="sm" variant="ghost" onClick={() => void exportCompany(company)}>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() =>
+                    void exportCompany(company).catch((e: Error) =>
+                      setError(`The team could not be exported. ${e.message}`),
+                    )
+                  }
+                >
                   <Download className="size-4" /> Export
                 </Button>
               )}

@@ -331,6 +331,11 @@ export function AgentSheet({
                     {busy ? "Asking the models…" : "Ask the models to review this agent"}
                   </Button>
                 )}
+                {manage && rec.succeeded === 0 && (
+                  <p className="text-xs text-muted-foreground">
+                    Available once the agent has finished a run.
+                  </p>
+                )}
               </>
             )}
             {error && (

@@ -369,7 +369,15 @@ export async function searchThreads(q: string): Promise<(StoredThread & { snippe
 }
 
 export async function listThreads(): Promise<StoredThread[]> {
-  if (hostCan("threads")) return hostInvoke<StoredThread[]>("threads", "listThreads");
+  return (await loadThreadList()).threads;
+}
+
+/** `failed` keeps "the server did not answer" apart from "nothing asked yet". */
+export async function loadThreadList(): Promise<{ threads: StoredThread[]; failed: boolean }> {
+  if (hostCan("threads")) {
+    const threads = await hostInvoke<StoredThread[]>("threads", "listThreads");
+    return { threads, failed: false };
+  }
   const local = _loadThreads();
   try {
     const res = await fetch("/api/threads");
@@ -404,12 +412,15 @@ export async function listThreads(): Promise<StoredThread[]> {
           /* keep below — retried on the next load */
         }
       }
-      return [...apiThreads, ...missing].sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1));
+      return {
+        threads: [...apiThreads, ...missing].sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1)),
+        failed: false,
+      };
     }
   } catch {
     /* fall through to localStorage */
   }
-  return local;
+  return { threads: local, failed: true };
 }
 
 export async function createThread(title?: string, mode?: string): Promise<string> {

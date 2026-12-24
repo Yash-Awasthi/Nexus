@@ -61,7 +61,8 @@ export async function ownerMayRunHostProcess(ownerId: string): Promise<boolean> 
 
 export const HOST_SHELL_ADMIN_ONLY = {
   error: "host_shell_admin_only",
-  message: "On a shared server only an admin can run a shell on the host.",
+  message:
+    "On a shared server only an admin can run code on the server itself. Ask an admin, or run Nexus on your own computer.",
 };
 
 /**

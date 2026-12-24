@@ -24,7 +24,7 @@ export default function NotFound() {
   const suggestions = allNavItems().slice(0, 5);
 
   return (
-    <div className="mx-auto flex max-w-lg flex-col items-center justify-center gap-5 py-24 text-center">
+    <div className="mx-auto flex max-w-lg flex-col items-center justify-center gap-5 px-4 py-24 text-center">
       <div className="flex size-16 items-center justify-center rounded-2xl bg-muted">
         <Compass className="size-7 text-muted-foreground" aria-hidden="true" />
       </div>

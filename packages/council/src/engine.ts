@@ -352,7 +352,8 @@ export class DeliberationEngine {
     const yesCount = votes.filter((v) => v.vote === "yes").length;
     const noCount = votes.filter((v) => v.vote === "no").length;
     const abstainCount = votes.filter((v) => v.vote === "abstain").length;
-    return `Council ${outcome}. ${yesCount} YES / ${noCount} NO / ${abstainCount} ABSTAIN. Majority: ${majority.toUpperCase()}.`;
+    const result = outcome.replaceAll("_", " ");
+    return `${result[0]!.toUpperCase()}${result.slice(1)}: ${yesCount} yes, ${noCount} no, ${abstainCount} with no opinion. Majority: ${majority}.`;
   }
 }
 

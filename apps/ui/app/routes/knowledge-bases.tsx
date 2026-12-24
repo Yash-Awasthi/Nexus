@@ -776,7 +776,7 @@ export default function KnowledgeBasesPage() {
                   <div className="flex items-center gap-4 text-xs text-muted-foreground">
                     <span className="flex items-center gap-1">
                       <FileText className="size-3" />
-                      {kb.documents.length} docs
+                      {kb.documents.length} {kb.documents.length === 1 ? "document" : "documents"}
                     </span>
                     <span className="flex items-center gap-1">
                       <HardDrive className="size-3" />
@@ -808,8 +808,11 @@ export default function KnowledgeBasesPage() {
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div className="space-y-1.5">
-              <label className="text-sm font-medium">Name</label>
+              <label htmlFor="knowledge-bases-name" className="text-sm font-medium">
+                Name
+              </label>
               <Input
+                id="knowledge-bases-name"
                 placeholder="For example: Company handbook"
                 value={newKBName}
                 onChange={(e) => setNewKBName(e.target.value)}
@@ -817,8 +820,11 @@ export default function KnowledgeBasesPage() {
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-sm font-medium">Description</label>
+              <label htmlFor="knowledge-bases-description" className="text-sm font-medium">
+                Description
+              </label>
               <Input
+                id="knowledge-bases-description"
                 placeholder="What is in it?"
                 value={newKBDesc}
                 onChange={(e) => setNewKBDesc(e.target.value)}

@@ -10,12 +10,14 @@ import { cn } from "~/lib/utils";
 
 export function ThreadList({
   threads,
+  failed = false,
   activeId,
   onPick,
   onNew,
   onDelete,
 }: {
   threads: Thread[];
+  failed?: boolean;
   activeId: string;
   onPick: (id: string) => void;
   onNew: () => void;
@@ -57,11 +59,15 @@ export function ThreadList({
       <div className="min-h-0 flex-1 overflow-y-auto p-2">
         {shown.length === 0 ? (
           <p
-            role="status"
-            data-state="empty"
+            role={failed ? "alert" : "status"}
+            data-state={failed ? "error" : "empty"}
             className="px-2 py-6 text-center text-xs text-muted-foreground"
           >
-            {query.trim() ? "Nothing matches." : "Questions you ask will be listed here."}
+            {failed
+              ? "Your past questions could not be loaded. Reload the page to try again."
+              : query.trim()
+                ? "Nothing matches."
+                : "Questions you ask will be listed here."}
           </p>
         ) : (
           <ul className="space-y-0.5">

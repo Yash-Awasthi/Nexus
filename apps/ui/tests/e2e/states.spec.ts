@@ -171,3 +171,49 @@ test("every route answers a failing API with a state that offers a way forward",
 
   expect(failures, failures.join("\n")).toEqual([]);
 });
+
+// Saying "you have none" when the list never arrived sends people off to make a second copy, and an
+// empty box that can be saved overwrites what was there.
+test("a list that failed to load is not shown as an empty one", async ({ page, request }) => {
+  await signInPage(page, await signIn(request, `e2e-notempty-${Date.now()}@example.com`));
+  await stubApi(page, "error");
+  for (const [route, failed, empty] of [
+    ["/dashboard", "Your questions could not be loaded", "You have not asked anything yet"],
+    ["/chat", "Your past questions could not be loaded", "Questions you ask will be listed here"],
+    ["/provider-keys", "Your keys could not be loaded", "No keys yet"],
+    ["/api-tokens", "Your tokens could not be loaded", "No tokens yet"],
+    ["/profile", "Your saved instructions could not be loaded", ""],
+  ] as const) {
+    await page.goto(route);
+    await waitForPaint(page);
+    if (
+      route === "/chat" &&
+      (await page.getByRole("button", { name: "Past questions" }).isVisible())
+    )
+      await page.getByRole("button", { name: "Past questions" }).click();
+    const alert = page.getByRole("alert").filter({ hasText: failed });
+    await expect(alert, route).toBeVisible();
+    if (empty) await expect(page.getByText(empty), route).toHaveCount(0);
+  }
+  await expect(page.getByLabel("Instructions for every answer")).toBeDisabled();
+});
+
+test("a team export that fails says so", async ({ page, request }) => {
+  const session = await signIn(request, `e2e-export-${Date.now()}@example.com`);
+  await signInPage(page, session);
+  const res = await request.post("/api/org/companies", {
+    headers: { Authorization: `Bearer ${session.token}` },
+    data: { name: "Alpha", mission: "Test" },
+  });
+  expect(res.ok()).toBe(true);
+  await page.route("**/export*", (route) =>
+    route.fulfill({
+      status: 500,
+      contentType: "application/json",
+      body: JSON.stringify({ message: "The server is busy." }),
+    }),
+  );
+  await page.goto("/org");
+  await page.getByRole("button", { name: "Export", exact: true }).click();
+  await expect(page.getByText("The team could not be exported")).toBeVisible();
+});

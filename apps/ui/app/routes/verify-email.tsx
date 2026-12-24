@@ -15,7 +15,7 @@ export default function VerifyEmailPage() {
   const [searchParams] = useSearchParams();
   const token = searchParams.get("token") ?? "";
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(
-    token ? null : { ok: false, text: "This link is missing its token." },
+    token ? null : { ok: false, text: "This link is incomplete. Open it again from the email." },
   );
   // The token is single-use, so a second run of the effect must not spend it again.
   const started = useRef(false);
@@ -42,7 +42,10 @@ export default function VerifyEmailPage() {
     <AuthShell
       title="Confirm your email"
       subtitle={
-        <Link to="/dashboard" className="text-primary hover:underline">
+        <Link
+          to={localStorage.getItem("nexus_user") ? "/dashboard" : "/login"}
+          className="text-primary hover:underline"
+        >
           Go to Nexus
         </Link>
       }

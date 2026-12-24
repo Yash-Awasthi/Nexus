@@ -451,8 +451,11 @@ function PropertiesPanel({
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-xs font-medium text-muted-foreground">Label</label>
+          <label htmlFor="workflows-label" className="text-xs font-medium text-muted-foreground">
+            Label
+          </label>
           <Input
+            id="workflows-label"
             value={label}
             onChange={(e) => onUpdateLabel(selectedNode.id, e.target.value)}
             className="h-7 text-xs"
@@ -464,7 +467,7 @@ function PropertiesPanel({
           <div className="space-y-1.5">
             <label className="text-xs font-medium text-muted-foreground">Model</label>
             <Select value={selectedModel} onValueChange={(m) => onUpdateModel(selectedNode.id, m)}>
-              <SelectTrigger className="h-7 text-xs">
+              <SelectTrigger className="h-7 text-xs" aria-label="Model">
                 <div className="flex items-center gap-1.5 truncate">
                   <ModelGlyph model={selectedModel} size={14} />
                   <SelectValue placeholder="Choose a model" />
@@ -491,15 +494,32 @@ function PropertiesPanel({
 
         {nodeType === "branch" && (
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-muted-foreground">Condition</label>
-            <Input className="h-7 text-xs font-mono" placeholder="For example: score > 0.8" />
+            <label
+              htmlFor="workflows-condition"
+              className="text-xs font-medium text-muted-foreground"
+            >
+              Condition
+            </label>
+            <Input
+              id="workflows-condition"
+              className="h-7 text-xs font-mono"
+              placeholder="For example: score > 0.8"
+            />
           </div>
         )}
 
         {nodeType === "code" && (
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-muted-foreground">Language</label>
-            <select className="w-full h-7 text-xs bg-background border border-border rounded-md px-2 text-foreground">
+            <label
+              htmlFor="workflows-language"
+              className="text-xs font-medium text-muted-foreground"
+            >
+              Language
+            </label>
+            <select
+              id="workflows-language"
+              className="w-full h-7 text-xs bg-background border border-border rounded-md px-2 text-foreground"
+            >
               <option>python</option>
               <option>javascript</option>
               <option>typescript</option>

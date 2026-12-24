@@ -213,7 +213,7 @@ export interface CouncilTemplate {
 export const COUNCIL_TEMPLATES: Readonly<Record<string, CouncilTemplate>> = {
   debate: {
     id: "debate",
-    name: "Debate Council",
+    name: "Debate",
     masterPrompt:
       "You are a neutral judge. Synthesize the debate into a balanced verdict highlighting the strongest arguments from each side.",
     memberPrompts: [
@@ -224,7 +224,7 @@ export const COUNCIL_TEMPLATES: Readonly<Record<string, CouncilTemplate>> = {
   },
   research: {
     id: "research",
-    name: "Research Council",
+    name: "Research",
     masterPrompt:
       "You are a senior researcher. Synthesize all perspectives into a comprehensive, well-structured research summary.",
     memberPrompts: [
@@ -235,7 +235,7 @@ export const COUNCIL_TEMPLATES: Readonly<Record<string, CouncilTemplate>> = {
   },
   technical: {
     id: "technical",
-    name: "Technical Council",
+    name: "Technical",
     masterPrompt:
       "You are a principal engineer. Give a final technical recommendation with clear reasoning.",
     memberPrompts: [
@@ -246,7 +246,7 @@ export const COUNCIL_TEMPLATES: Readonly<Record<string, CouncilTemplate>> = {
   },
   creative: {
     id: "creative",
-    name: "Creative Council",
+    name: "Creative",
     masterPrompt:
       "You are a creative director. Pick the best ideas and combine them into one compelling creative direction.",
     memberPrompts: [
@@ -257,7 +257,7 @@ export const COUNCIL_TEMPLATES: Readonly<Record<string, CouncilTemplate>> = {
   },
   investment: {
     id: "investment",
-    name: "Investment Council",
+    name: "Investment",
     masterPrompt:
       "You are a portfolio manager. Weigh the analysts' cases and ratings into one position with its main risk.",
     memberPrompts: [

@@ -6,6 +6,42 @@ What the app does when it is not at its best — loading, empty, failing, offlin
 measured against. The measurements are tests, not a review: `apps/ui/tests/e2e/states.spec.ts`,
 `craft.spec.ts` and `motion-budget.spec.ts` walk the navigation and fail on the specific page.
 
+## Look
+
+Colours, radii and type come from tokens in `apps/ui/app/app.css`; pages never name a colour. The base is
+neutral with one accent, green, which marks the main action, the current page and good status. Amber and
+red are only for warnings and errors. There are no gradients, glows or decorative motion, one plain
+typeface, and headings in sentence case. `pnpm tokens:check` fails on a colour written outside the tokens.
+
+## Menu
+
+`lib/nav.ts` is the single list behind the sidebar, the phone bar and the command palette: Home, Chat,
+Projects, Knowledge and AI teams, then More, then Admin (only for admins), with Settings at the bottom.
+A normal user who opens an admin address gets `AdminGate`, which says the page is for admins, instead of
+controls the server would refuse.
+
+## Words
+
+One word per idea, everywhere a person can read it:
+
+| Say                      | Not                     |
+| ------------------------ | ----------------------- |
+| models                   | council, members, seats |
+| question, past questions | deliberation, thread    |
+| final answer             | verdict, synthesis      |
+| role                     | archetype               |
+| AI team                  | company, organisation   |
+| connected tool           | MCP server              |
+| run                      | mission, execute        |
+
+Code names, routes and tables keep their old names. Buttons say what happens. Errors say what went wrong
+and what to do next.
+
+## Asking before something is lost
+
+`useConfirm` in `components/confirm.tsx` is the one way to ask, built on the browser's own `<dialog>`.
+It names the thing, says whether it can be undone, and repeats the action on the button.
+
 ## The four states, one module
 
 `apps/ui/app/components/states.tsx` is the only place a page's non-success states are written:
@@ -41,7 +77,10 @@ network switched off turned up pages that were silently wrong rather than merely
 - **The sandbox, terminals, gateway, MCP servers, costs, archetypes and settings** answered a failed load
   with a bare red sentence that a screen reader never announced and that offered no way forward. They use
   `PageError` now.
-- **Chat's** empty deliberation list is an announced empty state rather than plain grey text.
+- **Chat's** empty list is an announced empty state rather than plain grey text.
+- **Home, Chat, Models & keys and API tokens** said "none yet" when the list had not arrived, and
+  **Profile** showed an empty box whose Save would have replaced the stored instructions. Each now says the
+  load failed, and Profile keeps Save off until the text is there.
 
 ## Density
 
@@ -73,16 +112,15 @@ Fixing the contrast findings changed two tokens in `app.css`: `--success` L 0.56
 
 ## Motion budget
 
-The two WebGL scenes — the landing council and the knowledge graph — share one policy in
-`apps/ui/app/lib/adaptive-quality.ts`: measure 90 frames, and if the average is under 45 fps step down
+The one WebGL scene, the knowledge graph, follows the policy in `apps/ui/app/lib/adaptive-quality.ts`: measure 90 frames, and if the average is under 45 fps step down
 once — pixel ratio 2 → 1.5 → 1, then stop the idle rotation entirely. It never steps back up, because
 oscillating between settings is worse than staying plain, and the last step is a static scene that still
 answers a drag rather than a spinning one at 12 fps. `tests/adaptive-quality.test.ts` covers the policy;
-`tests/e2e/motion-budget.spec.ts` measures the real scenes and is printed as `motion budget — …`.
+`tests/e2e/motion-budget.spec.ts` measures the real scene and is printed as `motion budget — …`.
 
-Measured in this repository's headless Chromium (a software rasteriser, no GPU): landing **35.5 fps**,
-graph view **60.5 fps** with 40 entities. A machine with a GPU is the point of comparison for those
-numbers, not this one; what the test enforces is that the scenes stay responsive or stop spending.
+Measured in this repository's headless Chromium (a software rasteriser, no GPU): **60.5 fps** with
+40 entities. A machine with a GPU is the point of comparison for those
+numbers, not this one; what the test enforces is that the scene stays responsive or stops spending.
 
 ## Themes
 

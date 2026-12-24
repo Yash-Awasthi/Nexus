@@ -6,11 +6,12 @@ import { Link, useNavigate } from "react-router";
 import type { Route } from "./+types/home";
 
 import { Page, Section } from "~/components/page";
+import { PageError } from "~/components/states";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Textarea } from "~/components/ui/textarea";
 import { canAnswer, syncCouncilFromServer, type CouncilMember } from "~/lib/council";
-import { listThreads, type StoredThread } from "~/lib/deliberate";
+import { loadThreadList, type StoredThread } from "~/lib/deliberate";
 import { orgApi } from "~/lib/org";
 import { cn } from "~/lib/utils";
 
@@ -52,14 +53,21 @@ export default function Home() {
   const navigate = useNavigate();
   const [question, setQuestion] = useState("");
   const [threads, setThreads] = useState<StoredThread[] | null>(null);
+  const [threadsFailed, setThreadsFailed] = useState(false);
   const [models, setModels] = useState<CouncilMember[] | null>(null);
   const [teams, setTeams] = useState<PortfolioRow[]>([]);
   const [inbox, setInbox] = useState<InboxDigest | null>(null);
 
+  const loadThreads = () =>
+    void loadThreadList().then((r) => {
+      setThreads(Array.isArray(r.threads) ? r.threads : []);
+      setThreadsFailed(r.failed);
+    });
+
   useEffect(() => {
     // Every loader normalises what came back instead of trusting it: a restart or a version skew that
     // answers `{}` must not put the first page after sign-in on the error boundary.
-    void listThreads().then((rows) => setThreads(Array.isArray(rows) ? rows : []));
+    loadThreads();
     void syncCouncilFromServer().then((rows) => setModels(Array.isArray(rows) ? rows : []));
     void orgApi<{ companies?: PortfolioRow[] }>("/portfolio")
       .then((d) => setTeams(Array.isArray(d?.companies) ? d.companies : []))
@@ -121,7 +129,7 @@ export default function Home() {
         </div>
       </form>
 
-      {models !== null && !canAnswer(models) && (
+      {models !== null && models.every((m) => m.keySource) && !canAnswer(models) && (
         <div className="flex flex-wrap items-center gap-3 rounded-lg border bg-muted p-4">
           <KeyRound className="size-4 shrink-0" aria-hidden="true" />
           <p className="min-w-0 flex-1 text-sm">
@@ -179,6 +187,13 @@ export default function Home() {
       >
         {threads === null ? (
           <ListSkeleton />
+        ) : threads.length === 0 && threadsFailed ? (
+          <PageError
+            title="Your questions could not be loaded"
+            message="Nothing is lost. Check that Nexus is running, then try again."
+            onRetry={loadThreads}
+            className="mx-0 my-2 sm:mx-0"
+          />
         ) : threads.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             You have not asked anything yet. Your questions will be listed here.

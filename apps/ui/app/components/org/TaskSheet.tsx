@@ -289,7 +289,7 @@ export function TaskSheet({
             )}
 
             <div>
-              <p className="text-xs font-semibold text-muted-foreground">Thread</p>
+              <p className="text-xs font-semibold text-muted-foreground">Notes</p>
               <ol className="mt-2 space-y-2" aria-label="Comments">
                 {detail.comments.map((c) => (
                   <li key={c.id} className="rounded-lg border p-2">

@@ -404,7 +404,7 @@ export default function McpServersPage() {
             <div className="space-y-1.5">
               <Label>How to connect</Label>
               <Select value={transportType} onValueChange={(t) => setTransportType(t as Transport)}>
-                <SelectTrigger>
+                <SelectTrigger aria-label="How to connect">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

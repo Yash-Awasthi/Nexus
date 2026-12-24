@@ -114,7 +114,7 @@ export function OpenApiTools() {
           </div>
         ))}
 
-        <div className="grid gap-3">
+        <div className="grid grid-cols-1 gap-3">
           <div className="space-y-1.5">
             <Label htmlFor="oa-name">Name</Label>
             <Input id="oa-name" value={name} onChange={(e) => setName(e.target.value)} />

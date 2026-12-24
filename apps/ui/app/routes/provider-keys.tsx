@@ -131,6 +131,7 @@ interface ProviderKey {
 export default function ProviderKeysPage() {
   const [keys, setKeys] = useState<ProviderKey[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
@@ -160,7 +161,9 @@ export default function ProviderKeysPage() {
       if (!res.ok) throw new Error(`Your keys could not be loaded (${res.status}). Try again.`);
       const data = (await res.json()) as { keys: ProviderKey[] };
       setKeys(data.keys ?? []);
+      setLoadFailed(false);
     } catch (err) {
+      setLoadFailed(true);
       setError(err instanceof Error ? err.message : "Your keys could not be loaded. Try again.");
     } finally {
       setLoading(false);
@@ -253,7 +256,10 @@ export default function ProviderKeysPage() {
       />
 
       {error && !dialogOpen && (
-        <div className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+        >
           <AlertCircle className="mt-0.5 size-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -270,6 +276,10 @@ export default function ProviderKeysPage() {
           <div className="flex items-center gap-2 py-4 text-sm text-muted-foreground">
             <Loader2 className="size-4 animate-spin" /> Loading…
           </div>
+        ) : loadFailed ? (
+          <Button size="sm" variant="outline" className="my-2" onClick={() => void load()}>
+            Try again
+          </Button>
         ) : keys.length === 0 ? (
           <EmptyState
             icon={KeyRound}
@@ -356,7 +366,7 @@ export default function ProviderKeysPage() {
                   setComposite({});
                 }}
               >
-                <SelectTrigger className="w-full">
+                <SelectTrigger className="w-full" aria-label="Provider">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

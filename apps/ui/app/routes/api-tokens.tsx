@@ -25,6 +25,7 @@ import { useState, useEffect, useCallback } from "react";
 
 import { useConfirm } from "~/components/confirm";
 import { Page, PageHeader } from "~/components/page";
+import { PageError } from "~/components/states";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent } from "~/components/ui/card";
@@ -97,6 +98,7 @@ export default function APITokens() {
   const [confirm, confirmDialog] = useConfirm();
   const [tokens, setTokens] = useState<PAToken[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
   const [newToken, setNewToken] = useState({
     label: "",
@@ -111,8 +113,10 @@ export default function APITokens() {
 
   const loadTokens = useCallback(async () => {
     setLoading(true);
+    let ok = false;
     try {
       const r = await fetch("/api/tokens");
+      ok = r.ok;
       if (r.ok) {
         const d = (await r.json()) as { tokens?: PAToken[] };
         setTokens(d.tokens ?? []);
@@ -120,6 +124,7 @@ export default function APITokens() {
     } catch {
       /* the list stays as it was */
     }
+    setLoadFailed(!ok);
     setLoading(false);
   }, []);
 
@@ -266,6 +271,13 @@ export default function APITokens() {
           <Loader2 className="w-5 h-5 animate-spin mr-2" />
           Loading…
         </div>
+      ) : loadFailed ? (
+        <PageError
+          title="Your tokens could not be loaded"
+          message="They still work. Try again in a moment."
+          onRetry={() => void loadTokens()}
+          className="mx-0 sm:mx-0"
+        />
       ) : tokens.length === 0 ? (
         <Card>
           <CardContent className="pt-12 pb-12 text-center space-y-4">
@@ -404,8 +416,11 @@ export default function APITokens() {
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-1">
-              <label className="text-sm font-medium">Name</label>
+              <label htmlFor="api-tokens-name" className="text-sm font-medium">
+                Name
+              </label>
               <Input
+                id="api-tokens-name"
                 placeholder="For example: my backup script"
                 value={newToken.label}
                 onChange={(e) => setNewToken((t) => ({ ...t, label: e.target.value }))}
@@ -435,8 +450,11 @@ export default function APITokens() {
             </div>
 
             <div className="space-y-1">
-              <label className="text-sm font-medium">Stops working after (days)</label>
+              <label htmlFor="api-tokens-stops-working-after" className="text-sm font-medium">
+                Stops working after (days)
+              </label>
               <Input
+                id="api-tokens-stops-working-after"
                 type="number"
                 placeholder="Leave blank to keep it until you revoke it"
                 value={newToken.expiresInDays}

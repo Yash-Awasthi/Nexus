@@ -150,7 +150,7 @@ export function CompressDialog({
                 ) : (
                   <>
                     <Minimize2 className="size-4" />
-                    Compress
+                    Combine
                   </>
                 )}
               </Button>

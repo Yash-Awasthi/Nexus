@@ -84,6 +84,14 @@ async function doRefresh(): Promise<boolean> {
     if (session) setSessionToken(session.accessToken);
     return !!session;
   }
+  // The refresh cookie is shared by every tab and works once: tabs opened together take turns, so
+  // each one sends the cookie the tab before it was given. Only https and localhost have locks.
+  return navigator.locks
+    ? navigator.locks.request("nexus-refresh", exchangeRefreshToken)
+    : exchangeRefreshToken();
+}
+
+async function exchangeRefreshToken(): Promise<boolean> {
   // A token an earlier version stored is spent once to move the session onto the cookie.
   let legacy: string | null = null;
   try {
@@ -98,6 +106,7 @@ async function doRefresh(): Promise<boolean> {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(legacy ? { refreshToken: legacy } : {}),
       credentials: "same-origin",
+      signal: AbortSignal.timeout(15_000),
     });
     if (!res.ok) return false;
     const data = (await res.json()) as { accessToken?: string };

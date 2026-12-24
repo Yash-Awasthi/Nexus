@@ -73,9 +73,9 @@ describe("DeliberationEngine — happy path", () => {
 
   it("summary string contains vote counts", async () => {
     const res = await engine.deliberate(makeRequest());
-    expect(res.result!.summary).toMatch(/YES/);
-    expect(res.result!.summary).toMatch(/NO/);
-    expect(res.result!.summary).toMatch(/ABSTAIN/);
+    expect(res.result!.summary).toMatch(
+      /^Approved: \d+ yes, \d+ no, \d+ with no opinion\. Majority: yes\.$/,
+    );
   });
 });
 

@@ -21,7 +21,7 @@ export default function ResetPasswordPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [done, setDone] = useState(false);
-  const [error, setError] = useState(token ? "" : "This link is missing its token.");
+  const [error, setError] = useState(token ? "" : "This link is incomplete. Ask for a new one.");
 
   const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();

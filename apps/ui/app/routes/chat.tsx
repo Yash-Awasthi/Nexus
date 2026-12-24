@@ -34,7 +34,7 @@ import {
   deleteThread,
   deliberate,
   getMessages,
-  listThreads,
+  loadThreadList,
   onDone,
   onNotice,
   onLive,
@@ -71,6 +71,7 @@ export default function Chat() {
   const [council, setCouncil] = useState<CouncilMember[]>(() => loadCouncilMembers());
   const [archetypes, setArchetypes] = useState<ArchetypeOption[]>([]);
   const [threads, setThreads] = useState<Thread[]>([]);
+  const [threadsFailed, setThreadsFailed] = useState(false);
   const [threadId, setThreadId] = useState(routeId ?? "");
   const [groups, setGroups] = useState<MsgGroup[]>([]);
   const [streaming, setStreaming] = useState(false);
@@ -133,7 +134,10 @@ export default function Chat() {
       .then((r) => (r.ok ? r.json() : { archetypes: [] }))
       .then((d: { archetypes?: ArchetypeOption[] }) => setArchetypes(d.archetypes ?? []))
       .catch(() => undefined);
-    void listThreads().then((t) => setThreads(t as Thread[]));
+    void loadThreadList().then((r) => {
+      setThreads(r.threads as Thread[]);
+      setThreadsFailed(r.failed);
+    });
   }, []);
 
   useEffect(() => setRevealed(new Set()), [blind]);
@@ -375,6 +379,7 @@ export default function Chat() {
   const threadList = (
     <ThreadList
       threads={threads}
+      failed={threadsFailed}
       activeId={threadId}
       onPick={(id) => {
         setShowThreads(false);
