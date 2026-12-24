@@ -9,8 +9,8 @@ measured against. The measurements are tests, not a review: `apps/ui/tests/e2e/s
 ## Look
 
 Colours, radii and type come from tokens in `apps/ui/app/app.css`; pages never name a colour. The base is
-neutral with one accent, green, which marks the main action, the current page and good status. Amber and
-red are only for warnings and errors. There are no gradients, glows or decorative motion, one plain
+neutral with one accent, blue unless the user picks another, which marks the main action and the current
+page. Green, amber and red are only for good status, warnings and errors. There are no gradients, glows or decorative motion, one plain
 typeface, and headings in sentence case. `pnpm tokens:check` fails on a colour written outside the tokens.
 
 ## Menu
@@ -124,8 +124,11 @@ numbers, not this one; what the test enforces is that the scene stays responsive
 
 ## Themes
 
-Light and dark come from the same token block in `app.css`; the choice is applied before first paint by
-an inline script reading `localStorage`. `craft.spec.ts` renders all 29 pages in both themes, asserts the
+Light and dark come from the same token block in `app.css`. The Theme section in Preferences picks light,
+dark or the same as the device, and one of four accents (blue, black and white, orange, pink). An accent is
+three numbers, `--accent-l`, `--accent-c` and `--accent-h`, set by `data-accent` on the document;
+`theme.spec.ts` checks that each is readable in both modes. Choices are kept in the browser and applied
+before first paint by an inline script reading `localStorage`. `craft.spec.ts` renders all 29 pages in both themes, asserts the
 document class and the resolved `--background`, and asserts the two palettes differ on every page.
 Setting `NEXUS_CAPTURE_THEMES=1` writes 58 JPEGs to `docs/screenshots/themes/{light,dark}/` for review;
 like the baseline screenshots they are opt-in, because a set that rewrites itself cannot show a

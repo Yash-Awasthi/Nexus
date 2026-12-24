@@ -8,7 +8,7 @@ import type { Route } from "./+types/settings";
 import { Page, PageHeader, Section, SettingRow } from "~/components/page";
 import { PageError } from "~/components/states";
 import { Switch } from "~/components/ui/switch";
-import { useTheme } from "~/context/ThemeContext";
+import { ACCENTS, useTheme } from "~/context/ThemeContext";
 import { cn } from "~/lib/utils";
 
 export function meta(_: Route.MetaArgs) {
@@ -43,10 +43,17 @@ const DEFAULTS: Prefs = {
   blockAdultContent: false,
 };
 
+const MODES = [
+  { id: "light", label: "Light", icon: Sun },
+  { id: "dark", label: "Dark", icon: Moon },
+  { id: "system", label: "Same as device", icon: Monitor },
+] as const;
+
 const SELECT =
   "h-8 rounded-md border border-input bg-background px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/30";
 
 export default function SettingsPage() {
+  const { mode, setMode, accent, setAccent } = useTheme();
   const [prefs, setPrefs] = useState<Prefs>(DEFAULTS);
   const [saved, setSaved] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -97,7 +104,7 @@ export default function SettingsPage() {
         title="Preferences"
         description={
           <>
-            How models answer you. Choose which models answer in{" "}
+            How Nexus looks and how models answer you. Choose which models answer in{" "}
             <Link to="/chat" className="text-primary hover:underline">
               Chat
             </Link>
@@ -116,6 +123,23 @@ export default function SettingsPage() {
           </span>
         }
       />
+
+      <Section title="Theme" description="Kept in this browser.">
+        <Choices
+          legend="Brightness"
+          options={MODES}
+          value={mode}
+          onPick={setMode}
+          icon={(o) => <o.icon className="size-4" />}
+        />
+        <Choices
+          legend="Colour"
+          options={ACCENTS}
+          value={accent}
+          onPick={setAccent}
+          icon={(o) => <span data-accent={o.id} className="size-4 rounded-full accent-swatch" />}
+        />
+      </Section>
 
       {loadError && (
         <PageError
@@ -232,45 +256,45 @@ export default function SettingsPage() {
           {toggle("blockAdultContent")}
         </SettingRow>
       </Section>
-
-      <Section title="Appearance">
-        <ThemePicker />
-      </Section>
     </Page>
   );
 }
 
-function ThemePicker() {
-  const { theme, setTheme } = useTheme();
-  const options = [
-    { id: "light", label: "Light", icon: Sun },
-    { id: "dark", label: "Dark", icon: Moon },
-    { id: "system", label: "System", icon: Monitor },
-  ] as const;
-  const pick = (id: (typeof options)[number]["id"]) =>
-    setTheme(
-      id === "system"
-        ? window.matchMedia("(prefers-color-scheme: dark)").matches
-          ? "dark"
-          : "light"
-        : id,
-    );
+/** One choice out of a few, as a row of buttons a screen reader hears as radio buttons. */
+function Choices<O extends { id: string; label: string }>({
+  legend,
+  options,
+  value,
+  onPick,
+  icon,
+}: {
+  legend: string;
+  options: readonly O[];
+  value: O["id"];
+  onPick: (id: O["id"]) => void;
+  icon: (option: O) => React.ReactNode;
+}) {
   return (
-    <div className="grid grid-cols-3 gap-2 py-2">
-      {options.map((o) => (
-        <button
-          key={o.id}
-          type="button"
-          onClick={() => pick(o.id)}
-          className={cn(
-            "flex flex-col items-center gap-1.5 rounded-lg border px-3 py-3 text-sm transition-colors hover:bg-accent",
-            o.id === theme && "border-primary bg-primary/5 text-primary",
-          )}
-        >
-          <o.icon className="size-4" />
-          {o.label}
-        </button>
-      ))}
-    </div>
+    <fieldset className="py-2">
+      <legend className="mb-2 text-sm font-medium">{legend}</legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map((o) => (
+          <label
+            key={o.id}
+            className="flex min-h-10 cursor-pointer items-center gap-2 rounded-md border px-3 text-sm hover:bg-muted has-checked:border-primary has-checked:bg-accent has-checked:font-medium has-focus-visible:ring-2 has-focus-visible:ring-ring"
+          >
+            <input
+              type="radio"
+              name={legend}
+              className="sr-only"
+              checked={o.id === value}
+              onChange={() => onPick(o.id)}
+            />
+            {icon(o)}
+            {o.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }

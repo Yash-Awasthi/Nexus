@@ -75,21 +75,25 @@
 }
 
 :root {
-  /* Light: white page, neutral greys, one green accent for actions and status. */
+  /* The accent, as lightness, chroma and hue. Theme settings swap these three and nothing else. */
+  --accent-l: 0.49;
+  --accent-c: 0.15;
+  --accent-h: 255;
+  /* Light: white page, neutral greys, one accent for actions and the current page. */
   --background: oklch(1 0 0);
-  --foreground: oklch(0.235 0.008 165);
+  --foreground: oklch(0.235 0 0);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.235 0.008 165);
+  --card-foreground: oklch(0.235 0 0);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.235 0.008 165);
-  --primary: oklch(0.465 0.09 163);
+  --popover-foreground: oklch(0.235 0 0);
+  --primary: oklch(var(--accent-l) var(--accent-c) var(--accent-h));
   --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.958 0.004 165);
-  --secondary-foreground: oklch(0.28 0.008 165);
-  --muted: oklch(0.965 0.003 165);
-  --muted-foreground: oklch(0.485 0.012 165);
-  --accent: oklch(0.95 0.013 165);
-  --accent-foreground: oklch(0.235 0.008 165);
+  --secondary: oklch(0.958 0 0);
+  --secondary-foreground: oklch(0.28 0 0);
+  --muted: oklch(0.965 0 0);
+  --muted-foreground: oklch(0.485 0 0);
+  --accent: oklch(0.95 calc(var(--accent-c) * 0.11) var(--accent-h));
+  --accent-foreground: oklch(0.235 0 0);
   --destructive: oklch(0.53 0.19 27);
   /* Tinted banner surfaces: a destructive or success message needs a background that is
      recognisably itself without becoming the text colour. */
@@ -98,11 +102,11 @@
   --warning-surface: oklch(0.97 0.03 85);
   --success: oklch(0.49 0.11 155);
   --warning: oklch(0.52 0.11 70);
-  --border: oklch(0.905 0.006 165);
-  --input: oklch(0.82 0.008 165);
-  --ring: oklch(0.465 0.09 163);
-  --chart-1: oklch(0.465 0.09 163);
-  --chart-2: oklch(0.58 0.1 235);
+  --border: oklch(0.905 0 0);
+  --input: oklch(0.82 0 0);
+  --ring: oklch(var(--accent-l) var(--accent-c) var(--accent-h));
+  --chart-1: oklch(0.49 0.15 255);
+  --chart-2: oklch(0.6 0.1 195);
   --chart-3: oklch(0.64 0.12 110);
   --chart-4: oklch(0.7 0.13 70);
   --chart-5: oklch(0.58 0.15 25);
@@ -118,44 +122,46 @@
   --cat-5: oklch(0.6 0.14 350);
   --cat-6: oklch(0.66 0.13 80);
   --cat-7: oklch(0.58 0.14 30);
-  --cat-8: oklch(0.56 0.01 160);
+  --cat-8: oklch(0.56 0 0);
   --radius: 0.5rem;
-  --sidebar: oklch(0.977 0.003 165);
-  --sidebar-foreground: oklch(0.42 0.012 165);
-  --sidebar-primary: oklch(0.465 0.09 163);
+  --sidebar: oklch(0.977 0 0);
+  --sidebar-foreground: oklch(0.42 0 0);
+  --sidebar-primary: oklch(var(--accent-l) var(--accent-c) var(--accent-h));
   --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.94 0.014 165);
-  --sidebar-accent-foreground: oklch(0.235 0.008 165);
-  --sidebar-border: oklch(0.905 0.006 165);
-  --sidebar-ring: oklch(0.465 0.09 163);
+  --sidebar-accent: oklch(0.94 calc(var(--accent-c) * 0.12) var(--accent-h));
+  --sidebar-accent-foreground: oklch(0.235 0 0);
+  --sidebar-border: oklch(0.905 0 0);
+  --sidebar-ring: oklch(var(--accent-l) var(--accent-c) var(--accent-h));
 }
 
 .dark {
-  --background: oklch(0.195 0.005 165);
-  --foreground: oklch(0.935 0.005 165);
-  --card: oklch(0.225 0.006 165);
-  --card-foreground: oklch(0.935 0.005 165);
-  --popover: oklch(0.24 0.007 165);
-  --popover-foreground: oklch(0.935 0.005 165);
-  --primary: oklch(0.74 0.105 163);
-  --primary-foreground: oklch(0.21 0.03 163);
-  --secondary: oklch(0.275 0.008 165);
-  --secondary-foreground: oklch(0.92 0.005 165);
-  --muted: oklch(0.25 0.007 165);
-  --muted-foreground: oklch(0.71 0.012 165);
-  --accent: oklch(0.285 0.022 165);
-  --accent-foreground: oklch(0.935 0.005 165);
+  --accent-l: 0.74;
+  --accent-c: 0.11;
+  --background: oklch(0.195 0 0);
+  --foreground: oklch(0.935 0 0);
+  --card: oklch(0.225 0 0);
+  --card-foreground: oklch(0.935 0 0);
+  --popover: oklch(0.24 0 0);
+  --popover-foreground: oklch(0.935 0 0);
+  --primary: oklch(var(--accent-l) var(--accent-c) var(--accent-h));
+  --primary-foreground: oklch(0.19 calc(var(--accent-c) * 0.2) var(--accent-h));
+  --secondary: oklch(0.275 0 0);
+  --secondary-foreground: oklch(0.92 0 0);
+  --muted: oklch(0.25 0 0);
+  --muted-foreground: oklch(0.71 0 0);
+  --accent: oklch(0.285 calc(var(--accent-c) * 0.22) var(--accent-h));
+  --accent-foreground: oklch(0.935 0 0);
   --destructive: oklch(0.71 0.16 25);
   --destructive-surface: oklch(0.3 0.06 25);
   --success-surface: oklch(0.3 0.04 160);
   --warning-surface: oklch(0.31 0.05 80);
   --success: oklch(0.75 0.12 155);
   --warning: oklch(0.8 0.12 78);
-  --border: oklch(0.31 0.008 165);
-  --input: oklch(0.42 0.01 165);
-  --ring: oklch(0.74 0.105 163);
-  --chart-1: oklch(0.74 0.105 163);
-  --chart-2: oklch(0.72 0.1 235);
+  --border: oklch(0.31 0 0);
+  --input: oklch(0.42 0 0);
+  --ring: oklch(var(--accent-l) var(--accent-c) var(--accent-h));
+  --chart-1: oklch(0.72 0.12 255);
+  --chart-2: oklch(0.76 0.09 195);
   --chart-3: oklch(0.77 0.12 110);
   --chart-4: oklch(0.8 0.12 75);
   --chart-5: oklch(0.7 0.14 25);
@@ -166,15 +172,62 @@
   --cat-5: oklch(0.75 0.12 350);
   --cat-6: oklch(0.82 0.12 80);
   --cat-7: oklch(0.73 0.13 30);
-  --cat-8: oklch(0.7 0.01 160);
-  --sidebar: oklch(0.215 0.005 165);
-  --sidebar-foreground: oklch(0.76 0.01 165);
-  --sidebar-primary: oklch(0.74 0.105 163);
-  --sidebar-primary-foreground: oklch(0.21 0.03 163);
-  --sidebar-accent: oklch(0.285 0.022 165);
-  --sidebar-accent-foreground: oklch(0.945 0.005 165);
-  --sidebar-border: oklch(0.31 0.008 165);
-  --sidebar-ring: oklch(0.74 0.105 163);
+  --cat-8: oklch(0.7 0 0);
+  --sidebar: oklch(0.215 0 0);
+  --sidebar-foreground: oklch(0.76 0 0);
+  --sidebar-primary: oklch(var(--accent-l) var(--accent-c) var(--accent-h));
+  --sidebar-primary-foreground: oklch(0.19 calc(var(--accent-c) * 0.2) var(--accent-h));
+  --sidebar-accent: oklch(0.285 calc(var(--accent-c) * 0.22) var(--accent-h));
+  --sidebar-accent-foreground: oklch(0.945 0 0);
+  --sidebar-border: oklch(0.31 0 0);
+  --sidebar-ring: oklch(var(--accent-l) var(--accent-c) var(--accent-h));
+}
+
+/* Accents to choose from. In each, button text and links stay above 4.5:1 in light and dark. */
+[data-accent="blue"] {
+  --accent-l: 0.49;
+  --accent-c: 0.15;
+  --accent-h: 255;
+}
+.dark[data-accent="blue"],
+.dark [data-accent="blue"] {
+  --accent-l: 0.74;
+  --accent-c: 0.11;
+}
+[data-accent="mono"] {
+  --accent-l: 0.27;
+  --accent-c: 0;
+  --accent-h: 0;
+}
+.dark[data-accent="mono"],
+.dark [data-accent="mono"] {
+  --accent-l: 0.92;
+  --accent-c: 0;
+}
+[data-accent="orange"] {
+  --accent-l: 0.49;
+  --accent-c: 0.125;
+  --accent-h: 47;
+}
+.dark[data-accent="orange"],
+.dark [data-accent="orange"] {
+  --accent-l: 0.76;
+  --accent-c: 0.12;
+}
+[data-accent="pink"] {
+  --accent-l: 0.49;
+  --accent-c: 0.17;
+  --accent-h: 355;
+}
+.dark[data-accent="pink"],
+.dark [data-accent="pink"] {
+  --accent-l: 0.76;
+  --accent-c: 0.12;
+}
+
+/* Shows an accent other than the chosen one, for the picker in Preferences. */
+.accent-swatch {
+  background: oklch(var(--accent-l) var(--accent-c) var(--accent-h));
 }
 
 @theme inline {

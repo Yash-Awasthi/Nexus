@@ -5,7 +5,7 @@
   "start_url": "/dashboard",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#17694a",
+  "theme_color": "#125fb3",
   "orientation": "any",
   "icons": [
     {
