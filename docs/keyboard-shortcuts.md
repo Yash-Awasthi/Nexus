@@ -1,4 +1,4 @@
-<!-- verified: ef29866 2026-12-24 -->
+<!-- verified: 2de8e2d 2026-12-24 -->
 
 # Keyboard shortcuts
 
