@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- verified: b2b7500 2026-12-24 -->
+<!-- verified: ef29866 2026-12-24 -->
 
 # Nexus — Features & Core Concepts
 

@@ -33,7 +33,7 @@ function open(path: string, role?: string) {
 
 describe("AdminGate", () => {
   it("explains an admin page to a normal user instead of showing its controls", () => {
-    for (const path of ["/admin/users", "/gateway", "/moderation"]) {
+    for (const path of ["/admin/users", "/admin/audit", "/moderation"]) {
       const text = open(path, "member");
       expect(text).toContain("Only admins can see this page");
       expect(text).not.toContain("Change a setting");
@@ -44,5 +44,7 @@ describe("AdminGate", () => {
     expect(open("/admin/users", "admin")).toBe("Change a setting");
     expect(open("/admin/users", "owner")).toBe("Change a setting");
     expect(open("/costs", "member")).toBe("Change a setting");
+    // Listed under Admin, but the server answers any signed-in user.
+    expect(open("/gateway", "member")).toBe("Change a setting");
   });
 });

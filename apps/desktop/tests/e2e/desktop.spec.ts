@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * A fresh install, as a user meets it: sign up, answer the first-run questions, save a key,
+ * A fresh install, as a user meets it: sign up, pass the first-run page, save a key,
  * run a company and code, discuss, clear the inbox, then restart and find everything where it was.
  */
 import { mkdtempSync } from "node:fs";
@@ -56,11 +56,13 @@ test("a fresh install signs up, works, and keeps it all across a restart", async
   await page.locator("#password").fill(PASSWORD);
   await page.locator("#confirmPassword").fill(PASSWORD);
   await page.getByRole("button", { name: "Create account" }).click();
-  // A new account answers the first-run questions once.
-  await expect(page).toHaveURL(/\/setup$/, { timeout: 60_000 });
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("button", { name: "Enter Nexus" }).click();
+  // A new account is offered one step, an API key. It is skipped when a local model already answers.
+  await expect(page).toHaveURL(/\/(setup|dashboard)$/, { timeout: 60_000 });
+  const skip = page.getByRole("button", { name: "Skip for now" });
+  await expect(skip.or(page.getByRole("main").getByRole("textbox")).first()).toBeVisible({
+    timeout: 60_000,
+  });
+  if (await skip.isVisible()) await skip.click();
   await expect(page).toHaveURL(/\/dashboard$/, { timeout: 60_000 });
 
   if (GROQ) {
@@ -76,7 +78,7 @@ test("a fresh install signs up, works, and keeps it all across a restart", async
   // A company with two agents.
   await go(page, "/org");
   await page
-    .getByRole("button", { name: /New company|Create your first company/ })
+    .getByRole("button", { name: /New AI team|Create your first AI team/ })
     .first()
     .click();
   await page.getByLabel("Name").fill("Desktop Co");
@@ -150,7 +152,7 @@ test("a fresh install signs up, works, and keeps it all across a restart", async
     const run = page.getByRole("button", { name: /^(Run|Running…)$/ });
     await editor.fill("n = 41");
     await run.click();
-    await page.getByRole("button", { name: "Reset kernel" }).waitFor({ timeout: 120_000 });
+    await page.getByRole("button", { name: "Clear variables" }).waitFor({ timeout: 120_000 });
     await expect(run).toBeEnabled({ timeout: 120_000 });
     await editor.fill("print(n + 1)");
     await run.click();

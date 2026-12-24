@@ -8,7 +8,7 @@ import { useAuth } from "~/context/AuthContext";
 import { isEntryActive, navGroups } from "~/lib/nav";
 import { isAdminRole } from "~/lib/roles";
 
-const ADMIN_PAGES = navGroups.filter((g) => g.admin).flatMap((g) => g.items);
+const ADMIN_PAGES = navGroups.filter((g) => g.admin).flatMap((g) => g.items.filter((p) => !p.open));
 
 /** Shows an admin page to admins, and tells anyone else plainly why it is empty. */
 export function AdminGate({ children }: { children: React.ReactNode }) {

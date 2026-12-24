@@ -1,4 +1,4 @@
-<!-- verified: 2d69411 2026-12-24 -->
+<!-- verified: ef29866 2026-12-24 -->
 
 # The OpenAI surface, as a client sees it
 

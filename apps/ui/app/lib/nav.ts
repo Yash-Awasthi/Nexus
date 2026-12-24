@@ -49,6 +49,8 @@ export interface NavEntry {
   covers?: string[];
   /** Shown only when the server can run it. */
   requires?: "terminal";
+  /** Listed under Admin, but the server answers any signed-in user, so its address opens for them. */
+  open?: boolean;
   /** Extra words the command palette matches on. Never rendered. */
   keywords?: string[];
 }
@@ -178,6 +180,7 @@ export const navGroups: NavGroup[] = [
         to: "/gateway",
         icon: ListOrdered,
         label: "Backup model order",
+        open: true,
         keywords: ["gateway", "proxy", "failover", "models", "upstream"],
       },
       {

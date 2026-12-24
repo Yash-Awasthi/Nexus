@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- verified: 2d69411 2026-12-24 -->
+<!-- verified: ef29866 2026-12-24 -->
 
 # Nexus — Architecture & Repository Layout
 
@@ -290,12 +290,12 @@ list that may only shrink.
 | Domain         | Modules | What it is for                                   |
 | -------------- | ------- | ------------------------------------------------ |
 | `runtime`      | 18      | schedules work inside this process               |
+| `models`       | 18      | talks to a model provider or routes between them |
 | `api-shape`    | 3       | defines the HTTP contract                        |
 | `storage`      | 23      | owns rows or files that outlive the process      |
-| `security`     | 27      | decides whether a caller may do something        |
+| `security`     | 28      | decides whether a caller may do something        |
 | `org`          | 21      | the company-of-agents surfaces                   |
 | `integrations` | 7       | speaks a protocol that is not ours               |
-| `models`       | 16      | talks to a model provider or routes between them |
 | `skills`       | 5       | imports, compresses or runs a skill              |
 
 <!-- end:generated layers -->

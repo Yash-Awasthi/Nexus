@@ -9,7 +9,7 @@ import { RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 import { Page, PageHeader } from "~/components/page";
-import { PageError } from "~/components/states";
+import { PageError, PageLoading } from "~/components/states";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
@@ -114,6 +114,7 @@ export default function Gateway() {
         }
       />
       {error && <PageError message={error} />}
+      {!data && !error && <PageLoading label="Loading the model order…" />}
       {data && (
         <>
           <ChainCard

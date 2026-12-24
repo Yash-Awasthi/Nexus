@@ -1,3 +1,5 @@
+<!-- verified: 6afd520 2026-12-24 -->
+
 # UI checklist
 
 Every control found by opening each page, dialog and menu in a real browser with a throwaway database.
