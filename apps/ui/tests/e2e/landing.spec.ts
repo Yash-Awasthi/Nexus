@@ -19,8 +19,9 @@ test("the home page says what Nexus does, without errors, and fits every width",
       width,
     );
   }
-  // Nothing on this page needs a 3D scene.
-  await expect(page.locator("canvas")).toHaveCount(0);
+  // A browser without WebGL keeps the plain page, so the scene is only required where it can run.
+  const webgl = await page.evaluate(() => !!document.createElement("canvas").getContext("webgl2"));
+  await expect(page.locator("canvas")).toHaveCount(webgl ? 1 : 0, { timeout: 15_000 });
   expect(problems).toEqual([]);
 });
 

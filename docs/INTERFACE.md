@@ -10,8 +10,12 @@ measured against. The measurements are tests, not a review: `apps/ui/tests/e2e/s
 
 Colours, radii and type come from tokens in `apps/ui/app/app.css`; pages never name a colour. The base is
 neutral with one accent, blue unless the user picks another, which marks the main action and the current
-page. Green, amber and red are only for good status, warnings and errors. There are no gradients, glows or decorative motion, one plain
+page. Green, amber and red are only for good status, warnings and errors. Pages have no gradients, glows or decorative motion, one plain
 typeface, and headings in sentence case. `pnpm tokens:check` fails on a colour written outside the tokens.
+
+The home page is the exception: a dark page in either theme, with a 3D scene that acts out the four steps as
+the reader scrolls. Its centre and lines use the accent. It loads after first paint, holds still under
+`prefers-reduced-motion`, and without WebGL the page reads the same on a plain background.
 
 ## Menu
 
@@ -112,7 +116,7 @@ Fixing the contrast findings changed two tokens in `app.css`: `--success` L 0.56
 
 ## Motion budget
 
-The one WebGL scene, the knowledge graph, follows the policy in `apps/ui/app/lib/adaptive-quality.ts`: measure 90 frames, and if the average is under 45 fps step down
+Both WebGL scenes, the knowledge graph and the home page, follow the policy in `apps/ui/app/lib/adaptive-quality.ts`: measure 90 frames, and if the average is under 45 fps step down
 once — pixel ratio 2 → 1.5 → 1, then stop the idle rotation entirely. It never steps back up, because
 oscillating between settings is worse than staying plain, and the last step is a static scene that still
 answers a drag rather than a spinning one at 12 fps. `tests/adaptive-quality.test.ts` covers the policy;
