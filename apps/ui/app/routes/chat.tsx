@@ -221,7 +221,7 @@ export default function Chat() {
   const [debate, setDebate] = useState(true);
   const [blind, setBlind] = useState(false);
   const [revealed, setRevealed] = useState<Set<string>>(new Set());
-  const [showCouncil, setShowCouncil] = useState(false);
+  const [showCouncil, setShowCouncil] = useState(() => search.get("models") === "1");
   const [showThreads, setShowThreads] = useState(false);
   const [showOptions, setShowOptions] = useState(false);
   const [speaking, setSpeaking] = useState(false);

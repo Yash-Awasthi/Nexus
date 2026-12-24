@@ -110,7 +110,7 @@ describe("the phone layout", () => {
   it("takes its destinations from the navigation registry", () => {
     const nav = read("app/components/mobile-nav.tsx");
     const routes = new Set(allNavItems().map((item) => item.to));
-    expect(MOBILE_TABS).toHaveLength(5);
+    expect(MOBILE_TABS).toHaveLength(4);
     for (const tab of MOBILE_TABS) {
       expect(routes.has(tab.to), `${tab.to} is not a nav route`).toBe(true);
       expect(nav).toContain(`to: "${tab.to}"`);

@@ -130,7 +130,7 @@ export function CommandPalette() {
           id: `page:${item.to}`,
           kind: "page",
           label: item.label,
-          hint: item.group,
+          hint: item.group === "Main" || item.group === "More" ? undefined : item.group,
           haystack: [item.label, item.group, item.to, ...(item.keywords ?? [])]
             .join(" ")
             .toLowerCase(),
@@ -145,9 +145,9 @@ export function CommandPalette() {
       {
         id: "action:new-session",
         kind: "action",
-        label: "New deliberation",
-        hint: "Council",
-        haystack: "new session chat deliberation ask start",
+        label: "New question",
+        hint: "Chat",
+        haystack: "new session chat question ask start",
         icon: Plus,
         run: () => go("/chat"),
       },
@@ -167,7 +167,7 @@ export function CommandPalette() {
         id: "action:search",
         kind: "action",
         label: "Search documents and the web",
-        hint: "Retrieval",
+        hint: "Search",
         haystack: "search documents web knowledge retrieve",
         icon: SearchIcon,
         run: () => go("/search"),
@@ -177,7 +177,7 @@ export function CommandPalette() {
       list.push({
         id: "action:sandbox",
         kind: "action",
-        label: "Open the sandbox",
+        label: "Run code",
         hint: "Code",
         haystack: "sandbox code execute run shell",
         icon: Terminal,

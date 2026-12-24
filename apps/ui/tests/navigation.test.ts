@@ -11,6 +11,8 @@ import path from "node:path";
 
 import { describe, it, expect } from "vite-plus/test";
 
+import { allNavItems, isEntryActive, navGroups } from "../app/lib/nav";
+
 const appDir = path.resolve(__dirname, "../app");
 const read = (p: string) => fs.readFileSync(path.join(appDir, p), "utf8");
 
@@ -131,13 +133,25 @@ function registeredPaths(): string[] {
 }
 
 describe("sidebar", () => {
-  it("leads with home and the deliberation surfaces", () => {
-    expect(sidebarPaths().slice(0, 4)).toEqual([
+  it("leads with the five pages most people need", () => {
+    expect(navGroups[0]!.items.map((i) => i.to)).toEqual([
       "/dashboard",
       "/chat",
-      "/discussion",
-      "/archetypes",
+      "/projects",
+      "/knowledge",
+      "/org",
     ]);
+  });
+
+  it("marks one entry at a time, and the parent of a page that has no entry", () => {
+    const active = (path: string) =>
+      allNavItems()
+        .filter((i) => isEntryActive(i, path))
+        .map((i) => i.to);
+    expect(active("/knowledge-graph")).toEqual(["/knowledge-graph"]);
+    expect(active("/memory")).toEqual(["/knowledge"]);
+    expect(active("/chat/abc")).toEqual(["/chat"]);
+    for (const item of allNavItems()) expect(active(item.to)).toEqual([item.to]);
   });
 
   it("links every registered page that has no other way in", () => {
@@ -170,7 +184,7 @@ describe("discussion", () => {
     expect(read("routes/discussion.tsx")).toContain("/api/v1/discussion/stream");
   });
 
-  it("takes its participants from the same council as the debate", () => {
+  it("takes its participants from the same models as chat", () => {
     expect(read("routes/discussion.tsx")).toContain("syncCouncilFromServer");
   });
 });

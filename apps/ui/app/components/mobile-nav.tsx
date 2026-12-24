@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The phone navigation: five destinations and a way to everything else.
+ * The phone navigation: four destinations and a way to everything else.
  *
  * A sidebar that slides out is the right control once you know your way around; on a phone it
- * is a drawer you have to open before every move. This bar puts the five things people actually
+ * is a drawer you have to open before every move. This bar puts the four things people actually
  * do on the thumb side and keeps the drawer behind "More".
  *
  * The destinations come from `lib/nav.ts`, like the sidebar and the palette, so a renamed route
@@ -15,20 +15,22 @@ import { Link, useLocation } from "react-router";
 
 import { Button } from "~/components/ui/button";
 import { useSidebar } from "~/components/ui/sidebar";
+import { allNavItems, isEntryActive } from "~/lib/nav";
 import { cn } from "~/lib/utils";
 
-/** The five tabs, in thumb order. Every one is a route in `lib/nav.ts`. */
+/** The tabs, in thumb order. Every one is a route in `lib/nav.ts`. */
 export const MOBILE_TABS: { to: string; label: string }[] = [
   { to: "/dashboard", label: "Home" },
-  { to: "/chat", label: "Council" },
-  { to: "/discussion", label: "Discuss" },
+  { to: "/chat", label: "Chat" },
+  { to: "/projects", label: "Projects" },
   { to: "/knowledge", label: "Knowledge" },
-  { to: "/workflows", label: "Workflows" },
 ];
 
-/** True when `pathname` is this tab's page or one of its children. */
+const entryFor = (to: string) => allNavItems().find((item) => item.to === to);
+
+/** True when `pathname` is this tab's page, one of its children, or a page it covers. */
 export function isTabActive(to: string, pathname: string): boolean {
-  return pathname === to || pathname.startsWith(`${to}/`);
+  return isEntryActive(entryFor(to) ?? { to }, pathname);
 }
 
 export function MobileNav() {
@@ -45,16 +47,18 @@ export function MobileNav() {
     >
       {MOBILE_TABS.map((tab) => {
         const active = isTabActive(tab.to, pathname);
+        const Icon = entryFor(tab.to)?.icon;
         return (
           <Link
             key={tab.to}
             to={tab.to}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex min-w-0 flex-1 flex-col items-center rounded-md px-1 py-1.5 text-2xs font-medium",
+              "flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-md px-1 py-1.5 text-2xs font-medium",
               active ? "text-primary" : "text-muted-foreground hover:text-foreground",
             )}
           >
+            {Icon && <Icon className="size-4" aria-hidden="true" />}
             <span className="truncate">{tab.label}</span>
           </Link>
         );
@@ -63,7 +67,7 @@ export function MobileNav() {
         variant="ghost"
         size="sm"
         onClick={() => setOpenMobile(true)}
-        className="flex flex-1 flex-col items-center gap-0.5 rounded-md px-1 py-1.5 text-2xs font-medium text-muted-foreground"
+        className="flex h-auto flex-1 flex-col items-center justify-center gap-0.5 rounded-md px-1 py-1.5 text-2xs font-medium text-muted-foreground"
         aria-label="All pages"
       >
         <Menu className="size-4" aria-hidden="true" />

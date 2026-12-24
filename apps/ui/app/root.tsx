@@ -1,8 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // design-tokens-allow-file: theme-color — the <meta> value is read by the browser chrome before any CSS loads
 
-import { ChevronsUpDown, LogOut, Moon, Plus, Sun, UserCircle } from "lucide-react";
-import { useEffect } from "react";
+import {
+  ChevronDown,
+  ChevronsUpDown,
+  LogOut,
+  Moon,
+  Plus,
+  Settings,
+  Sun,
+  UserCircle,
+} from "lucide-react";
+import { useEffect, useState } from "react";
 import {
   isRouteErrorResponse,
   Links,
@@ -21,6 +30,7 @@ import { NotificationBell } from "~/components/NotificationBell";
 import { NexusMark } from "~/components/brand";
 import { CommandPalette } from "~/components/command-palette";
 import { MobileNav } from "~/components/mobile-nav";
+import { SETTINGS_PAGES, SettingsTabs } from "~/components/settings-tabs";
 import { OfflineBar, ServerTroubleBar } from "~/components/states";
 import { Button } from "~/components/ui/button";
 import {
@@ -52,7 +62,7 @@ import { ThemeProvider, useTheme } from "~/context/ThemeContext";
 import { hostCan } from "~/lib/host";
 import { installAuthFetch } from "~/lib/install-auth-fetch";
 import { useLocalPlane } from "~/lib/local-plane";
-import { navGroups, type NavEntry } from "~/lib/nav";
+import { isEntryActive, navGroups, type NavEntry } from "~/lib/nav";
 import { withNext } from "~/lib/next-path";
 import "./app.css";
 
@@ -128,13 +138,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
 function NavItem({ item }: { item: NavEntry }) {
   const location = useLocation();
-  const isActive = item.end ? location.pathname === item.to : location.pathname.startsWith(item.to);
+  const isActive = isEntryActive(item, location.pathname);
   const { isMobile, setOpenMobile } = useSidebar();
 
   return (
     <SidebarMenuItem>
       <SidebarMenuButton asChild isActive={isActive} tooltip={item.label}>
-        <NavLink to={item.to} end={item.end} onClick={() => isMobile && setOpenMobile(false)}>
+        <NavLink to={item.to} onClick={() => isMobile && setOpenMobile(false)}>
           <item.icon />
           <span>{item.label}</span>
         </NavLink>
@@ -195,6 +205,18 @@ function AppSidebar() {
   // install. Hide the page on a hosted site instead of linking to a 403.
   const localPlane = useLocalPlane() === true;
   const shows = (item: NavEntry) => (item.requires === "terminal" ? localPlane : true);
+  const { pathname } = useLocation();
+  const { state, isMobile, setOpenMobile } = useSidebar();
+  const group = (label: string) => navGroups.find((g) => g.label === label)!.items.filter(shows);
+  const extra = [...group("More"), ...(isAdmin ? group("Admin") : [])];
+  // More opens by itself on a page it holds, so the menu always shows where you are.
+  const [open, setOpen] = useState(false);
+  const inside = extra.some((item) => isEntryActive(item, pathname));
+  useEffect(() => {
+    if (inside) setOpen(true);
+  }, [inside]);
+  // The narrow icon rail has no room for a heading to click, so it lists everything.
+  const showMore = open || (state === "collapsed" && !isMobile);
 
   return (
     <Sidebar collapsible="icon">
@@ -210,29 +232,62 @@ function AppSidebar() {
         </div>
         <Button
           className="w-full justify-start group-data-[collapsible=icon]:hidden"
-          onClick={() => navigate("/chat")}
+          onClick={() => {
+            setOpenMobile(false);
+            navigate("/chat");
+          }}
         >
-          <Plus /> New deliberation
+          <Plus /> New question
         </Button>
       </SidebarHeader>
       <SidebarContent className="gap-0 pb-2">
-        {navGroups
-          .filter((group) => !group.admin || isAdmin)
-          .map((group) => (
-            <SidebarGroup key={group.label} className="py-1.5">
-              <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  {group.items.filter(shows).map((item) => (
-                    <NavItem key={item.to} item={item} />
-                  ))}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-          ))}
+        <SidebarGroup className="py-1.5">
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {group("Main").map((item) => (
+                <NavItem key={item.to} item={item} />
+              ))}
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  aria-expanded={open}
+                  aria-controls="more-pages"
+                  className="group-data-[collapsible=icon]:hidden"
+                  onClick={() => setOpen((was) => !was)}
+                >
+                  <ChevronDown className={open ? "" : "-rotate-90"} />
+                  <span>More</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+        {showMore && (
+          <div id="more-pages">
+            {(isAdmin ? (["More", "Admin"] as const) : (["More"] as const)).map((label) => (
+              <SidebarGroup key={label} className="pt-0 pb-1.5">
+                {label === "Admin" && <SidebarGroupLabel>Admin</SidebarGroupLabel>}
+                <SidebarGroupContent>
+                  <SidebarMenu>
+                    {group(label).map((item) => (
+                      <NavItem key={item.to} item={item} />
+                    ))}
+                  </SidebarMenu>
+                </SidebarGroupContent>
+              </SidebarGroup>
+            ))}
+          </div>
+        )}
       </SidebarContent>
       <SidebarFooter className="border-t border-sidebar-border">
         <SidebarMenu>
+          <NavItem
+            item={{
+              to: "/settings",
+              icon: Settings,
+              label: "Settings",
+              covers: SETTINGS_PAGES.map((p) => p.to),
+            }}
+          />
           <SidebarMenuItem>
             <UserMenu />
           </SidebarMenuItem>
@@ -306,6 +361,12 @@ export default function App() {
         <NotificationsProvider>
           <TooltipProvider>
             <SidebarProvider>
+              <a
+                href="#page"
+                className="sr-only z-50 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+              >
+                Skip the menu
+              </a>
               <CommandPalette />
               <AppSidebar />
               {/* Pages fill the area under the phone header with h-full, never h-screen. */}
@@ -320,11 +381,18 @@ export default function App() {
                   <NexusMark className="size-6" />
                   <span className="text-sm font-semibold tracking-tight">Nexus</span>
                 </div>
-                <div className="min-h-0 flex-1 overflow-auto">
+                <div
+                  id="page"
+                  tabIndex={-1}
+                  className="flex min-h-0 flex-1 flex-col overflow-auto outline-none"
+                >
                   {/* One offline bar for the whole app: a page cannot forget to render it. */}
                   <OfflineBar />
                   <ServerTroubleBar />
-                  <Outlet />
+                  <SettingsTabs />
+                  <div className="min-h-0 flex-1">
+                    <Outlet />
+                  </div>
                 </div>
                 <MobileNav />
               </main>

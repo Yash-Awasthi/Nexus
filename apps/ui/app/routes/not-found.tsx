@@ -21,7 +21,7 @@ export default function NotFound() {
   const { pathname } = useLocation();
   // Offer the pages that exist rather than a dead end: the most common reason for a 404 here is a
   // bookmark from before a route was renamed.
-  const suggestions = allNavItems().slice(0, 4);
+  const suggestions = allNavItems().slice(0, 5);
 
   return (
     <div className="mx-auto flex max-w-lg flex-col items-center justify-center gap-5 py-24 text-center">

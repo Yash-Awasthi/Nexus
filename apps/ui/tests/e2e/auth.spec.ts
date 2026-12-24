@@ -25,7 +25,7 @@ test("a browser session keeps no token in storage and survives a reload on its c
 
   await page.reload();
   // The notification stream stays open, so the network never goes idle.
-  await page.getByRole("heading", { level: 1, name: email }).waitFor();
+  await page.getByRole("heading", { level: 1, name: "What do you want to ask?" }).waitFor();
   expect(new URL(page.url()).pathname).not.toBe("/login");
   const me = await page.evaluate(async () => (await fetch("/api/v1/auth/me")).status);
   expect(me).toBe(200);
@@ -62,7 +62,7 @@ test("a new account adds a key on one page, and an empty or short key is explain
   await page.waitForURL(/\/dashboard/);
 
   // A question typed on Home is sent, not only copied to Chat, and once only.
-  await page.getByLabel("Ask the council").fill("Ship on Friday?");
+  await page.getByLabel("Your question").fill("Ship on Friday?");
   await page.keyboard.press("Enter");
   await page.waitForURL(/\/chat\/./);
   await expect(page.getByLabel("Message the council")).toHaveValue("");
@@ -81,7 +81,7 @@ test("a provider sign-in that lands with only the refresh cookie opens the app s
   await page.addInitScript(() => localStorage.setItem("nexus_setup_done", "1"));
 
   await page.goto("/login?signed_in=1");
-  await page.getByRole("heading", { level: 1, name: email }).waitFor();
+  await page.getByRole("heading", { level: 1, name: "What do you want to ask?" }).waitFor();
   expect(new URL(page.url()).pathname).not.toBe("/login");
   expect(page.url()).not.toContain("Token");
 });

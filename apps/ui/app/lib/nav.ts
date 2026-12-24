@@ -12,28 +12,32 @@
 import {
   Activity,
   BarChart3,
-  Boxes,
-  Building2,
-  Database,
-  DollarSign,
+  BookOpen,
+  Code,
   Flag,
   FolderKanban,
   GitFork,
-  Hexagon,
+  House,
   Key,
   KeyRound,
-  LayoutDashboard,
   LayoutTemplate,
+  ListOrdered,
   MessageSquare,
   MessagesSquare,
   Network,
+  Plug,
+  Receipt,
   ScrollText,
+  Search,
   Server,
   Settings,
   ShieldAlert,
   SquareTerminal,
-  Terminal,
-  Users as UsersIcon,
+  ThumbsUp,
+  UserPlus,
+  Users,
+  UsersRound,
+  VenetianMask,
   Wrench,
 } from "lucide-react";
 
@@ -41,7 +45,8 @@ export interface NavEntry {
   to: string;
   icon: React.ElementType;
   label: string;
-  end?: boolean;
+  /** Other pages that belong to this one, so it stays marked while they are open. */
+  covers?: string[];
   /** Shown only when the server can run it. */
   requires?: "terminal";
   /** Extra words the command palette matches on. Never rendered. */
@@ -49,102 +54,75 @@ export interface NavEntry {
 }
 
 export interface NavGroup {
-  label: string;
+  label: "Main" | "More" | "Admin" | "Settings";
   admin?: boolean;
   items: NavEntry[];
 }
 
-/** The council leads; everything else supports it. Admin shows to admins only. */
+/**
+ * The five pages most people need come first. Everything else is one click away under More, and the
+ * four settings pages share one entry and a row of tabs. Admin shows to admins only.
+ */
 export const navGroups: NavGroup[] = [
   {
-    label: "Deliberate",
+    label: "Main",
     items: [
-      {
-        to: "/dashboard",
-        icon: LayoutDashboard,
-        label: "Home",
-        end: true,
-        keywords: ["dashboard", "start"],
-      },
+      { to: "/dashboard", icon: House, label: "Home", keywords: ["dashboard", "start"] },
       {
         to: "/chat",
         icon: MessageSquare,
-        label: "Council",
-        keywords: ["chat", "ask", "verdict", "deliberate"],
+        label: "Chat",
+        keywords: ["ask", "question", "models", "council", "answer"],
+      },
+      { to: "/projects", icon: FolderKanban, label: "Projects", keywords: ["tasks", "project"] },
+      {
+        to: "/knowledge",
+        icon: BookOpen,
+        label: "Knowledge",
+        covers: ["/knowledge-bases", "/memory"],
+        keywords: ["kb", "documents", "files", "rag", "upload"],
+      },
+      {
+        to: "/org",
+        icon: UsersRound,
+        label: "AI teams",
+        keywords: ["org", "company", "companies", "agents", "budget"],
+      },
+    ],
+  },
+  {
+    label: "More",
+    items: [
+      {
+        to: "/archetypes",
+        icon: VenetianMask,
+        label: "Roles",
+        keywords: ["archetype", "persona", "prompts"],
       },
       {
         to: "/discussion",
         icon: MessagesSquare,
-        label: "Discussion",
-        keywords: ["debate", "council", "ledger", "rounds"],
+        label: "Group discussion",
+        keywords: ["debate", "talk", "rounds"],
       },
-      {
-        to: "/archetypes",
-        icon: Hexagon,
-        label: "Archetypes",
-        keywords: ["persona", "members", "prompts"],
-      },
-    ],
-  },
-  {
-    label: "Company",
-    items: [
-      {
-        to: "/org",
-        icon: Building2,
-        label: "Companies",
-        keywords: ["org", "team", "budget", "company"],
-      },
-      { to: "/projects", icon: FolderKanban, label: "Projects", keywords: ["tasks", "project"] },
-      { to: "/workspaces", icon: UsersIcon, label: "Workspaces", keywords: ["members", "invite"] },
-    ],
-  },
-  {
-    label: "Automate",
-    items: [
       {
         to: "/workflows",
         icon: GitFork,
         label: "Workflows",
-        keywords: ["automation", "cron", "run", "steps"],
+        keywords: ["automation", "cron", "run", "steps", "schedule"],
       },
       {
         to: "/templates",
         icon: LayoutTemplate,
         label: "Templates",
-        keywords: ["starter", "preset", "gallery", "scaffold", "company setup"],
+        keywords: ["starter", "preset", "gallery", "team setup"],
       },
       { to: "/skills", icon: Wrench, label: "Skills", keywords: ["tools", "skill"] },
-    ],
-  },
-  {
-    label: "Knowledge",
-    items: [
-      {
-        to: "/knowledge",
-        icon: Database,
-        label: "Knowledge",
-        keywords: ["kb", "documents", "rag", "upload"],
-      },
-    ],
-  },
-  {
-    label: "Tools",
-    items: [
       {
         to: "/search",
-        icon: Database,
+        icon: Search,
         label: "Search",
-        end: false,
-        keywords: ["find", "web", "retrieval"],
-      },
-      { to: "/sandbox", icon: Terminal, label: "Sandbox", keywords: ["code", "run", "execute"] },
-      {
-        to: "/terminals",
-        icon: SquareTerminal,
-        label: "Terminals",
-        requires: "terminal",
-        keywords: ["shell", "pty", "console"],
+        keywords: ["find", "web", "documents"],
       },
       {
         to: "/knowledge-graph",
@@ -153,49 +131,54 @@ export const navGroups: NavGroup[] = [
         keywords: ["entities", "graph", "nodes"],
       },
       {
+        to: "/sandbox",
+        icon: Code,
+        label: "Run code",
+        keywords: ["sandbox", "code", "run", "execute"],
+      },
+      {
+        to: "/terminals",
+        icon: SquareTerminal,
+        label: "Terminals",
+        requires: "terminal",
+        keywords: ["shell", "pty", "console"],
+      },
+      {
         to: "/costs",
-        icon: DollarSign,
+        icon: Receipt,
         label: "Usage & cost",
         keywords: ["spend", "tokens", "billing"],
       },
-    ],
-  },
-  {
-    label: "Settings",
-    items: [
       {
-        to: "/settings",
-        icon: Settings,
-        label: "Preferences",
-        keywords: ["theme", "profile", "options"],
+        to: "/workspaces",
+        icon: UserPlus,
+        label: "Workspaces",
+        keywords: ["members", "invite", "share"],
       },
-      {
-        to: "/provider-keys",
-        icon: KeyRound,
-        label: "Models & keys",
-        keywords: ["api key", "provider", "byok"],
-      },
-      { to: "/mcp-servers", icon: Boxes, label: "MCP servers", keywords: ["tools", "mcp"] },
-      { to: "/api-tokens", icon: Key, label: "API tokens", keywords: ["token", "programmatic"] },
     ],
   },
   {
     label: "Admin",
     admin: true,
     items: [
-      { to: "/admin/users", icon: UsersIcon, label: "Users", keywords: ["accounts", "admin"] },
+      { to: "/admin/users", icon: Users, label: "Users", keywords: ["accounts", "admin"] },
       {
         to: "/admin/analytics",
         icon: BarChart3,
         label: "Analytics",
         keywords: ["metrics", "usage"],
       },
-      { to: "/admin/traces", icon: Activity, label: "Traces", keywords: ["requests", "latency"] },
+      {
+        to: "/admin/traces",
+        icon: Activity,
+        label: "Model call log",
+        keywords: ["traces", "requests", "latency"],
+      },
       {
         to: "/gateway",
-        icon: Network,
-        label: "Gateway",
-        keywords: ["proxy", "models", "upstream"],
+        icon: ListOrdered,
+        label: "Backup model order",
+        keywords: ["gateway", "proxy", "failover", "models", "upstream"],
       },
       {
         to: "/admin/audit",
@@ -211,14 +194,14 @@ export const navGroups: NavGroup[] = [
       },
       {
         to: "/admin/feedback",
-        icon: MessageSquare,
+        icon: ThumbsUp,
         label: "Feedback",
-        keywords: ["reports", "thumbs"],
+        keywords: ["reports", "thumbs", "ratings"],
       },
       {
         to: "/admin/feature-flags",
         icon: Flag,
-        label: "Feature flags",
+        label: "Feature switches",
         keywords: ["flags", "rollout"],
       },
       {
@@ -229,7 +212,38 @@ export const navGroups: NavGroup[] = [
       },
     ],
   },
+  {
+    label: "Settings",
+    items: [
+      {
+        to: "/settings",
+        icon: Settings,
+        label: "Preferences",
+        keywords: ["settings", "theme", "options"],
+      },
+      {
+        to: "/provider-keys",
+        icon: KeyRound,
+        label: "Models & keys",
+        keywords: ["api key", "provider", "byok"],
+      },
+      {
+        to: "/mcp-servers",
+        icon: Plug,
+        label: "Connected tools",
+        keywords: ["tools", "mcp", "servers"],
+      },
+      { to: "/api-tokens", icon: Key, label: "API tokens", keywords: ["token", "programmatic"] },
+    ],
+  },
 ];
+
+/** True on the entry's own page, a page below it, or one it covers. "/knowledge" is not "/knowledge-graph". */
+export function isEntryActive(entry: Pick<NavEntry, "to" | "covers">, pathname: string): boolean {
+  return [entry.to, ...(entry.covers ?? [])].some(
+    (path) => pathname === path || pathname.startsWith(`${path}/`),
+  );
+}
 
 /** Every page, flattened, with the group it came from. */
 export function allNavItems(): (NavEntry & { group: string; admin: boolean })[] {
