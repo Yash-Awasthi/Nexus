@@ -1,4 +1,4 @@
-<!-- verified: 4975b4a 2026-12-24 -->
+<!-- verified: f5f26b4 2026-12-24 -->
 
 # Support matrix
 
