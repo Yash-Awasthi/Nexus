@@ -1,6 +1,6 @@
 {
   "name": "@nexus/cli",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "private": true,
   "description": "npx nexus CLI â€” submit objectives, manage approvals, inspect queues",
   "license": "Apache-2.0",

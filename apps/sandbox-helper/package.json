@@ -1,6 +1,6 @@
 {
   "name": "@nexus/sandbox-helper",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Loopback helper that runs the sandbox image for the browser app",
   "license": "Apache-2.0",

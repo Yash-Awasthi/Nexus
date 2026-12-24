@@ -1,6 +1,6 @@
 {
   "name": "@nexus/db",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": false,
   "description": "Drizzle ORM schemas, migrations, and DB client for Postgres 18 + pgvector",
   "license": "Apache-2.0",
