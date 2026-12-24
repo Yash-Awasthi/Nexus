@@ -304,10 +304,18 @@ export function AgentDialog({
               />
               <p className="text-xs text-muted-foreground">
                 Given to the agent only while it runs.
-                {secretNames.length
-                  ? ` Yours: ${secretNames.join(", ")}.`
-                  : " Add secrets under Settings first."}
+                {secretNames.length > 0 && ` Saved: ${secretNames.join(", ")}.`}
               </p>
+              <AddSecret
+                onSaved={(name) => {
+                  setSecretNames((all) => [...new Set([...all, name])]);
+                  set({
+                    secretNames: [
+                      ...new Set([...((draft.secretNames as string[] | undefined) ?? []), name]),
+                    ],
+                  });
+                }}
+              />
             </div>
           )}
           <HeartbeatFields
@@ -579,5 +587,66 @@ function HeartbeatFields({
         </p>
       )}
     </fieldset>
+  );
+}
+
+/** Saves one secret to the account; its value is never shown again. */
+function AddSecret({ onSaved }: { onSaved: (name: string) => void }) {
+  const [name, setName] = useState("");
+  const [value, setValue] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  const save = () =>
+    fetch(`/api/v1/secrets/${encodeURIComponent(name.trim())}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ value }),
+    })
+      .then(async (r) => {
+        if (!r.ok) {
+          const body = (await r.json().catch(() => null)) as { message?: string } | null;
+          throw new Error(body?.message ?? "The secret could not be saved. Try again.");
+        }
+        setName("");
+        setValue("");
+        setError(null);
+        return onSaved(name.trim());
+      })
+      .catch((e: Error) => setError(e.message));
+
+  return (
+    <div className="grid gap-2">
+      <div className="flex flex-wrap gap-2">
+        <Input
+          aria-label="New secret's name"
+          placeholder="GITHUB_TOKEN"
+          className="min-w-32 flex-1 font-mono"
+          value={name}
+          onChange={(e) => setName(e.target.value.toUpperCase().replace(/[^A-Z0-9_]/g, "_"))}
+        />
+        <Input
+          aria-label="New secret's value"
+          type="password"
+          autoComplete="off"
+          placeholder="Value"
+          className="min-w-32 flex-1"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+        />
+        <Button
+          type="button"
+          variant="outline"
+          disabled={!name.trim() || !value}
+          onClick={() => void save()}
+        >
+          Save secret
+        </Button>
+      </div>
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
+    </div>
   );
 }

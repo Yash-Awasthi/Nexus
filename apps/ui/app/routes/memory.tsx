@@ -2,6 +2,7 @@
 import { Database, Clock, Trash2, Minimize2, X, Loader2, Search } from "lucide-react";
 import { useState, useEffect, useCallback } from "react";
 
+import { useConfirm } from "~/components/confirm";
 import { Page, PageHeader } from "~/components/page";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -33,6 +34,7 @@ async function json<T>(r: Response): Promise<T> {
 }
 
 export default function MemoryPage() {
+  const [confirm, confirmDialog] = useConfirm();
   const [entries, setEntries] = useState<MemoryEntry[]>([]);
   const [stats, setStats] = useState<MemoryStats | null>(null);
   const [loading, setLoading] = useState(true);
@@ -121,8 +123,13 @@ export default function MemoryPage() {
         : "No duplicates to merge.";
     });
 
-  const clearAll = () => {
-    if (!window.confirm("Clear every memory? This cannot be undone.")) return;
+  const clearAll = async () => {
+    const ok = await confirm({
+      title: "Delete every memory?",
+      body: "Nexus will forget everything it has saved about you and your work. This cannot be undone.",
+      action: "Delete all",
+    });
+    if (!ok) return;
     void act(async () => {
       await fetch("/api/memory/entries", { method: "DELETE" }).then((r) => json(r));
       await load();
@@ -140,6 +147,7 @@ export default function MemoryPage() {
 
   return (
     <Page width="wide">
+      {confirmDialog}
       <PageHeader
         title="Memory"
         description="What Nexus remembers about you and your work, and uses when it helps."

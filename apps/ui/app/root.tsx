@@ -27,6 +27,7 @@ import {
 import type { Route } from "./+types/root";
 
 import { NotificationBell } from "~/components/NotificationBell";
+import { AdminGate } from "~/components/admin-gate";
 import { NexusMark } from "~/components/brand";
 import { CommandPalette } from "~/components/command-palette";
 import { MobileNav } from "~/components/mobile-nav";
@@ -64,6 +65,7 @@ import { installAuthFetch } from "~/lib/install-auth-fetch";
 import { useLocalPlane } from "~/lib/local-plane";
 import { isEntryActive, navGroups, type NavEntry } from "~/lib/nav";
 import { withNext } from "~/lib/next-path";
+import { isAdminRole } from "~/lib/roles";
 import "./app.css";
 
 // Attach the session's token to same-origin /api/* calls made via raw fetch
@@ -200,7 +202,7 @@ function UserMenu() {
 function AppSidebar() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const isAdmin = user?.role === "admin" || user?.role === "owner";
+  const isAdmin = isAdminRole(user?.role);
   // Terminals spawn host processes, so the API serves them only to a local
   // install. Hide the page on a hosted site instead of linking to a 403.
   const localPlane = useLocalPlane() === true;
@@ -391,7 +393,9 @@ export default function App() {
                   <ServerTroubleBar />
                   <SettingsTabs />
                   <div className="min-h-0 flex-1">
-                    <Outlet />
+                    <AdminGate>
+                      <Outlet />
+                    </AdminGate>
                   </div>
                 </div>
                 <MobileNav />

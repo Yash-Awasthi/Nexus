@@ -2,6 +2,7 @@
 import { Search, Loader2 } from "lucide-react";
 import { useState, useEffect } from "react";
 
+import { useConfirm } from "~/components/confirm";
 import { Page, PageHeader } from "~/components/page";
 import { SessionsList } from "~/components/sessions-list";
 import { Avatar, AvatarFallback } from "~/components/ui/avatar";
@@ -23,6 +24,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
+import { useAuth } from "~/context/AuthContext";
+import { isAdminRole } from "~/lib/roles";
 
 interface User {
   id: string;
@@ -77,6 +80,8 @@ export default function AdminUsersPage() {
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState("");
+  const { user: me } = useAuth();
+  const [confirm, confirmDialog] = useConfirm();
   const [sessionsOf, setSessionsOf] = useState<User | null>(null);
 
   // ── Fetch users from the guarded v1 admin surface ────────────────────────
@@ -112,6 +117,15 @@ export default function AdminUsersPage() {
   // failures instead of leaving the row optimistically changed.
   const updateRole = async (userId: string, newRole: string) => {
     if (!VALID_ROLES.includes(newRole)) return;
+    setErr("");
+    if (userId === me?.id && !isAdminRole(newRole)) {
+      const ok = await confirm({
+        title: "Give up your own admin access?",
+        body: `You will become a ${newRole} and lose the admin pages at once. Only another admin can change it back.`,
+        action: "Give up access",
+      });
+      if (!ok) return;
+    }
     const prev = users;
     setUsers((rows) => rows.map((u) => (u.id === userId ? { ...u, role: newRole } : u)));
     const r = await fetch(`/api/v1/admin/users/${userId}`, {
@@ -124,13 +138,15 @@ export default function AdminUsersPage() {
       setErr(
         r && r.status === 403
           ? "Only admins can change roles."
-          : `The role was not changed${r ? ` (${r.status})` : ""}. Try again.`,
+          : (((await r?.json().catch(() => null)) as { message?: string } | null)?.message ??
+              `The role was not changed${r ? ` (${r.status})` : ""}. Try again.`),
       );
     }
   };
 
   return (
     <Page width="wide">
+      {confirmDialog}
       <PageHeader
         title="Users"
         description="Everyone with an account on this server, and their role."

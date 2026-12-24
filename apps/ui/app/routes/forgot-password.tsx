@@ -30,10 +30,13 @@ export default function ForgotPasswordPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),
       });
-      if (!res.ok) throw new Error(`Request failed (${res.status})`);
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as { message?: string } | null;
+        throw new Error(body?.message ?? `The link could not be sent (${res.status}). Try again.`);
+      }
       setSent(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Request failed. Please try again.");
+      setError(err instanceof Error ? err.message : "The link could not be sent. Try again.");
     } finally {
       setIsLoading(false);
     }

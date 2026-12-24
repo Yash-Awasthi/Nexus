@@ -18,6 +18,7 @@ import { useState, useEffect } from "react";
 import { ProjectFileAttachments } from "~/components/ProjectFileAttachments";
 import { ProjectInstructions } from "~/components/ProjectInstructions";
 import { ProjectMemoryPanel } from "~/components/ProjectMemoryPanel";
+import { useConfirm } from "~/components/confirm";
 import { ProjectCompany } from "~/components/org/ProjectCompany";
 import { EmptyState } from "~/components/page";
 import { Button } from "~/components/ui/button";
@@ -49,6 +50,7 @@ interface Project {
 }
 
 export default function ProjectsPage() {
+  const [confirm, confirmDialog] = useConfirm();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -127,7 +129,12 @@ export default function ProjectsPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Delete this project?")) return;
+    const ok = await confirm({
+      title: "Delete this project?",
+      body: "Its instructions, files and notes are deleted too. This cannot be undone.",
+      action: "Delete",
+    });
+    if (!ok) return;
     try {
       await apiFetch(`/api/v1/projects/${id}`, { method: "DELETE" });
       setProjects((prev) => prev.filter((p) => p.id !== id));
@@ -217,6 +224,7 @@ export default function ProjectsPage() {
 
   return (
     <div className="flex-1 overflow-y-auto">
+      {confirmDialog}
       {error && (
         <div
           role="alert"
@@ -266,7 +274,8 @@ export default function ProjectsPage() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="size-6 shrink-0"
+                        className="size-8 shrink-0"
+                        aria-label="More actions"
                         onClick={(e) => e.stopPropagation()}
                       >
                         <MoreVertical className="size-3.5" />

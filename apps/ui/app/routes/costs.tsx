@@ -33,6 +33,8 @@ import { InlineEmpty, PageError, PageLoading } from "~/components/states";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
+import { useAuth } from "~/context/AuthContext";
+import { isAdminRole } from "~/lib/roles";
 
 // ─── API shapes (mirror routes/costs.ts) ──────────────────────────────────────
 
@@ -124,6 +126,7 @@ function MiniBar({ value, max, color }: { value: number; max: number; color: str
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export default function Costs() {
+  const isAdmin = isAdminRole(useAuth().user?.role);
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
   const [breakdown, setBreakdown] = useState<Breakdown | null>(null);
   const [providers, setProviders] = useState<ProviderCost[]>([]);
@@ -151,7 +154,9 @@ export default function Costs() {
         ),
         fetch("/api/costs/efficiency").then((r) => (r.ok ? (r.json() as Promise<Value>) : null)),
         fetch("/api/costs/limits").then((r) => (r.ok ? (r.json() as Promise<Limits>) : null)),
-        fetch("/api/costs/organization").then((r) => (r.ok ? (r.json() as Promise<Org>) : null)),
+        isAdmin
+          ? fetch("/api/costs/organization").then((r) => (r.ok ? (r.json() as Promise<Org>) : null))
+          : null,
         fetch("/api/costs/pricing").then((r) =>
           r.ok ? (r.json() as Promise<{ models?: PricingModel[] }>) : null,
         ),

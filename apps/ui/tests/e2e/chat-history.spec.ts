@@ -27,8 +27,12 @@ test("the list finds a past question by what was said in it", async ({ page, api
     .getByRole("button", { name: /^Delete / })
     .last()
     .click({ force: true });
+  await page.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();
   await expect(hit).toHaveCount(0);
 
+  await page.getByRole("button", { name: "Past questions" }).click();
+  await box.fill(`quokka${tag}`);
+  await expect(page.getByText("Nothing matches.").last()).toBeVisible();
   await box.fill(`nothing-${tag}-matches`);
   await expect(page.getByText("Nothing matches.").last()).toBeVisible();
 });

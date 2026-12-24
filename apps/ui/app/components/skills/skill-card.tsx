@@ -56,7 +56,8 @@ export function SkillCard({
   onToggle: () => void;
   onView: () => void;
   onRun: () => void;
-  onDelete: () => void;
+  /** Left out for an example, which is not stored. */
+  onDelete?: () => void;
 }) {
   return (
     <Card
@@ -132,13 +133,15 @@ export function SkillCard({
                 <FileText className="size-3.5" />
                 Download as YAML
               </DropdownMenuItem>
-              <DropdownMenuItem
-                className="text-xs gap-2 text-destructive focus:text-destructive"
-                onClick={onDelete}
-              >
-                <Trash2 className="size-3.5" />
-                Delete
-              </DropdownMenuItem>
+              {onDelete && (
+                <DropdownMenuItem
+                  className="text-xs gap-2 text-destructive focus:text-destructive"
+                  onClick={onDelete}
+                >
+                  <Trash2 className="size-3.5" />
+                  Delete
+                </DropdownMenuItem>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>

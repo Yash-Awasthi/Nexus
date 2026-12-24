@@ -108,7 +108,8 @@ export async function workspacesRoutes(app: FastifyInstance): Promise<void> {
       const userId = request.nexusUserId;
       if (!userId) return reply.code(403).send({ error: "jwt_required" });
 
-      const slug = request.body.slug ?? slugify(request.body.name);
+      const base = request.body.slug ?? slugify(request.body.name);
+      let slug = base || crypto.randomUUID().slice(0, 8);
 
       // Ensure slug is unique
       const [existing] = await db
@@ -117,7 +118,10 @@ export async function workspacesRoutes(app: FastifyInstance): Promise<void> {
         .where(and(eq(workspaces.slug, slug), isNull(workspaces.deletedAt)))
         .limit(1);
 
-      if (existing) {
+      // Only a caller that chose the slug hears that it is taken; a name is free to repeat.
+      if (existing && !request.body.slug) {
+        slug = `${base.slice(0, 39)}-${crypto.randomUUID().slice(0, 8)}`.replace(/^-/, "");
+      } else if (existing) {
         return reply
           .code(409)
           .send({ error: "slug_taken", message: `Slug "${slug}" is already in use` });

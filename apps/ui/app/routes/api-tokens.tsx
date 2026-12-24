@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { useState, useEffect, useCallback } from "react";
 
+import { useConfirm } from "~/components/confirm";
 import { Page, PageHeader } from "~/components/page";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -93,6 +94,7 @@ function isExpired(d?: string | null) {
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export default function APITokens() {
+  const [confirm, confirmDialog] = useConfirm();
   const [tokens, setTokens] = useState<PAToken[]>([]);
   const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
@@ -169,10 +171,16 @@ export default function APITokens() {
   }, [newToken, loadTokens]);
 
   const revokeToken = useCallback(async (id: string) => {
-    if (!confirm("Revoke this token? Any scripts using it will stop working.")) return;
+    const ok = await confirm({
+      title: "Revoke this token?",
+      body: "Scripts and apps that use it will stop working. This cannot be undone.",
+      action: "Revoke",
+    });
+    if (!ok) return;
     setRevoking(id);
     try {
-      await fetch(`/api/tokens/${id}`, { method: "DELETE" });
+      const res = await fetch(`/api/tokens/${id}`, { method: "DELETE" });
+      if (!res.ok) throw new Error();
       setTokens((prev) =>
         prev.map((t) => (t.id === id ? { ...t, revokedAt: new Date().toISOString() } : t)),
       );
@@ -194,6 +202,7 @@ export default function APITokens() {
 
   return (
     <Page width="narrow">
+      {confirmDialog}
       <PageHeader
         title="API tokens"
         description="Let your own scripts and apps use Nexus as you."
@@ -351,6 +360,8 @@ export default function APITokens() {
                         className="text-destructive hover:text-destructive hover:bg-destructive/10 shrink-0"
                         onClick={() => revokeToken(token.id)}
                         disabled={revoking === token.id}
+                        aria-label={`Revoke ${token.name}`}
+                        title="Revoke"
                       >
                         {revoking === token.id ? (
                           <Loader2 className="w-4 h-4 animate-spin" />

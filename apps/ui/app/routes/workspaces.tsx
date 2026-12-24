@@ -6,6 +6,7 @@
 import { Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
+import { useConfirm } from "~/components/confirm";
 import { Page, PageHeader } from "~/components/page";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
@@ -33,6 +34,7 @@ interface Member {
 }
 
 export default function WorkspacesPage() {
+  const [confirm, confirmDialog] = useConfirm();
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
@@ -105,6 +107,7 @@ export default function WorkspacesPage() {
 
   return (
     <Page width="narrow">
+      {confirmDialog}
       <PageHeader
         title="Workspaces"
         description="Invite people to a workspace, then share an AI team with them from the team's Approvals tab."
@@ -177,8 +180,11 @@ export default function WorkspacesPage() {
                         variant="ghost"
                         aria-label={`Remove ${m.email}`}
                         onClick={() => {
-                          if (window.confirm(`Remove ${m.email} from this workspace?`))
-                            manage(`/members/${m.userId}`, "DELETE");
+                          void confirm({
+                            title: `Remove ${m.email}?`,
+                            body: "They will no longer see this workspace or the AI teams shared with it.",
+                            action: "Remove",
+                          }).then((ok) => ok && manage(`/members/${m.userId}`, "DELETE"));
                         }}
                       >
                         <Trash2 className="h-4 w-4" />

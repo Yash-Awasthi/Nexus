@@ -18,6 +18,7 @@ import { Plus, Trash2, Loader2, CheckCircle2, Pencil, Plug } from "lucide-react"
 import { useState, useEffect, useCallback } from "react";
 
 import { OpenApiTools } from "~/components/OpenApiTools";
+import { useConfirm } from "~/components/confirm";
 import { Page, PageHeader } from "~/components/page";
 import { PageError } from "~/components/states";
 import { Badge } from "~/components/ui/badge";
@@ -79,6 +80,7 @@ const statusColor = (s?: string | null): string => {
 };
 
 export default function McpServersPage() {
+  const [confirm, confirmDialog] = useConfirm();
   const [servers, setServers] = useState<McpServer[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -211,7 +213,14 @@ export default function McpServersPage() {
     }
   };
 
-  const remove = async (id: string) => {
+  const remove = async (s: { id: string; name: string }) => {
+    const { id } = s;
+    const ok = await confirm({
+      title: `Remove ${s.name}?`,
+      body: "Your agents can no longer use it. You can connect it again later.",
+      action: "Remove",
+    });
+    if (!ok) return;
     setError("");
     try {
       const res = await authFetch(`/api/v1/mcp/servers/${id}`, { method: "DELETE" });
@@ -262,6 +271,7 @@ export default function McpServersPage() {
 
   return (
     <Page width="narrow">
+      {confirmDialog}
       <PageHeader
         title="Connected tools (MCP)"
         description="Tools from other programs that your agents can use. Keys are stored encrypted."
@@ -272,7 +282,7 @@ export default function McpServersPage() {
         }
       />
 
-      {error && (
+      {error && !dialogOpen && (
         <PageError
           title="Your connected tools could not be loaded"
           message={error}
@@ -363,7 +373,7 @@ export default function McpServersPage() {
                     <Button
                       variant="ghost"
                       size="icon"
-                      onClick={() => remove(s.id)}
+                      onClick={() => void remove(s)}
                       aria-label={`Delete ${s.name}`}
                     >
                       <Trash2 className="size-4 text-destructive" />
@@ -392,7 +402,7 @@ export default function McpServersPage() {
               />
             </div>
             <div className="space-y-1.5">
-              <Label>Transport</Label>
+              <Label>How to connect</Label>
               <Select value={transportType} onValueChange={(t) => setTransportType(t as Transport)}>
                 <SelectTrigger>
                   <SelectValue />
@@ -408,7 +418,7 @@ export default function McpServersPage() {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="mcp-endpoint">
-                {transportType === "stdio" ? "Command" : "Endpoint"}
+                {transportType === "stdio" ? "Command" : "Address"}
               </Label>
               <Input
                 id="mcp-endpoint"
@@ -471,6 +481,11 @@ export default function McpServersPage() {
               />
             </div>
           </div>
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)} disabled={saving}>
               Cancel

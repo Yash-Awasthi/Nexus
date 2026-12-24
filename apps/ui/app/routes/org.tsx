@@ -7,6 +7,7 @@ import { Download, Pause, Play, Plus, UserPlus } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 
+import { useConfirm } from "~/components/confirm";
 import { AgentDialog, selectClass } from "~/components/org/AgentDialog";
 import { AgentSheet } from "~/components/org/AgentSheet";
 import { ApprovalInbox } from "~/components/org/ApprovalInbox";
@@ -272,6 +273,7 @@ const TABS: { id: string; label: string }[] = [
 ];
 
 export default function OrgPage() {
+  const [confirm, confirmDialog] = useConfirm();
   const [params, setParams] = useSearchParams();
   const [companies, setCompanies] = useState<Company[] | null>(null);
   const [agents, setAgents] = useState<Agent[]>([]);
@@ -345,6 +347,7 @@ export default function OrgPage() {
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-5 px-4 py-6 sm:px-6 sm:py-8">
+      {confirmDialog}
       <header className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-semibold">AI teams</h1>
         {companies.length > 0 && (
@@ -514,13 +517,15 @@ export default function OrgPage() {
                   onEdit: (a) => setEditing(a),
                   onOpen: (a) => setViewing(a.id),
                   onWake: (a) => void act(`/agents/${a.id}/wake`),
-                  onStatus: (a, verb) => {
-                    if (
-                      verb === "terminate" &&
-                      !window.confirm(`Remove ${a.name} from the team? This cannot be undone.`)
-                    )
-                      return;
-                    void act(`/agents/${a.id}/${verb}`);
+                  onStatus: async (a, verb) => {
+                    const ok =
+                      verb !== "terminate" ||
+                      (await confirm({
+                        title: `Remove ${a.name} from the team?`,
+                        body: "The agent stops working and its open tasks need someone else. This cannot be undone.",
+                        action: "Remove",
+                      }));
+                    if (ok) await act(`/agents/${a.id}/${verb}`);
                   },
                 }}
               />

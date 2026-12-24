@@ -254,7 +254,8 @@ function BatchTab() {
                   <Button
                     size="icon"
                     variant="ghost"
-                    className="h-6 w-6 text-destructive"
+                    className="h-8 w-8 text-destructive"
+                    aria-label="Remove this text"
                     onClick={() => setItems((prev) => prev.filter((i) => i.id !== item.id))}
                   >
                     <Trash2 className="w-3 h-3" />

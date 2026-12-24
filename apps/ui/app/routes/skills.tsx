@@ -2,6 +2,7 @@
 import { Search, Plus, Upload, Loader2, GitMerge, Minimize2 } from "lucide-react";
 import { useState, useEffect } from "react";
 
+import { useConfirm } from "~/components/confirm";
 import { AddSkillDialog } from "~/components/skills/add-dialog";
 import { ViewSkillDialog } from "~/components/skills/code-viewer";
 import { CompressDialog } from "~/components/skills/compress-dialog";
@@ -16,6 +17,7 @@ import { Input } from "~/components/ui/input";
 import { apiFetch } from "~/lib/api";
 
 export default function SkillsPage() {
+  const [confirm, confirmDialog] = useConfirm();
   const [skills, setSkills] = useState<Skill[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -42,7 +44,7 @@ export default function SkillsPage() {
   const refreshSkills = () => {
     apiFetch<{ skills: BackendSkill[] }>("/api/skills")
       .then(({ skills: list }) => setSkills(list.length > 0 ? list.map(toSkill) : EXAMPLE_SKILLS))
-      .catch(() => setSkills(EXAMPLE_SKILLS));
+      .catch(() => setError("Your skills could not be loaded. Reload the page to try again."));
   };
 
   /** Examples are shown before the user has any skills; one is saved for real the first time it is used. */
@@ -74,8 +76,7 @@ export default function SkillsPage() {
         const { skills: list } = await apiFetch<{ skills: BackendSkill[] }>("/api/skills");
         if (!cancelled) setSkills(list.length > 0 ? list.map(toSkill) : EXAMPLE_SKILLS);
       } catch {
-        // Fall back to examples on auth/network error
-        if (!cancelled) setSkills(EXAMPLE_SKILLS);
+        if (!cancelled) setError("Your skills could not be loaded. Reload the page to try again.");
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -93,7 +94,12 @@ export default function SkillsPage() {
   );
 
   const handleDeleteSkill = async (id: string) => {
-    if (!confirm("Delete this skill?")) return;
+    const ok = await confirm({
+      title: "Delete this skill?",
+      body: "Agents that use it will no longer have it. This cannot be undone.",
+      action: "Delete",
+    });
+    if (!ok) return;
     try {
       await apiFetch(`/api/skills/${id}`, { method: "DELETE" });
       setSkills((prev) => prev.filter((s) => s.id !== id));
@@ -115,9 +121,8 @@ export default function SkillsPage() {
         }),
       });
       setSkills((prev) => [toSkill(created), ...prev]);
-    } catch {
-      // If API fails, still show it locally
-      setSkills((prev) => [skill, ...prev]);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "The skill could not be imported. Try again.");
     }
   };
 
@@ -131,6 +136,7 @@ export default function SkillsPage() {
 
   return (
     <div className="flex-1 overflow-y-auto">
+      {confirmDialog}
       {error && (
         <div
           role="alert"
@@ -217,6 +223,11 @@ export default function SkillsPage() {
         </div>
 
         {/* Grid */}
+        {skills.some((s) => EXAMPLE_SKILLS.includes(s)) && (
+          <p className="text-sm text-muted-foreground">
+            You have no skills yet, so these are examples. Running one saves it to your skills.
+          </p>
+        )}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filtered.map((skill) => (
             <SkillCard
@@ -226,7 +237,9 @@ export default function SkillsPage() {
               onToggle={() => toggleMergeSelect(skill.id)}
               onView={() => setSelectedSkill(skill)}
               onRun={() => setRunSkill(skill)}
-              onDelete={() => void handleDeleteSkill(skill.id)}
+              onDelete={
+                EXAMPLE_SKILLS.includes(skill) ? undefined : () => void handleDeleteSkill(skill.id)
+              }
             />
           ))}
         </div>

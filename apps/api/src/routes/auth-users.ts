@@ -46,7 +46,7 @@ import {
 import { sha256hex } from "../lib/crypto-utils.ts";
 import { isUniqueViolation } from "../lib/db-errors.ts";
 import { ACCESS_TOKEN_TTL_SEC, issueAccessToken } from "../lib/issue-access-token.ts";
-import { appLink, sendMail } from "../lib/mailer.ts";
+import { appLink, mailConfigured, sendMail } from "../lib/mailer.ts";
 import { makeRateLimitPreHandler } from "../lib/rate-limiter.ts";
 import { emitReaction } from "../lib/reactions.ts";
 import { fail } from "../lib/reply-errors.ts";
@@ -785,6 +785,13 @@ export async function authUsersRoutes(app: FastifyInstance): Promise<void> {
       },
     },
     async (request, reply) => {
+      // Said for every address alike, so it tells nobody who has an account.
+      if (process.env.NODE_ENV === "production" && !mailConfigured())
+        return reply.code(503).send({
+          error: "mail_not_configured",
+          message:
+            "This server cannot send email, so it cannot reset passwords. Ask the person who runs it.",
+        });
       const normalEmail = request.body.email.trim().toLowerCase();
 
       const [user] = await db

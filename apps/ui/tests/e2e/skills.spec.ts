@@ -27,13 +27,13 @@ test("a skill run with shell asks once, then starts the mission it named", async
     if (r.method() === "POST" && new URL(r.url()).pathname === "/api/missions")
       sent.push(r.postDataJSON() as { missionId?: string; approvalId?: string });
   });
-  page.once("dialog", (d) => void d.accept());
   const started = page.waitForResponse(
     (r) =>
       new URL(r.url()).pathname === "/api/missions" &&
       !!(r.request().postDataJSON() as { approvalId?: string }).approvalId,
   );
   await page.getByRole("dialog").getByRole("button", { name: "Run", exact: true }).click();
+  await page.getByRole("button", { name: "Allow and run" }).click();
   const res = await started;
   expect(res.status()).toBe(202);
   expect(sent).toHaveLength(2);

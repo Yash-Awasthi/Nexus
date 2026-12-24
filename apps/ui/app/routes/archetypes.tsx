@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import type { Route } from "./+types/archetypes";
 
+import { useConfirm } from "~/components/confirm";
 import { EmptyState, Page, PageHeader } from "~/components/page";
 import { PageError } from "~/components/states";
 import { Badge } from "~/components/ui/badge";
@@ -63,6 +64,7 @@ const EMPTY: Draft = {
 };
 
 export default function ArchetypesPage() {
+  const [confirm, confirmDialog] = useConfirm();
   const [list, setList] = useState<Archetype[] | null>(null);
   const [council, setCouncil] = useState<CouncilMember[]>(() => loadCouncilMembers());
   const [query, setQuery] = useState("");
@@ -106,14 +108,19 @@ export default function ArchetypesPage() {
   };
 
   const remove = async (a: Archetype) => {
-    if (!confirm(`Delete ${a.name}? Models using it go back to a role picked for each question.`))
-      return;
+    const ok = await confirm({
+      title: `Delete ${a.name}?`,
+      body: "Models using it go back to a role picked for each question. This cannot be undone.",
+      action: "Delete",
+    });
+    if (!ok) return;
     await fetch(`/api/archetypes/${a.id}`, { method: "DELETE" });
     void load();
   };
 
   return (
     <Page width="wide">
+      {confirmDialog}
       <PageHeader
         title="Roles"
         description="A role tells a model how to think. Give one to a model, or write your own."

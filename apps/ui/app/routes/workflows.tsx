@@ -31,10 +31,12 @@ import {
   ChevronDown,
   ChevronUp,
   Building2,
+  Trash2,
 } from "lucide-react";
 import { useState, useCallback, useEffect } from "react";
 
 import { CoachMark } from "~/components/coach-mark";
+import { useConfirm } from "~/components/confirm";
 import { selectClass } from "~/components/org/AgentDialog";
 import { EmptyState, Page, PageHeader } from "~/components/page";
 import { PrintButton } from "~/components/print-button";
@@ -985,6 +987,8 @@ export default function WorkflowsPage() {
   const [newWorkflowOpen, setNewWorkflowOpen] = useState(false);
   // "The server did not answer" is not "you have no workflows", and the fallback copy on this device
   // must not be presented as if it were the server's list.
+  const [confirm, confirmDialog] = useConfirm();
+  const [actionError, setActionError] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
 
@@ -1052,39 +1056,39 @@ export default function WorkflowsPage() {
     } catch (err) {
       const reason = err instanceof Error ? err.message : String(err);
       setWorkflows((prev) => prev.map((w) => (w.id === wf.id ? { ...w, status: "failed" } : w)));
-      console.error(`workflow run failed: ${reason}`);
+      setActionError(`${wf.name} did not finish. ${reason}`);
     }
   }, []);
 
-  const handleCreateWorkflow = (name: string, description: string) => {
-    const newWorkflow: Workflow = {
-      id: `custom-${Date.now()}`,
-      name,
-      description: description || "New workflow",
-      nodeCount: 0,
-      status: "pending",
-      lastRun: "Never",
-    };
-    setWorkflows((prev) => [...prev, newWorkflow]);
-    setEditingWorkflow(newWorkflow);
+  const handleCreateWorkflow = async (name: string, description: string) => {
+    setActionError(null);
+    const r = await fetch("/api/workflows", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, description: description || "New workflow" }),
+    }).catch(() => null);
+    const created = r?.ok ? ((await r.json().catch(() => null)) as Workflow | null) : null;
+    if (!created?.id) {
+      setActionError(`${name} could not be created. Check your connection and try again.`);
+      return;
+    }
+    const workflow = normalizeWorkflow(created as Parameters<typeof normalizeWorkflow>[0]);
+    setWorkflows((prev) => [...prev, workflow]);
+    setEditingWorkflow(workflow);
+  };
 
-    // Persist to backend, swap optimistic id if server returns one
-    void (async () => {
-      const r = await fetch("/api/workflows", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, description: description || "New workflow" }),
-      }).catch(() => null);
-      // Offline or refused: the workflow stays local under its optimistic id.
-      const created = r?.ok ? ((await r.json().catch(() => null)) as Workflow | null) : null;
-      if (!created?.id) return;
-      setWorkflows((prev) =>
-        prev.map((w) => (w.id === newWorkflow.id ? { ...w, id: created.id } : w)),
-      );
-      setEditingWorkflow((prev) =>
-        prev?.id === newWorkflow.id ? { ...prev, id: created.id } : prev,
-      );
-    })();
+  const deleteWorkflow = async (wf: Workflow) => {
+    const ok = await confirm({
+      title: `Delete ${wf.name}?`,
+      body: "Its steps and schedule are deleted too. This cannot be undone.",
+      action: "Delete",
+    });
+    if (!ok) return;
+    setActionError(null);
+    const r = await fetch(`/api/workflows/${wf.id}`, { method: "DELETE" }).catch(() => null);
+    // Already gone counts as deleted.
+    if (r?.ok || r?.status === 404) setWorkflows((prev) => prev.filter((w) => w.id !== wf.id));
+    else setActionError(`${wf.name} could not be deleted. Try again.`);
   };
 
   if (editingWorkflow) {
@@ -1109,6 +1113,12 @@ export default function WorkflowsPage() {
         }
       />
       <CoachMark page="/workflows" />
+      {confirmDialog}
+      {actionError && (
+        <p role="alert" className="text-sm text-destructive">
+          {actionError}
+        </p>
+      )}
       {loadError && (
         <PageError
           title="Your workflows could not be loaded"
@@ -1148,7 +1158,9 @@ export default function WorkflowsPage() {
               </CardHeader>
               <CardContent>
                 <div className="flex items-center justify-between text-xs text-muted-foreground">
-                  <span>{wf.nodeCount} nodes</span>
+                  <span>
+                    {wf.nodeCount} {wf.nodeCount === 1 ? "step" : "steps"}
+                  </span>
                   <span>Last run: {wf.lastRun}</span>
                 </div>
                 <div className="flex items-center gap-2 mt-3">
@@ -1156,24 +1168,32 @@ export default function WorkflowsPage() {
                     {st.label}
                   </Badge>
                   <div className="ml-auto flex items-center gap-1.5">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="h-6 px-2.5 text-2xs gap-1"
-                      onClick={() => setEditingWorkflow(wf)}
-                    >
+                    <Button variant="outline" size="sm" onClick={() => setEditingWorkflow(wf)}>
                       Edit
                     </Button>
                     <Button
                       variant="ghost"
-                      size="icon"
-                      className="size-6"
-                      onClick={() => runWorkflowFromList(wf)}
+                      size="icon-sm"
+                      disabled={!wf.steps?.length}
+                      aria-label={`Run ${wf.name}`}
+                      onClick={() => {
+                        setActionError(null);
+                        void runWorkflowFromList(wf);
+                      }}
                       title={
                         wf.steps?.length ? "Run workflow" : "No steps yet. Choose Edit to add some."
                       }
                     >
-                      <Play className="size-3" />
+                      <Play />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`Delete ${wf.name}`}
+                      title="Delete"
+                      onClick={() => void deleteWorkflow(wf)}
+                    >
+                      <Trash2 />
                     </Button>
                   </div>
                 </div>

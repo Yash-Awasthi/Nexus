@@ -2,6 +2,7 @@
 import { Loader2, Play, CircleX } from "lucide-react";
 import { useState, useEffect } from "react";
 
+import { useConfirm } from "~/components/confirm";
 import { MissionProgress } from "~/components/skills/mission-progress";
 import { type Skill, type MissionRecord } from "~/components/skills/types";
 import { Button } from "~/components/ui/button";
@@ -36,6 +37,7 @@ export function RunSkillDialog({
   onClose: () => void;
   ensureStored: (ids: string[]) => Promise<string[]>;
 }) {
+  const [confirm, confirmDialog] = useConfirm();
   const [runGoal, setRunGoal] = useState("");
   const [runLoading, setRunLoading] = useState(false);
   const [runMission, setRunMission] = useState<MissionRecord | null>(null);
@@ -112,7 +114,13 @@ export function RunSkillDialog({
         const what = runShell
           ? "This runs the skill's code and lets it run shell commands on this machine, this one time."
           : "This runs the skill's code on this machine.";
-        if (!window.confirm(`${what} Allow it once?`)) return;
+        const ok = await confirm({
+          title: "Allow this once?",
+          body: what,
+          action: "Allow and run",
+          destructive: false,
+        });
+        if (!ok) return;
         await apiFetch(`/api/v1/exec/approvals/${record.approvalId}/approve`, { method: "POST" });
         record = await start(record.approvalId);
       }
@@ -219,6 +227,7 @@ export function RunSkillDialog({
             }}
           />
         )}
+        {confirmDialog}
       </DialogContent>
     </Dialog>
   );

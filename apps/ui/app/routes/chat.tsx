@@ -354,6 +354,8 @@ export default function Chat() {
   };
 
   const removeThread = async (id: string) => {
+    // The slide-out list is modal, so a question asked over it could not be answered.
+    setShowThreads(false);
     const title = threads.find((t) => t.id === id)?.title ?? "this question";
     const ok = await confirm({
       title: "Delete this question?",

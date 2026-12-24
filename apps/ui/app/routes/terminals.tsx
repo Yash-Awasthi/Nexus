@@ -18,6 +18,7 @@ import { Terminal } from "@xterm/xterm";
 import { Plus, SquareTerminal, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { useConfirm } from "~/components/confirm";
 import { Page, PageHeader } from "~/components/page";
 import { PageError } from "~/components/states";
 import { Button } from "~/components/ui/button";
@@ -107,6 +108,7 @@ function TerminalView({ session, onExit }: { session: Session; onExit: () => voi
 }
 
 export default function Terminals() {
+  const [confirm, confirmDialog] = useConfirm();
   const [status, setStatus] = useState<Status | null>(null);
   const [hosted, setHosted] = useState(false);
   const [sessions, setSessions] = useState<Session[]>([]);
@@ -144,7 +146,13 @@ export default function Terminals() {
         json: { command: cmd, args },
       });
       if ("approvalId" in out) {
-        if (!window.confirm(`${out.message}\n\nRun "${line.trim()}" on this machine?`)) return;
+        const ok = await confirm({
+          title: "Run this on your computer?",
+          body: line.trim(),
+          action: "Run",
+          destructive: false,
+        });
+        if (!ok) return;
         await apiFetch(`/api/v1/exec/approvals/${out.approvalId}/approve`, { method: "POST" });
         out = await apiFetch<Spawned>("/api/local/pty", {
           method: "POST",
@@ -185,6 +193,7 @@ export default function Terminals() {
 
   return (
     <Page width="wide">
+      {confirmDialog}
       <PageHeader
         title="Terminals"
         description="Run a program on this machine. You are asked before anything new starts."

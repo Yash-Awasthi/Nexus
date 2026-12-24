@@ -498,12 +498,9 @@ export default function Sandbox() {
         description="Run code away from your files, or ask an agent to write it for you."
         actions={
           <>
-            {sandboxStatus && (
-              <Badge
-                variant="outline"
-                className={sandboxStatus.available ? "text-success" : "text-destructive"}
-              >
-                {sandboxStatus.available ? "Ready" : "Not available"}
+            {sandboxStatus && !sandboxStatus.available && (
+              <Badge variant="outline" className="text-destructive">
+                Not available
               </Badge>
             )}
             <Button
@@ -521,9 +518,9 @@ export default function Sandbox() {
                 }
               />
               {helper === "connected"
-                ? "your computer: connected"
+                ? "Using my computer"
                 : helper === "checking"
-                  ? "your computer: checking…"
+                  ? "Checking my computer…"
                   : "Use my computer"}
             </Button>
             <div className="flex rounded-lg border p-0.5">
@@ -532,7 +529,7 @@ export default function Sandbox() {
                 variant={tab === "execute" ? "secondary" : "ghost"}
                 onClick={() => setTab("execute")}
               >
-                <Code2 /> Run code
+                <Code2 /> Write code
               </Button>
               <Button
                 size="sm"

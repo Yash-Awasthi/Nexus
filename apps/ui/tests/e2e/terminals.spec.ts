@@ -6,8 +6,8 @@ test("a terminal runs a command on this machine after one approval", async ({ pa
   test.skip((await api.call("GET", "/api/local/status")).status !== 200, "hosted server");
   await page.goto("/terminals");
   await page.getByLabel("Command").fill("node --version");
-  page.once("dialog", (d) => void d.accept());
   await page.getByRole("button", { name: "Start" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Run", exact: true }).click();
 
   await expect(page.locator(".xterm-rows")).toContainText(/v\d+\.\d+\.\d+/, { timeout: 20_000 });
   await expect(page.locator(".xterm-rows")).toContainText("process exited");

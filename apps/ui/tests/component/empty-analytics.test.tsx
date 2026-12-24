@@ -14,6 +14,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import AdminAnalyticsPage from "../../app/routes/admin-analytics";
 import CostsPage from "../../app/routes/costs";
 
+vi.mock("../../app/context/AuthContext", () => ({
+  useAuth: () => ({ user: null }),
+  useOptionalAuth: () => ({ user: null }),
+}));
+
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const roots: { root: Root; container: HTMLElement }[] = [];

@@ -136,17 +136,17 @@ export default function Gateway() {
                 <div className="text-lg font-semibold">{cache!.hits}</div>
               </div>
               <div>
-                <div className="text-muted-foreground">Misses</div>
+                <div className="text-muted-foreground">New</div>
                 <div className="text-lg font-semibold">{cache!.misses}</div>
               </div>
               <div>
-                <div className="text-muted-foreground">Hit rate</div>
+                <div className="text-muted-foreground">Share reused</div>
                 <div className="text-lg font-semibold">
                   {lookups ? `${Math.round((cache!.hits / lookups) * 100)}%` : "—"}
                 </div>
               </div>
               <div>
-                <div className="text-muted-foreground">Stored</div>
+                <div className="text-muted-foreground">Kept</div>
                 <div className="text-lg font-semibold">{cache!.size}</div>
               </div>
             </CardContent>

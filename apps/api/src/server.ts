@@ -264,7 +264,12 @@ export async function buildServer(): Promise<FastifyInstance> {
     // The prompt editor (Monaco) fetches its stylesheet and icon font from jsDelivr.
     styleSrc: ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net/npm/"],
     imgSrc: ["'self'", "data:", "blob:"],
-    connectSrc: ["'self'", ...(process.env.ALLOWED_ORIGINS?.split(",") ?? [])],
+    // The loopback address is the code helper a person starts on their own computer (/sandbox/connect).
+    connectSrc: [
+      "'self'",
+      "http://127.0.0.1:4789",
+      ...(process.env.ALLOWED_ORIGINS?.split(",") ?? []),
+    ],
     fontSrc: ["'self'", "https://cdn.jsdelivr.net/npm/"],
     objectSrc: ["'none'"],
     baseUri: ["'self'"],

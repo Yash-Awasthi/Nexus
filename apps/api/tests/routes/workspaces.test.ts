@@ -168,17 +168,17 @@ describe("workspace invitations", () => {
 
 describe("workspace slugs", () => {
   it("a deleted workspace gives its slug back, and a live one keeps it", async () => {
-    const first = await call("POST", "/workspaces", OWNER, { name: "Reused Name" });
+    const first = await call("POST", "/workspaces", OWNER, { name: "Reused", slug: "reused" });
     expect(first.statusCode).toBe(201);
     const id = first.json<{ workspace?: { id: string }; id?: string }>();
     const wsId = id.workspace?.id ?? id.id;
-    expect((await call("POST", "/workspaces", STRANGER, { name: "Reused Name" })).statusCode).toBe(
-      409,
-    );
+    expect(
+      (await call("POST", "/workspaces", STRANGER, { name: "Reused", slug: "reused" })).statusCode,
+    ).toBe(409);
 
     expect((await call("DELETE", `/workspaces/${wsId}`, OWNER)).statusCode).toBeLessThan(300);
-    expect((await call("POST", "/workspaces", STRANGER, { name: "Reused Name" })).statusCode).toBe(
-      201,
-    );
+    expect(
+      (await call("POST", "/workspaces", STRANGER, { name: "Reused", slug: "reused" })).statusCode,
+    ).toBe(201);
   });
 });

@@ -17,7 +17,7 @@
 
 import { db } from "@nexus/db";
 import { users } from "@nexus/db/schema";
-import { eq, isNull, isNotNull, desc } from "drizzle-orm";
+import { and, eq, isNull, isNotNull, desc } from "drizzle-orm";
 import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 
 import { emitAuditEvent } from "../lib/audit-emitter.ts";
@@ -199,6 +199,20 @@ export async function adminUsersRoutes(app: FastifyInstance): Promise<void> {
 
       if (Object.keys(updates).length === 0) {
         return reply.code(400).send({ error: "no_changes" });
+      }
+
+      // A server with no owner has nobody left who can hand the role out again.
+      if (updates.role && updates.role !== "owner") {
+        const owners = await db
+          .select({ id: users.id })
+          .from(users)
+          .where(and(eq(users.role, "owner"), isNull(users.deletedAt)))
+          .limit(2);
+        if (owners.length === 1 && owners[0]!.id === request.params.id)
+          return reply.code(409).send({
+            error: "last_owner",
+            message: "This is the only owner. Make someone else an owner first.",
+          });
       }
 
       const [updated] = await db

@@ -42,6 +42,12 @@ describe("SPA content security policy", () => {
     expect(csp.match(/'sha256-/g)).toHaveLength(1);
   });
 
+  it("lets the page reach the code helper on the reader's own computer, and no other address", async () => {
+    const res = await app.inject({ method: "GET", url: "/some/client/route" });
+    const csp = String(res.headers["content-security-policy"]);
+    expect(csp).toMatch(/connect-src 'self' http:\/\/127\.0\.0\.1:4789(;|$)/);
+  });
+
   it("tells the browser where to report violations", async () => {
     const res = await app.inject({ method: "GET", url: "/some/client/route" });
     const csp = String(res.headers["content-security-policy"]);

@@ -202,6 +202,7 @@ export function TaskSheet({
                     key={s}
                     size="sm"
                     variant={s === "done" ? "default" : "outline"}
+                    disabled={s === "in_progress" && !t.assigneeAgentId}
                     onClick={() =>
                       run(() =>
                         orgApi(`/tasks/${t.id}/status`, { method: "POST", json: { status: s } }),
@@ -211,6 +212,11 @@ export function TaskSheet({
                     {VERB[s] ?? s}
                   </Button>
                 ))}
+                {!t.assigneeAgentId && detail.transitions.includes("in_progress") && (
+                  <p className="w-full text-xs text-muted-foreground">
+                    Choose an assignee to start this task.
+                  </p>
+                )}
                 {t.checkoutRunId && (
                   <Button
                     size="sm"
