@@ -1,4 +1,4 @@
-<!-- verified: 5404f0d 2026-12-24 -->
+<!-- verified: 4975b4a 2026-12-24 -->
 
 # UI checklist
 
