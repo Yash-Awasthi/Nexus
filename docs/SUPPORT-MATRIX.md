@@ -10,7 +10,7 @@ disagree, the build fails — a support matrix that drifts from the build is a m
 ```json nexus-support-matrix
 {
   "node": ["24", "26"],
-  "os": ["ubuntu-latest", "macos-latest"],
+  "os": ["ubuntu-latest"],
   "docker": { "base": "node:26-alpine", "distro": "alpine" },
   "localRuntimes": ["node"],
   "modelBackends": [
@@ -47,7 +47,7 @@ disagree, the build fails — a support matrix that drifts from the build is a m
 | Dimension          | Supported                           | Notes                                                                                                                                                                                                                  |
 | ------------------ | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Node**           | 24 (LTS) and 26                     | `engines` requires ≥24; both are built and tested on every push. Node 22 is not tested and not claimed.                                                                                                                |
-| **OS**             | Linux (Ubuntu), macOS               | Both are in the CI matrix. **Windows is not in the matrix**: the desktop app is built for Windows, but the server is not tested there, and this table says so rather than implying parity.                             |
+| **OS**             | Linux (Ubuntu)                      | Tested on every push. **macOS and Windows are not in the matrix**: the desktop app is built for both, but the server is not tested there, and this table says so rather than implying parity.                          |
 | **Container**      | `node:26-alpine`                    | Pinned by digest in every Dockerfile. `alpine` means musl, which is why native modules are built in the image rather than copied from a glibc host.                                                                    |
 | **Model backends** | the list above                      | Provider ids as the driver registry spells them (`nvidia_nim`, `zeroone`), not as their marketing names. Local backends (`ollama`, `lmstudio`, `llamacpp`) need no key — that is the "no paid API required" invariant. |
 | **Database**       | Postgres 16 + pgvector              | Embedded pglite runs the same migrations in tests; the service container in `test.yml` is `postgres:16`.                                                                                                               |
@@ -57,6 +57,6 @@ disagree, the build fails — a support matrix that drifts from the build is a m
 
 - **Node < 24.** Two minors of cover is the promise; older runtimes are not tested and the `engines` field will
   refuse them at install.
-- **Windows as a server host.** The CLI and desktop app run there; the API is tested on Linux and macOS only.
+- **macOS and Windows as server hosts.** The CLI and desktop app run there; the API is tested on Linux only.
 - **Provider ids not in the list.** Adding one is a driver plus a row in this file plus a test that it is a real
   provider — not a config value.
